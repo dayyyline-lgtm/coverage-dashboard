@@ -280,5 +280,12 @@
    "뷰티 전체 Top100(FR)"
   ],
   "decision": "추가(d'Alba Piedmont 의 FR 표기 · 달바글로벌 · 기존 d'Alba 줄에 패턴 추가)"
+ },
+ "mogam": {
+  "name": "MOGAM",
+  "asked": "2026-11-29",
+  "why": [
+   "세부 카테고리 Top10 최근 7일 중 4일"
+  ]
  }
 }
