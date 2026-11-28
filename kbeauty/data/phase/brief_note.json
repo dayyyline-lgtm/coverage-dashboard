@@ -17,7 +17,9 @@
   "Vitamin Illuminating Serum": "비타민 세럼",
   "Vitamin Illuminating Cream": "비타민 크림",
   "NAD+ Peptide Boosting Facial": "NAD+ 세럼",
-  "Bakuchiol Plumping Serum": "바쿠치올 세럼"
+  "Bakuchiol Plumping Serum": "바쿠치올 세럼",
+  "Ceramide Ato Concentrate": "아토 컨센트레이트",
+  "Ceramide ATO Moisturizing": "아토 보습크림"
  },
  "_설명": "K뷰티 국면 주간 브리핑 — 표마다 끝에 붙는 '→ 이유' 한 줄. 키 = KBPH asOf · region(지역) · sales(판매 증감) · share(비중 변화율) · ch(채널별 순위). 그 주 수집 뒤 리서치해서 손으로(RUNBOOK 1-g 7-a). 55자 안 · 그 표에 없는 브랜드 이름이 들어가면 검수에서 빠진다. · top = #결론 1·2·3등 브랜드 한글 이름 → 이유 한 줄(70자 안).",
  "2026-11-21": {
@@ -41,5 +43,10 @@
     "빅딜데이 +401% · NAD+ 세럼 20배(10/15)"
    ]
   }
+ },
+ "2026-11-28": {
+  "region": [
+   "1달 창(10/28~11/26)에 아마존 블프 위크(11/19~)가 들어 있다"
+  ]
  }
 }
