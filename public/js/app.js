@@ -12611,24 +12611,29 @@ function KBB(){
   if(KBB.c&&KBB.c.src===KBPH&&KBB.c.mk===cosMk) return KBB.c.v;
   // 전 지역(2026-10-22 사용자 "합산은 모든 지역 합산") = 아마존 미국 + mk 의 나라 전부 · 틱톡샵(미국)은 그대로 둔다
   const all=cosMk==="all", ms=all?COS_MK.map(x=>x[0]).filter(m=>M[m]):cosMk==="eu"?COS_EU.filter(m=>M[m]):[cosMk], n=KBPH.months.length, b={};
-  const rwT0=all?(KBPH.rw||{}).t:(M[ms[0]]||{}).asOf, rwOK=m=>!!(rwT0&&M[m].asOf&&Math.abs(Date.parse(M[m].asOf)-Date.parse(rwT0))<=10*864e5);
+  // 3달·1달·30일 창은 같은 기간끼리만 더한다(2026-11-29 사용자 "정확히 같은 기간끼리 해야지") — 기준일 = 전 지역은 미국 · 나머지는 고른 나라 중 가장 최근 수집일.
+  //   같은 회차(나라끼리 몇 시간 차 · 미국 asOf 는 미국 날짜라 하루 어긋남)만 = 1일 안. 그보다 묵은 나라(지난 회차 값)는 창에서 빼고(rwOut) 월별 판매에만 남긴다.
+  //   예전엔 10일까지 더했다 — 11/29 일본 11/21 · 프·이 11/22 · 스·캐 11/23 창이 미국 11/28 창과 같이 더해져 블프 주간이 빠진 나라들이 전 지역 1달을 +10% → +1% 로 눌렀다.
+  const rwT0=all?(KBPH.rw||{}).t:ms.map(m=>M[m].asOf).filter(Boolean).sort().pop(), rwOK=m=>!!(rwT0&&M[m].asOf&&Math.abs(Date.parse(M[m].asOf)-Date.parse(rwT0))<=1*864e5);
+  const rwOut=ms.filter(m=>!rwOK(m));
   // 미국 아마존에 없고 다른 나라에만 있는 브랜드(2026-11-26 · 브랜드501 의 바버501·호토미 = 일본만) — 이름·주인은 KBPH.meta(phase.py MK_META)
   const keys=new Set(Object.keys(KBPH.b)); ms.forEach(m=>Object.keys(M[m].b).forEach(k=>{ if((KBPH.meta||{})[k]) keys.add(k); }));
   const Z=()=>Array(n).fill(0);
   keys.forEach(k=>{
     const have=ms.filter(m=>M[m].b[k]); if(!have.length&&(!all||!KBPH.b[k])) return;
     const U0=KBPH.b[k]||{u:Z(),v:Z(),nsku:0,r30:[0,0,0,0],rw:KBPH.rw?Array.from({length:7},()=>Array(9).fill(0)):null}, u=all?U0.u.slice():Array(n).fill(0), v=all?(U0.v||[]).slice():Array(n).fill(0); let nsku=all?(U0.nsku||0):0;
-    let r30=all?(U0.r30?U0.r30.slice():null):[0,0,0,0];   // 최근 30일 창(2026-10-24) — 한 나라라도 없으면 null(합이 틀어지지 않게)
-    // 3달·1달 창(2026-10-27) — 같은 기준점끼리 더한다 · 나라 수집일이 기준(전 지역 = 미국 · 나머지 = 첫 나라)과 10일 넘게 어긋나거나 한 나라라도 없으면 null(달력 창으로)
-    let rw=all?(U0.rw&&rwT0?U0.rw.map(a=>a.slice()):null):null;
-    have.forEach(m=>{ const x=M[m].b[k]; if(!rwOK(m)||!x.rw){ rw=null; return; } if(!all&&rw==null&&m===have[0]) rw=x.rw.map(a=>a.map(()=>0)); if(rw) rw=rw.map((a,i)=>a.map((y,j)=>y+((x.rw[i]||[])[j]||0))); });
-    if(!all&&have.some(m=>!rwOK(m)||!M[m].b[k].rw)) rw=null;
-    have.forEach(m=>{ const x=M[m].b[k], c=M[m].cur; nsku+=x.n; if(r30&&x.r30) r30=r30.map((y,i)=>y+(x.r30[i]||0)); else r30=null;
+    // 최근 30일 창(2026-10-24)·3달·1달 창(2026-10-27) — 같은 회차 나라(rwOK)만 더한다 · 그중 한 나라라도 자료가 없으면 null(달력 창으로)
+    const haveW=have.filter(rwOK);
+    let r30=all?(U0.r30?U0.r30.slice():null):[0,0,0,0];
+    let rw=all?(U0.rw&&rwT0?U0.rw.map(a=>a.slice()):null):(rwT0?Array.from({length:7},()=>Array(9).fill(0)):null);
+    haveW.forEach(m=>{ const x=M[m].b[k]; if(rw&&x.rw) rw=rw.map((a,i)=>a.map((y,j)=>y+((x.rw[i]||[])[j]||0))); else rw=null;
+      if(r30&&x.r30) r30=r30.map((y,i)=>y+(x.r30[i]||0)); else r30=null; });
+    have.forEach(m=>{ const x=M[m].b[k], c=M[m].cur; nsku+=x.n;
       for(let j=0;j<n;j++){ u[j]+=x.u[j]||0; const ym=KBPH.months[j]; v[j]+=(x.v[j]||0)*(kbFx(c,ym)||0)/(kbFx("USD",ym)||1); } });
     const U=KBPH.b[k]||(KBPH.meta||{})[k]||{ko:k}; b[k]={ko:U.ko, co:U.co, sup:U.sup, op:U.op, u, v, nsku, mks:all?["us"].concat(have):have, ...(r30?{r30}:{}), ...(rw?{rw}:{})};
   });
   const nm_=m=>(COS_MK.find(x=>x[0]===m)||[0,m])[1];
-  const v={...KBPH, b, tt:ttFor(cosMk), rw:rwT0&&Object.values(b).some(x=>x.rw)?{t:rwT0, s:(KBPH.rw||{}).s||14}:null, mkLab:all?"전 지역":cosMkLab(), mks:all?["us"].concat(ms):ms, src:`Keepa Product Finder · 아마존 ${(all?["us"].concat(ms):ms).map(nm_).join("·")}`};
+  const v={...KBPH, b, tt:ttFor(cosMk), rw:rwT0&&Object.values(b).some(x=>x.rw)?{t:rwT0, s:(KBPH.rw||{}).s||14}:null, mkLab:all?"전 지역":cosMkLab(), mks:all?["us"].concat(ms):ms, rwOut, src:`Keepa Product Finder · 아마존 ${(all?["us"].concat(ms):ms).map(nm_).join("·")}`};
   KBB.c={src:KBPH, mk:cosMk, v}; return v;
 }
 // 모아보기 멤버 = 아마존 바구니 + 틱톡샵 바구니(이 보기에 틱톡샵이 있으면) — 2026-11-27 · 미국엔 브랜드501 이 아마존 닥터멜락신 하나라 버튼이 안 떴다(틱톡샵 바버501 샵이 있는데도)
@@ -12898,6 +12903,9 @@ function renderCosPhase(){
     :mode==="amz"?`아마존 ${MKL} ${Object.keys(KBB().b).length}개 브랜드 · 가로 비중 <b>YoY</b> (${vs(Yx)}) · 세로 비중 <b>${SQ(xw)}</b> (${vs(Dx)}${exS(Dx)})`
     :mode==="sum"?`<b>${cosMk==="all"?"전 지역 합산":MKL+" 합산"}</b> — 아마존 ${(KBB().mks||["us"]).map(m=>(COS_MK.find(x=>x[0]===m)||[0,m])[1]).join("·")} + ${cosTtLab()} 판매량을 브랜드마다 더한 K뷰티 내 비중 · 가로 <b>${n3S}</b> (${vs(LS3)}${sEst?" · 4월 틱톡샵 앞부분 추정":""}) · 세로 <b>${n1S}</b> (${vs(LS1)}) · 틱톡샵이 4/24~ 라 YoY 없음 · 아마존은 배지를 순위로 구간 안 보정 · 틱톡샵은 주문 수량`
     :`${cosTtLab()} 공식 샵 ${Object.keys(KBB().tt.b).length}개 브랜드 · 가로 비중 <b>${n3T}</b> (${vs(LT3)}${tEst?" · 4월 앞부분 추정":""}) · 세로 비중 <b>${n1T}</b> (${vs(LT1)}) · 4/24~ 라 YoY 없음`;
+  // 같은 회차에 못 받은 나라(2026-11-29 · KBB().rwOut) — 3달·1달 판정에서 뺐다고 적는다(월별 판매엔 그대로 있다)
+  const rwOutN=mode==="tt"?[]:(KBB().rwOut||[]);
+  const whatOut=rwOutN.length?`<div style="margin-top:3px;color:var(--warn)" title="${attr("3달·1달 판정은 같은 기간끼리만 견준다 — 이 나라들은 이번 회차에 아직 못 받아 창이 끝나는 날이 다르다. 다음 회차에 받으면 저절로 들어간다. 월별 판매·차트에는 지난 회차 값이 그대로 있다.")}">⚠ 3달·1달 판정에서 뺀 나라(이번 회차 미수집): ${rwOutN.map(m=>`${(COS_MK.find(x=>x[0]===m)||[0,m])[1]}(${(((KBPH.mk||{})[m]||{}).asOf||"").slice(5).replace("-","/")}까지)`).join(" · ")}</div>`:"";
   const mks=(Object.keys(KBPH.mk||{}).length?["all"]:[]).concat(["us"], COS_EU.some(m=>(KBPH.mk||{})[m])?["eu"]:[], COS_MK.map(x=>x[0]).filter(m=>(KBPH.mk||{})[m]));
   const mkBtns=mks.length>1?`<div class="cp-bar" style="margin-bottom:6px"><span class="g" style="font-size:11.5px;align-self:center;padding:0 6px 0 0;min-width:30px">지역</span><div class="seg" title="${attr("아마존 시장 — 유럽은 Keepa 를 나라마다 같은 조건(역대 월판매 피크 50개 이상 SKU · 배지 · 순위로 구간 보정)으로 받았다 · 틱톡샵은 나라마다 FastMoss 공식 샵(캐나다는 틱톡샵이 없다) · 비중의 분모(바구니) = 그 시장에 든 브랜드")}">${mks.map(m=>`<button data-cpk="${m}" class="${cosMk===m?"active":""}">${(COS_MK.find(x=>x[0]===m)||[0,m])[1]}</button>`).join("")}</div></div>`:"";
   const US=cosUS(CT, !!cosQuarterVal());   // 추적 브랜드 합계 — 보기·주기·채널·단위 토글 넷(2026-10-24)
@@ -12912,7 +12920,7 @@ function renderCosPhase(){
   box.innerHTML=`${mkBtns}${allH}<div class="cp-bar"><div class="seg"><span class="g" style="font-size:11.5px;align-self:center;padding:0 6px 0 0;min-width:30px">채널</span>${modeBtn("amz","아마존")}${modeBtn("tt","틱톡샵",1)}${modeBtn("sum","아마존+틱톡샵 합산",1)}</div>${perBtns}
       <div class="seg" style="margin-left:auto" title="누른 회사·고객사 브랜드를 한 줄로 합쳐 본다"><span class="g" style="font-size:11.5px;align-self:center;padding:0 6px">모아보기</span>${COS_GRP.filter(g=>cosGrpMem(g).length>=2).map(g=>`<button data-cpg="${g.id}" class="${cosGrp[g.id]?"active":""}" title="${attr(cosGrpMem(g).map(cosMemKo).join(" · ")+" 를 한 브랜드처럼 합쳐 본다 — 비중의 분모(바구니)는 그대로 · 다시 누르면 풀린다")}">${g.lab}</button>`).join("")}</div>
       <div class="seg" title="${attr("비상장 = 상장사가 없는 브랜드(엔에프씨 ODM 고객사는 비상장이라도 남긴다) · 숨겨도 비중의 분모(바구니)는 그대로라 남은 브랜드의 숫자는 안 바뀐다")}">${[["all","비상장 보기"],["small",`비상장 소형 숨김 ${smList.length}`],["listed",`비상장 숨김 ${unList.length}`]].map(([v,t])=>`<button data-cpu="${v}" class="${unl===v?"active":""}" title="${attr(v==="all"?"전 브랜드":v==="small"?"비중이 두 채널 다 2% 미만인 비상장 — "+smList.map(r=>r.ko).join(" · "):"상장사·엔에프씨 ODM 고객사만 — 숨기는 것: "+unList.map(r=>r.ko).join(" · "))}">${t}</button>`).join("")}</div></div>
-    <div class="g" style="font-size:12px;margin:6px 0 2px">${what}</div>
+    <div class="g" style="font-size:12px;margin:6px 0 2px">${what}${whatOut}</div>
     <div id="cpInfo" class="cp-info"></div>
     <div class="chart-box" id="cpBox" style="margin-top:4px">${svg}</div>
     <p class="note" style="margin:4px 0 0">점에 커서를 올리면 그 브랜드가 지나온 자리(${CA.ra?"2주 간격 기준점마다 같은 식으로 다시 푼 점 · 최근 12주":"끝 달을 한 달씩 당겨 같은 식으로 다시 푼 점 · 최근 6개월 중 계산되는 달"})가 꼬리로 · 누르면 고정. 원 크기 = 3개월 비중 · 점선 0 = 변화 없음 · 눈금은 0 근처를 넓게, 변화가 클수록 눌러 그린다(값은 그대로).</p>

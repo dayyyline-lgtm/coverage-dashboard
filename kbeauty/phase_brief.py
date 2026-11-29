@@ -153,6 +153,13 @@ def build(d):
     rwT = (d.get("rw") or {}).get("t")
     WA = {k: b["rw"] for k, b in B.items() if b.get("rw")} if rwT else {}
     res["rwT"] = rwT
+    # 같은 기간끼리만(2026-11-29 사용자 "정확히 같은 기간끼리") — 3달·1달·30일 창은 미국과 같은 회차(수집일 1일 안)인 나라만 더한다.
+    #   묵은 나라(지난 회차 값)는 창에서 빼고 월별 판매(u)에만 남긴다. 화면 KBB() 와 같은 규칙. 예전엔 10일까지(전 지역 합산) · 아예 안 봄(아마존 전 지역·유럽) 이었다.
+    mkall = d.get("mk") or {}
+    same = lambda a, b: bool(a and b and abs((dt.date.fromisoformat(a) - dt.date.fromisoformat(b)).days) <= 1)
+    fresh = {c for c, x in mkall.items() if same(x.get("asOf"), rwT)}
+    res["rwOut"] = sorted((c for c in mkall if c not in fresh), key=lambda c: [m for m, _ in MK].index(c) if c in [m for m, _ in MK] else 99)
+    Z9 = lambda: [[0] * 9 for _ in range(7)]
     # 아마존 미국
     RA = {k: b["r30"] for k, b in B.items() if b.get("r30")}
     res["us"] = Chan(M, {k: b["u"] for k, b in B.items()}, e, RA or None, {"b": WA} if WA else None)
@@ -169,6 +176,7 @@ def build(d):
         ai = [M.index(m) if m in M else -1 for m in TM]
         keys = set(B) | set(tt["b"])
         mkb = [x["b"] for x in (d.get("mk") or {}).values()]
+        mkbW = [x["b"] for c, x in (d.get("mk") or {}).items() if c in fresh]   # 창(30일·3달·1달)에 넣는 나라
         amzUS = lambda k, i: (B[k]["u"][i] or 0) if k in B else 0
         amzAll = lambda k, i: amzUS(k, i) + sum((mb[k]["u"][i] or 0) for mb in mkb if k in mb)
         tq = lambda k, j: (tt["b"][k]["mu"][j] or 0) if k in tt["b"] else 0
@@ -182,20 +190,17 @@ def build(d):
             for k in keys:
                 a = list(RA.get(k, [0, 0])[:2])
                 if withmk:
-                    for mb in mkb:
+                    for mb in mkbW:
                         if k in mb and mb[k].get("r30"):
                             a = [a[0] + mb[k]["r30"][0], a[1] + mb[k]["r30"][1]]
                 t = RT.get(k, [0, 0])
                 out[k] = [a[0] + t[0], a[1] + t[1]]
             return out
-        mk_r30 = all(x.get("r30") for mb in mkb for x in mb.values())
+        mk_r30 = all(x.get("r30") for mb in mkbW for x in mb.values())
 
         # 합산 창 — 아마존(그 지역들) + 틱톡샵 기준점을 날짜로 짝짓는다(화면 kbRwSum 과 같게 · 14일 간격 · 7일 안)
         def wsum(withmk):
             if not WA or not WT or not TW.get("t"):
-                return None
-            mks = d.get("mk") or {}
-            if withmk and any(not x.get("asOf") or abs((dt.date.fromisoformat(x["asOf"]) - dt.date.fromisoformat(rwT)).days) > 10 for x in mks.values()):
                 return None
             dd = (dt.date.fromisoformat(rwT) - dt.date.fromisoformat(TW["t"])).days
             sh = math.ceil(dd / 14 - 0.5)   # 간격이 같으면 더 최근 짝(화면 kbRwSum 과 같게)
@@ -209,7 +214,7 @@ def build(d):
             for k in keys:
                 av = list((WA.get(k) or [[0] * 9] * 7)[a0][:6])
                 if withmk:
-                    for mb in mkb:
+                    for mb in mkbW:
                         if k in mb:
                             if not mb[k].get("rw"):
                                 return None
@@ -237,11 +242,15 @@ def build(d):
                 for j in range(len(M)):
                     a[j] += x["u"][j] or 0
         EW = {}
-        if all(all(x.get("rw") for x in mk[m]["b"].values()) for m in have):
-            for m in have:
+        t_eu = max(mk[m].get("asOf") or "" for m in have)
+        haveW = [m for m in have if same(mk[m].get("asOf"), t_eu)]   # 유럽 안에서도 같은 회차끼리만(기준 = 유럽 중 가장 최근 수집일)
+        res["euOut"] = [m for m in have if m not in haveW]
+        if all(all(x.get("rw") for x in mk[m]["b"].values()) for m in haveW):
+            for k in U:
+                EW[k] = Z9()
+            for m in haveW:
                 for k, x in mk[m]["b"].items():
-                    a = EW.setdefault(k, [[0] * 9 for _ in range(7)])
-                    EW[k] = [[p + q for p, q in zip(r1, r2)] for r1, r2 in zip(a, x["rw"])]
+                    EW[k] = [[p + q for p, q in zip(r1, r2)] for r1, r2 in zip(EW[k], x["rw"])]
         res["eu"] = Chan(M, U, e, None, {"b": EW} if EW else None)
     # 아마존 전 지역(미국 + 일곱 나라) — YoY 파트(2026-11-23 · 틱톡샵은 작년 자료가 없어 아마존만)
     if mk:
@@ -257,6 +266,9 @@ def build(d):
                 a2 = UA.setdefault(k, [0] * len(M))
                 for j in range(len(M)):
                     a2[j] += x["u"][j] or 0
+                if okw and code not in fresh:   # 묵은 나라는 창에 안 넣는다(월별 u 에만)
+                    WAA.setdefault(k, Z9())
+                    continue
                 if okw:
                     if not x.get("rw"):
                         okw = False
@@ -417,6 +429,8 @@ def message(d, R, prev):
         e0 = dt.date.fromisoformat(t0)
         sp = lambda n: f"{md((e0 - dt.timedelta(days=n - 1)).isoformat())}~{md(e0.isoformat())}"
         L[1] = f"<i>판정 최근 3달({sp(90)}) vs 직전 3달 · 조짐 최근 1달({sp(30)}) vs 직전 1달 · 수집 아마존 {md(d['asOf'])} · 틱톡샵 {md(R.get('ttEnd'))}</i>"
+        if R.get("rwOut"):
+            L[1] += f"\n<i>⚠ 이번 회차 미수집 → 기간 비교에서 뺌: {' · '.join(dict(MK).get(c, c) for c in R['rwOut'])}</i>"
     else:
         jz = f"조짐 최근 30일({md(w30[0])}~{md(w30[1])}) vs 직전 30일" if w30 else f"조짐 {m1} vs {m0}"
         L[1] = f"<i>판정 {c3} vs {p3} · {jz} · 수집 아마존 {md(d['asOf'])} · 틱톡샵 {md(R.get('ttEnd'))}</i>"
@@ -683,6 +697,9 @@ def rich(d, R, prev, note=None):
         win = f"{c3} vs {p3}"
     head = f"K뷰티 국면 주간 · {now.month}/{now.day}({'월화수목금토일'[now.weekday()]})" + ""
     H = [f"<h2>{head}</h2>", f"<p><i>{win}</i></p>"]
+    if R.get("rwOut"):   # 같은 회차에 못 받은 나라 — 3달·1달·1주 칸에서 뺐다(2026-11-29)
+        nm_ = dict(MK)
+        H.append(f"<p><i>⚠ 이번 회차 미수집 → 기간 비교에서 뺌: {' · '.join(f'{nm_.get(c, c)}({md(((d.get('mk') or {}).get(c) or {}).get('asOf') or '')}까지)' for c in R['rwOut'])}</i></p>")
 
     S = SA.rows(False) if has_t else R["us"].rows(True)
     prev_all = (pq.get("sumall") or (pq.get("sum") if pq.get("sumdef") == "all" else None)) if has_t else pq.get("us")
@@ -696,6 +713,11 @@ def rich(d, R, prev, note=None):
     #   3달·1달 = 직전 같은 길이 대비 · 1주 = 지난주 수집(브리핑) 대비 — 최근 30일 판매·비중이 한 주 사이 얼마나 바뀌었나
     #   (아마존 배지가 30일 합이라 7일 판매를 따로 못 낸다 → 30일 창을 한 주 민 것끼리 견준다).
     PV = (prev or {}).get("v") or {}
+    # 1주 = 지난 회차와 같은 나라 구성일 때만(2026-11-29) — 이번에 뺀 나라(rwOut)가 지난번과 다르면 1주 칸을 비운다(구성이 달라 증감이 아니다)
+    if sorted(PV.get("out") or []) != sorted(R.get("rwOut") or []):
+        mkdep = ("전 지역 합산", "아마존 전 지역", "아마존 유럽5", "아마존 일본", "아마존 캐나다")
+        PV = {**{k: v for k, v in PV.items() if k in ("b", "e0", "u1tt")},
+              "a1": {n: v for n, v in (PV.get("a1") or {}).items() if n not in mkdep}}   # 미국·틱톡샵만 쓰는 칸은 그대로
 
     # 2026-11-23 10차(사용자 "지역으로 한 표에 1년·3달·1달·1주 다 · 그래프(네모 막대)는 빼고"):
     #   표 둘 — ① 지역 × [1년 · 3달 · 1달 · 1주] 판매 증감(나빠진 것도 다)  ② 브랜드 × [비중 · 1년 · 3달 · 1달 · 1주] 몫 변화
@@ -704,6 +726,13 @@ def rich(d, R, prev, note=None):
            ("아마존 미국", R["us"], R["us"]), ("틱톡샵 미국", R.get("tt"), None), ("아마존 유럽5", R.get("eu"), R.get("eu")),
            ("아마존 일본", R.get("jp"), R.get("jp")), ("아마존 캐나다", R.get("ca"), R.get("ca"))]
     REG = [(n, C, Y) for n, C, Y in REG if C is not None]
+    # 같은 회차에 못 받은 나라(2026-11-29) — 그 나라 칸은 끝나는 날이 달라 '—' · 1주 기록(a1)도 안 남긴다 · 유럽5 는 받은 나라만 더한 것이라 이름에 적는다
+    nmM = dict(MK)
+    STALE = {f"아마존 {nmM[c]}" for c in (R.get("rwOut") or []) if c in ("jp", "ca")}
+    eo = R.get("euOut") or []
+    REGLAB = {f"아마존 {nmM[c]}": f"아마존 {nmM[c]} (미수집)" for c in (R.get("rwOut") or []) if c in ("jp", "ca")}
+    if eo:
+        REGLAB["아마존 유럽5"] = "아마존 유럽(" + "·".join(nmM[c][0] for c in EU if c in (d.get("mk") or {}) and c not in eo) + ")"
 
     def gb(C, w):
         x = C.cmp(next(iter(C.U)), w, w)
@@ -749,7 +778,7 @@ def rich(d, R, prev, note=None):
             U1C[key_] = {k: C_.wv(k, RI["c"][1]) for k in C_.U}
         elif C_.R:
             U1C[key_] = {k: C_.R[k][0] for k in C_.U if k in C_.R}
-    V = {"a1": {n: abs1(C) for n, C, Y in REG}, "s1": S1, "u1": U1, "u1amz": U1C.get("amz", {}), "u1tt": U1C.get("tt", {}), "b": {k: r["s"] for k, r in S.items()}, "e0": e0.isoformat() if rw else None}
+    V = {"a1": {n: abs1(C) for n, C, Y in REG if n not in STALE and not (n == "아마존 유럽5" and eo)}, "s1": S1, "u1": U1, "u1amz": U1C.get("amz", {}), "u1tt": U1C.get("tt", {}), "b": {k: r["s"] for k, r in S.items()}, "e0": e0.isoformat() if rw else None, "out": R.get("rwOut") or []}
     pa, ps, pu = PV.get("a1") or {}, PV.get("s1") or {}, PV.get("u1") or {}
     # 바구니가 늘어난 주(2026-11-27 틱톡샵 미국 공식 샵 99곳 추가)는 1주 비교를 지난주에도 있던 브랜드끼리 낸다 — 그냥 견주면 새 샵 몫이 '증가'로 잡힌다
     PB = set(PV.get("b") or {})
@@ -827,15 +856,20 @@ def rich(d, R, prev, note=None):
     for n, C, Y in REG:
         w1 = (A1L[n] / pa[n] - 1) if pa.get(n) else None
         vals = [Y.base(True) if Y is not None else None, gb(C, 3), gb(C, 1), w1]
+        if n in STALE:
+            vals = [None] * 4
+        elif n == "아마존 유럽5" and eo:
+            vals[3] = None   # 지난주와 견줄 나라 구성이 다르다
         RV[n] = vals
         ev = [False, False, HIT.get((n, "1달"), False), HIT.get((n, "1주"), False)]
         hot = any(v is not None and v >= 0.30 and not e for v, e in zip(vals[1:], ev[1:]))   # 최근(3달·1달·1주)에 +30% 넘은 지역(행사 칸 빼고)
         cs = [(pctg(v) + "†") if (e and v is not None) else cell(v, both=True) for v, e in zip(vals, ev)]
-        t += ("<tr>" + _td(BU(n) if hot else n, "left") + "".join(_td(c) for c in cs) + "</tr>")
+        nl = REGLAB.get(n, n)
+        t += ("<tr>" + _td(BU(nl) if hot else nl, "left") + "".join(_td(c) for c in cs) + "</tr>")
     H.append(t + "</table>")
     evn = sorted({x for v in notes for x in re.findall(r"빅딜데이|일본 감사제|블프", v)}, key=["빅딜데이", "일본 감사제", "블프"].index)
     H.append("<p><i>1년은 아마존만" + (f" · † {'·'.join(evn)} 기간이 섞임" if evn else "") + "</i></p>")
-    sh = lambda n: n.replace("아마존 ", "").replace("틱톡샵 미국", "틱톡샵")
+    sh = lambda n: REGLAB.get(n, n).replace("아마존 ", "").replace("틱톡샵 미국", "틱톡샵")
     r3 = [(n, v[1]) for n, v in RV.items() if n not in ("전 지역 합산", "아마존 전 지역") and v[1] is not None]
     au = []
     if len(r3) >= 2:
