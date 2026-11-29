@@ -16,7 +16,7 @@
   PC 가 꺼져 있던 날은 그날 데이터가 없다 — 러너 쪽 시도(events/refresh)는 그대로 두므로
   아이템매니아가 대역을 열어 주는 날엔 그쪽이 저절로 이어받는다.
 """
-import datetime, os, subprocess, sys
+import datetime, os, subprocess, sys, time
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -39,7 +39,8 @@ def main():
     #   10/10 01:05 회차가 수집 도중 끊겨 index.html 을 남겼고, 10:44 회차가 그걸 '사람 작업'으로 보고 멈춰
     #   토요일 영화 일별이 통째로 비었다. 그 밖의 파일이 더러우면 여전히 사람 작업으로 보고 중단한다.
     dirty = [l[3:] for l in git("status", "--porcelain", "--untracked-files=no").stdout.splitlines() if l.strip()]
-    if dirty and set(dirty) <= {"public/index.html", "health.json"}:
+    # kr_collect.py 자체가 바뀐 건 클라우드 세션이 고친 판을 이 폴더에 직접 넣은 것이다(2026-11-29) — 아래 reset 이 원격 판으로 맞춘다.
+    if dirty and set(dirty) <= {"public/index.html", "health.json", "kr_collect.py"}:
         print("이전 회차 잔해(", ", ".join(dirty), ") — 버리고 진행")
         git("checkout", "--", *dirty)
     elif dirty:
@@ -48,8 +49,15 @@ def main():
     if f.returncode != 0:
         print("fetch 실패:", f.stderr.strip()[:200]); return 1
     ahead = git("log", "--format=%s", "origin/main..HEAD").stdout.strip()
+    # 내 커밋(이 스크립트가 만든 '한국 IP 수집 …')만 밀려 있으면 버리고 다시 받는다 — 원격 최신 위에서 재수집하면 같은 값이 다시 생긴다.
+    #   2026-11-25 06:00 회차가 push 3회 실패로 자기 커밋을 남겼고, 그 뒤 닷새(11/25~11/29 · 18회) 회차가 그걸 '사람 작업'으로 보고 전부 멈췄다.
+    #   사람이 만든 커밋이 하나라도 섞여 있으면 여전히 손대지 않는다.
     if ahead:
-        print("push 안 된 로컬 커밋이 있어 중단:", ahead.splitlines()[0][:80]); return 2
+        subs = ahead.splitlines()
+        if all(x.startswith("한국 IP 수집") for x in subs):
+            print(f"지난 회차가 못 올린 내 커밋 {len(subs)}개 — 버리고 다시 받는다")
+        else:
+            print("push 안 된 로컬 커밋이 있어 중단:", subs[0][:80]); return 2
 
     for attempt in (1, 2, 3):
         git("reset", "--hard", "origin/main")            # 원격 최신 = 재주입의 바탕
@@ -69,9 +77,11 @@ def main():
         p = git("push", "origin", "main")
         if p.returncode == 0:
             print("push 완료"); return 0
-        print(f"push 밀림 — 원격 최신 위에서 재수집 ({attempt}/3)")
+        print(f"push 밀림 — 원격 최신 위에서 재수집 ({attempt}/3):", (p.stderr or "").strip().splitlines()[-1:] )
+        time.sleep(15 * attempt)                          # 봇 회차가 몰린 때라 바로 다시 밀리지 않게 조금 쉰다
         git("fetch", "origin", "main")
-    print("push 3회 실패"); return 1
+    git("reset", "--hard", "origin/main")                 # 못 올린 커밋을 남기지 않는다 — 다음 회차가 그대로 이어서 돈다
+    print("push 3회 실패 — 로컬 커밋 버림(다음 회차가 다시 받는다)"); return 1
 
 
 if __name__ == "__main__":
