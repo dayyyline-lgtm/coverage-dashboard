@@ -699,7 +699,8 @@ def rich(d, R, prev, note=None):
     H = [f"<h2>{head}</h2>", f"<p><i>{win}</i></p>"]
     if R.get("rwOut"):   # 같은 회차에 못 받은 나라 — 3달·1달·1주 칸에서 뺐다(2026-11-29)
         nm_ = dict(MK)
-        H.append(f"<p><i>⚠ 이번 회차 미수집 → 기간 비교에서 뺌: {' · '.join(f'{nm_.get(c, c)}({md(((d.get('mk') or {}).get(c) or {}).get('asOf') or '')}까지)' for c in R['rwOut'])}</i></p>")
+        _out = " · ".join(f"{nm_.get(c, c)}({md(((d.get('mk') or {}).get(c) or {}).get('asOf') or '')}까지)" for c in R["rwOut"])   # 3.11 러너 — f-string 안에 같은 따옴표를 겹쳐 쓰면 SyntaxError(3.12 부터만 된다)
+        H.append(f"<p><i>⚠ 이번 회차 미수집 → 기간 비교에서 뺌: {_out}</i></p>")
 
     S = SA.rows(False) if has_t else R["us"].rows(True)
     prev_all = (pq.get("sumall") or (pq.get("sum") if pq.get("sumdef") == "all" else None)) if has_t else pq.get("us")
