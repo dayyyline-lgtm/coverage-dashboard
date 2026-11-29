@@ -343,7 +343,7 @@ TT_MAP = {"anua": "anua", "skin1004": "skin1004", "boj": "beauty of joseon", "ce
 #   build() 가 블록 meta 에 싣는다(화면 이름 · 브리핑 nm). 새 샵을 TT_MAP 에 넣을 때 여기에도 한 줄.
 TT_META = {
     "sungboon": {"ko": "성분에디터"}, "drg": {"ko": "닥터지", "op": "고운세상코스메틱(로레알)"}, "biohealboh": {"ko": "바이오힐보", "op": "CJ올리브영"},
-    "arencia": {"ko": "아렌시아"}, "colorgram": {"ko": "컬러그램", "op": "CJ올리브영"}, "drrejuall": {"ko": "닥터리쥬올"}, "beplain": {"ko": "비플레인"},
+    "arencia": {"ko": "아렌시아"}, "colorgram": {"ko": "컬러그램", "op": "CJ올리브영"}, "drrejuall": {"ko": "닥터리쥬올"}, "beplain": {"ko": "비플레인", "co": "코스리거글로벌"},
     "oganacell": {"ko": "오가나셀"}, "growus": {"ko": "그로우어스"}, "ongredients": {"ko": "온그리디언츠"}, "mediheal": {"ko": "메디힐", "op": "엘앤피코스메틱"},
     "banilaco": {"ko": "바닐라코", "op": "에프앤코"}, "elroel": {"ko": "엘로엘"}, "drforhair": {"ko": "닥터포헤어", "op": "폴리페놀팩토리"},
     "ohora": {"ko": "오호라", "op": "글루가"}, "nooni": {"ko": "누니"}, "hetras": {"ko": "헤트라스"}, "iunik": {"ko": "아이유닉"}, "ilso": {"ko": "일소"},
