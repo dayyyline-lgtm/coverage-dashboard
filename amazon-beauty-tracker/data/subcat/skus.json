@@ -1,4 +1,4 @@
-{"v":1,"note":"한국 브랜드 ASIN 마스터 — [asin, 브랜드 번호(config.brands), 제목 64자, 처음 본 날]. 번호=위치. 맨 뒤에만 붙인다.","n":1671,"list":[
+{"v":1,"note":"한국 브랜드 ASIN 마스터 — [asin, 브랜드 번호(config.brands), 제목 64자, 처음 본 날]. 번호=위치. 맨 뒤에만 붙인다.","n":1679,"list":[
 ["B09V7Z4TJG",0,"medicube Toner Pads Zero Pore Pad 2.0 for Exfoliation and Pore C","2026-10-09"],
 ["B0B2RM68G2",66,"BIODANCE Bio-Collagen Real Deep Mask, Hydrating Overnight Hydrog","2026-10-09"],
 ["B0GHMZXX8Y",0,"medicube PDRN Collagen Volume Multi Balm Stick, Firming Face Bod","2026-10-09"],
@@ -1669,5 +1669,13 @@
 ["B0GXKHWNNH",38,"CENTELLIAN 24 PDRN Firming Set - Serum, Face Cream Eye Care, 4 P","2026-11-29"],
 ["B0H9WBJSF8",84,"ohora Semi Cured Korean Gel Pedi Strips (P Grape Jelly) Christma","2026-11-29"],
 ["B0HP45G84W",30,"The Crème Shop x Peanuts Sleigh All Day Hydrocolloid Blemish Pat","2026-11-29"],
-["B0GQ32XNB5",67,"Dr.Melaxin Cactox Peel Shot Serum for Pores Blackheads, 2.7 fl o","2026-11-29"]
+["B0GQ32XNB5",67,"Dr.Melaxin Cactox Peel Shot Serum for Pores Blackheads, 2.7 fl o","2026-11-29"],
+["B0GS8BWDZ3",0,"medicube Booster Pro X2 - 7 IN 1 Glow Beauty Device, 2X Glow Car","2026-11-30"],
+["B0DWMK63SS",6,"HERA Sensual Tinted Shine Stick 3.5g #105 BOYISH 12HR Long-lasti","2026-11-30"],
+["B0CXSHS4DF",137,"COSNORI Flow Wave Lip Tint - Vegan Glassy Lip Gloss, Lightweight","2026-11-30"],
+["B0GWLXBW74",58,"SKIN1004 Hyalu-TECA Glass Skin Milk, Milky Toner for Face, 7.10","2026-11-30"],
+["B0HF21NS3B",0,"medicube Jelly Eye Mask PDRN Pink Collagen - Hydrogel Eye Patche","2026-11-30"],
+["B0HL8ZFRMS",171,"MOGAM Korean Changpo Scalp Serum for Dry, Itchy Scalp, Leave-In,","2026-11-30"],
+["B0H7RH3RLY",0,"medicube PDRN Serum Device Duo: PDRN Peptide Serum Booster Pro X","2026-11-30"],
+["B0H7RNN8R2",0,"medicube Radiance Device Duo: Vita C Capsule Cream Booster Pro X","2026-11-30"]
 ]}
