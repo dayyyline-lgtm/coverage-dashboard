@@ -2551,6 +2551,7 @@ PC 트래커(curl_cffi · 작업 스케줄러 05:15/06:45)는 **고치지 않고
     `v3/author`·`v3/goods`(상위 5) · `v3/videoAnalysis`(최근 180일 영상 수 → '광고 집행 중'을 눌러 is_ad=1 로 다시 부르면 광고 영상 수) · `videoAnalysisSummary`·`liveAnalysisSummary`.
   · 시장 = `GoodCategory/marketOverview?pcid=14`(뷰티 & 퍼스널 케어 · 미국) **주 보기만**(date_type 2 · 하루 판매량·판매 상품·신규 상품·크리에이터·영상·라이브 7일 + 그 주 평균 거래가) · 2024-12-31~.
     ⚠ **월 보기(date_type 3)는 이 요금제에서 MAG_AUTH_3016 + 아무렇게나 만든 견본 숫자**다 — code 200 만 받는다. 진행 중인 주의 오지 않은 날(값 전부 0)은 버린다.
+  · ⚠ 2026-11-29: 시장 응답 주소가 `/api/analysis/GoodCategory/marketOverview` 로 바뀌어 훅이 못 잡았다(`no-response`) → 훅 정규식에 `analysis\/GoodCategory` 를 더했다. 같은 날 148곳 + 시장 47·48주(11/28 블프 210만 개)를 다시 받았다(새 계정 · 덤프 `fm/2026-11-29.txt` 는 10/29~11/28 만 잘라 실었다 — 앞 날짜는 11/27 덤프).
   · 느렸던 것: 뒤 탭은 setTimeout 이 묶이고(샵 하나 1분) 아래쪽 칸이 IntersectionObserver 라 안 불린다 → Worker 타이머 + IO 를 '바로 보인다'로 바꿔 두고, 꼭 필요한 응답(NEED 8개)이 올 때까지 세 번 내려 본다 → 샵 하나 약 8초.
   · 덤프 v2(36진수 · 판매액 달러 정수) — Y 줄 숫자 27개 · N 줄 시장 · 형식은 `fastmoss_x.js` 머리 주석. JSON(v1 X 줄)은 3배 길어 get_page_text 로 옮기기 힘들었다. 옮기기 = `__FXD(a,b)` → get_page_text → `fmx_recv.py`(줄 CRC · END 검산).
   · 화면(국면 칸): 추적 브랜드 합계 아래 **'틱톡샵 미국 뷰티 시장 · 추적 K뷰티 비중 · 주별'**(막대 = 시장 판매량 · 진한 칸 = 추적 브랜드 · 선 = 비중 · `cosTtMktDraw`) + 시장 같은 달 연도별(다 받은 달만) ·

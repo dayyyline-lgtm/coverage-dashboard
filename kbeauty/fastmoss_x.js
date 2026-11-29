@@ -65,13 +65,13 @@
     const o = XMLHttpRequest.prototype.open, s = XMLHttpRequest.prototype.send;
     XMLHttpRequest.prototype.open = function (m, u) { this.__u = u; return o.apply(this, arguments); };
     XMLHttpRequest.prototype.send = function () {
-      this.addEventListener('load', () => { if (/\/api\/(shop|goods|GoodCategory)/.test(this.__u || '')) window.__cap.push({u: this.__u, t: this.responseText}); });
+      this.addEventListener('load', () => { if (/\/api\/(shop|goods|GoodCategory|analysis\/GoodCategory)/.test(this.__u || '')) window.__cap.push({u: this.__u, t: this.responseText}); });
       return s.apply(this, arguments);
     };
     const f0 = window.fetch;
     window.fetch = async function (i) {
       const r = await f0.apply(this, arguments);
-      try { const u = typeof i === 'string' ? i : i.url; if (/\/api\/(shop|goods|GoodCategory)/.test(u)) r.clone().text().then(t => window.__cap.push({u, t})); } catch (e) { /* 무시 */ }
+      try { const u = typeof i === 'string' ? i : i.url; if (/\/api\/(shop|goods|GoodCategory|analysis\/GoodCategory)/.test(u)) r.clone().text().then(t => window.__cap.push({u, t})); } catch (e) { /* 무시 */ }
       return r;
     };
   }
