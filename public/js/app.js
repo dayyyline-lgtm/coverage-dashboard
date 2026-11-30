@@ -3774,9 +3774,9 @@ function trendYoYFn(G0, G, series, src){
   }
   if(!(G0.rawSer||G0.peak)) return null;
   const full=G0.rawSer||G0[src]||G0.naver; if(!full||!full[0]) return null;
-  const off=full[0].length-n, lag=12; if(off<0) return null;
+  const off=full[0].length-n, lag=G0.yoyLag||12; if(off<0) return null;   // 분기 계열(공시 ADR)은 4 — 12 로 두면 3년 전과 견준다(2026-11-30 고침)
   const rv=(pi,j)=>{ const a=full[pi]||[]; const v=a[j]; return v==null?null:(G0.rawSer?v:v*G0.peak/100); };
-  return {lab:"전년동월비", lag, at:(pi,i)=>{ const a=rv(pi,i+off), b=rv(pi,i+off-lag); return (a!=null&&b>0)?(a/b-1)*100:null; },
+  return {lab:G0.yoyLab||"전년동월비", lag, at:(pi,i)=>{ const a=rv(pi,i+off), b=rv(pi,i+off-lag); return (a!=null&&b>0)?(a/b-1)*100:null; },
           cur:(pi,i)=>rv(pi,i+off), prev:(pi,i)=>rv(pi,i+off-lag)};
 }
 /* 주별·일별 전년비(2026-11-26 사용자 "모든 트렌드 데이터에서 실수치는 막대 · yoy 는 선") — 실측 계열(rawSer·peak)만.
@@ -4170,7 +4170,7 @@ function fillTrendLegendTable(G, PRODUCTS, series, M, U){
         momTxt=` · ${G.yoyLab||"전년동월비"} ${y==null?"—":`<span class="${cls(y)}">${sign(y,1)}%</span>`}`; }
       else if(!G.snapshot&&!G.stack){
         const mom=(FREQ==="date")?weekOverWeek(ser):((li!=null&&li>0&&ser[li-1]>0)?(ser[li]/ser[li-1]-1)*100:null);
-        momTxt=` · ${FREQ==="date"?"최근 7일":U.u+"비"} ${mom==null?"—":`<span class="${cls(mom)}">${sign(mom,0)}%</span>`}`; }
+        momTxt=` · ${FREQ==="date"?"최근 7일":(G.yoyLag===4?"전분기":U.u)+"비"} ${mom==null?"—":`<span class="${cls(mom)}">${sign(mom,0)}%</span>`}`; }
       const cur=curTxt+when;
       // 계열마다 출처가 섞인 그룹에서만 출처를 붙인다(러시아=얀덱스 같은 경우)
       const mixed=G.srcOf && new Set(G.srcOf).size>1;
