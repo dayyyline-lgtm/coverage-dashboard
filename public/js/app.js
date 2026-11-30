@@ -2946,7 +2946,7 @@ function dfCalc(mode){
     const rows=[...cells, r];
     ybuild(`${st} 호텔 동 숙박 외국인 비중(체류인구 · 밤새 머문)`,rows,"o",[st],st,
       {srcName:`${ysrc} · ${r.nm} = ${r.what} · 숙박 = 자정에 이미 있었고 4시간 넘게 머문 사람(밤을 보낸 사람)`+
-         (cells.length?` · ${cells.map(c=>c.nm).join("·")} = 그 동에서 숙박이 가장 많이 몰린 250m 칸(호텔 자리) — 동 전체에서 다른 숙소·주거를 걸러 낸 값`:""),
+         (cells.length?` · ${cells.map(c=>c.nm).join("·")} = 호텔 자리 250m 칸(드래곤시티 = 한강로동 숙박의 절반이 몰린 칸 · 코엑스 = 후보 칸 중 GS 판매 객실과 같이 움직인 두 칸) — 동 전체에서 다른 숙소·주거를 걸러 낸 값`:""),
        reviewNote:rows.map(x=>yn(x,"o",f2)+` · 하루 ${man(YD(x.k).po[yl])}`).join(" · ")+"(비식별 칸 제외)"});
   });
   ["현대백화점","롯데쇼핑","신세계"].forEach(co=>{
