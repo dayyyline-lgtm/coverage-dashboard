@@ -2702,17 +2702,28 @@ const ADR_MAP={
     const real=[];
     if(rk.length&&lastAll-a0+1>=24){
       const ym=[]; for(let i=a0;i<=Math.max(lastAll,curI);i++) ym.push(ymS(i));
+      // 이음 방식(2026-11-30 · 지난 달 맞히기로 바꿈): 작년 같은 달 × 최근 3개월 실측 전년비. 작년 값이 없으면 예전처럼 KAYAK 달 변화.
+      //   2026-01~10 맞히기 평균 오차: 3개월 전년비 유지 4.5% · KAYAK 달 변화 6.1%(그랜드 머큐어 3.9 vs 8.4 · 광화문 4.8 vs 6.4 · 마포 4.9 vs 3.6).
+      const kyAlt={}, how={};
       const raw=rk.map(k=>{ const o={}; RH[k].m.forEach(r=>{ if(r[1]!=null) o[r[0]]=Math.round(r[1])/10; });
-        for(let i=lastAll+1;i<=curI;i++){ const y=ymS(i), p=ymS(i-1), a=kyV(k,p), b=kyV(k,y); o[y]=(o[p]!=null&&a&&b)?Math.round(o[p]*b/a*10)/10:null; }
+        const act=Object.assign({},o), s3=off=>[0,1,2].reduce((t,j)=>{ const v=act[ymS(lastAll-j-off)]; return t==null||v==null?null:t+v; },0);
+        const g=(s3(0)!=null&&s3(12)>0)?s3(0)/s3(12):null; how[k]=g;
+        let ka=act[ymS(lastAll)];
+        for(let i=lastAll+1;i<=curI;i++){ const y=ymS(i), p=ymS(i-1), a=kyV(k,p), b=kyV(k,y);
+          ka=(ka!=null&&a&&b)?ka*b/a:null; (kyAlt[k]=kyAlt[k]||{})[y]=ka==null?null:Math.round(ka*10)/10;
+          const ly=act[ymS(i-12)];
+          o[y]=(g&&ly!=null)?Math.round(ly*g*10)/10:kyAlt[k][y]; }
         return ym.map(y=>o[y]==null?null:o[y]); });
       const name=`${stock} 실측 ADR(리츠 · 월)`, labs=rk.map(k=>SHORT[k]||((ADR.hotels||{})[k]||[k])[0]);
       const last=k=>{ const r=RH[k].m[RH[k].m.length-1]; return `${SHORT[k]||k} ${+r[0].slice(5,7)}월 ${man(Math.round(r[1])/10)}${r[2]!=null?` · 투숙률 ${r[2]}%`:""}${r[4]!=null?` · 전년비 ${sg(r[4])}`:""}`; };
       const estN=Math.max(0,curI-lastAll), estMs=ym.slice(ym.length-estN);
-      const estNote=estN?` · 추정(점선): `+estMs.map(y=>`${+y.slice(5,7)}월${ymI(y)===curI?"(진행 중)":""} `+rk.map((k,j)=>{ const v=raw[j][ym.indexOf(y)]; return v==null?"":`${SHORT[k]||k} ${man(v)}`; }).filter(Boolean).join("·")).join(" / "):"";
+      const estNote=estN?` · 추정(점선): `+estMs.map(y=>`${+y.slice(5,7)}월${ymI(y)===curI?"(진행 중)":""} `+rk.map((k,j)=>{ const v=raw[j][ym.indexOf(y)]; return v==null?"":`${SHORT[k]||k} ${man(v)}`; }).filter(Boolean).join("·")).join(" / ")
+        +` · 쓴 전년비(최근 3개월): `+rk.map(k=>how[k]?`${SHORT[k]||k} ${sg((how[k]-1)*100)}`:"").filter(Boolean).join("·")
+        +` · 참고 — KAYAK 달 변화로 이으면 `+estMs.map(y=>`${+y.slice(5,7)}월 `+rk.map(k=>{ const v=(kyAlt[k]||{})[y]; return v==null?"":`${SHORT[k]||k} ${man(v)}`; }).filter(Boolean).join("·")).join(" / "):"";
       TREND.groups[name]=group(raw,{products:labs, months:ym.map(y=>`${y.slice(2,4)}.${+y.slice(5,7)}`), freq:"month", unit:"만원(객실 1박 평균 판매가 · ADR)", minPts:ym.length,
-        estMask:ym.map(y=>ymI(y)>lastAll?1:0), estLab:"추정(KAYAK 변화로 이음)",
+        estMask:ym.map(y=>ymI(y)>lastAll?1:0), estLab:"추정(작년 같은 달 × 최근 3개월 전년비)",
         srcName:`신한서부티엔디리츠 IR 월별 ADR(차트 판독 · 표가 있는 달은 정확한 값) · 리츠가 가진 호텔만 — 회사 전체 ADR 아님 · 실측은 ${ymS(lastAll).replace("-",".")}까지` +
-          (estN?` · 그 뒤(점선) = 마지막 실측 × KAYAK 같은 호텔 검색가 달 변화(원화) — 리츠 IR 이 나오면 실측으로 바뀐다 · 이번 달은 아직 끝나지 않았다`:""),
+          (estN?` · 그 뒤(점선) = 작년 같은 달 실측 × 최근 3개월 실측 전년비(지난 달 맞히기에서 KAYAK 달 변화보다 정확 — 평균 오차 4.5% vs 6.1%) — 리츠 IR 이 나오면 실측으로 바뀐다 · 이번 달은 아직 끝나지 않았다`:""),
         reviewNote:rk.map(last).join(" · ")+estNote});
       real.push(name);
     }
@@ -2731,10 +2742,19 @@ const ADR_MAP={
       const kk=(cfg.kayak||[]).filter(k=>KY[k]), lav=(run[run.length-1]||{}).av;
       const AVK={shilla_seoul:0, shilla_jeju:1, stay_all:2, gic:"gic", westin:"westin", pjeju:"pjeju", nt5:"nt"};
       const wOf=k=>{ const j=AVK[k]; const v=lav==null?null:typeof lav==="number"?lav:lav[j]; return v>0?v:(kk.length===1?1:0); };
+      // 이음 방식(2026-11-30 · 지난 분기 맞히기로 바꿈): 작년 같은 분기 × 마지막 실측 분기의 전년비(직전 분기 전년비 유지).
+      //   맞히기 최근 8분기 평균 오차 신라 2.8% · 서부T&D 2.8% vs KAYAK 분기 변화 2Q26·3Q26 신라 3.9·−7.9% · 서부 −8.3·−7.0%.
+      //   같은 구성(c — 신라스테이 지점 수 · 웨스틴 영업)끼리만 — GS 는 3Q25 가 웨스틴 재개관 반쪽 분기라 전년비를 못 내서 KAYAK 분기 변화로 잇는다.
+      const byQ={}; run.forEach(r=>{ byQ[r.q]=r; });
+      const lq=byQ[qS(qLast)], lq4=byQ[qS(qLast-4)];
+      const g=(lq&&lq4&&lq.c===lq4.c&&lq4[fld]>0)?lq[fld]/lq4[fld]:null;
+      const kyQ={}; let kv=o[qS(qLast)], useKy=false;
       for(let i=qLast+1;i<=qCur;i++){ const q=qS(i), p=qS(i-1);
         const rs=kk.map(k=>{ const x=kqAvg(k,p), y=kqAvg(k,q), w=wOf(k); return x&&y&&w?[y/x,w]:null; }).filter(x=>x);
         const W=rs.reduce((t,r)=>t+r[1],0);
-        o[q]=(o[p]!=null&&W)?Math.round(o[p]*rs.reduce((t,r)=>t+r[0]*r[1],0)/W*10)/10:null; }
+        kv=(kv!=null&&W)?kv*rs.reduce((t,r)=>t+r[0]*r[1],0)/W:null; kyQ[q]=kv==null?null:Math.round(kv*10)/10;
+        const ly=byQ[qS(i-4)];
+        if(g&&ly&&ly.c===lq.c) o[q]=Math.round(ly[fld]*g)/10; else { o[q]=kyQ[q]; useKy=true; } }
       if(run.length>=4){
         const raw=[qs.map(q=>o[q]==null?null:o[q])];
         const lab={shilla:"호텔신라 전 사업장", gs:"GS피앤엘 임차 호텔", seobu:"드래곤시티 가용 객실당 매출"}[cfg.ir];
@@ -2742,11 +2762,13 @@ const ADR_MAP={
         const estN=Math.max(0,qCur-qLast);
         const ql=q=>`${q.slice(-1)}Q${q.slice(2,4)}`;
         TREND.groups[name]=group(raw,{products:[lab], months:qs.map(ql), freq:"month", unit:fld==="rvp"?"만원(가용 객실 1실·1박당 매출)":"만원(판매 객실 1박 평균 · ADR)", minPts:Math.min(qs.length,12),
-          yoyLag:4, yoyLab:"전년동분기비", estMask:qs.map(q=>qI(q)>qLast?1:0), estLab:"추정(KAYAK 분기 변화로 이음)",
+          yoyLag:4, yoyLab:"전년동분기비", estMask:qs.map(q=>qI(q)>qLast?1:0), estLab:useKy?"추정(KAYAK 분기 변화로 이음)":"추정(작년 같은 분기 × 직전 분기 전년비)",
           srcName:(fld==="rvp"?"DART 분기보고서 '관광호텔업 · 객실, 식음료수입' ÷ 가용 객실(1,700실 × 일수) — 객실과 식음이 한 칸이라 ADR 이 아니다":"DART 분기보고서 객실 매출 ÷ 판매 객실(객실 수 × 영업일 × 투숙률) — 회사가 낸 숫자로 계산한 실측")+
-            ` · 실측은 ${ql(lr.q)}까지`+(estN?` · 그 뒤(점선) = 마지막 실측 × KAYAK 그 회사 호텔 검색가의 분기 변화 — 분기보고서가 나오면 실측으로 바뀐다 · 이번 분기는 진행 중`:""),
+            ` · 실측은 ${ql(lr.q)}까지`+(estN?(useKy?` · 그 뒤(점선) = 마지막 실측 × KAYAK 그 회사 호텔 검색가의 분기 변화(작년 같은 구성의 분기가 없어 전년비를 못 낸다)`
+              :` · 그 뒤(점선) = 작년 같은 분기 실측 × ${ql(lr.q)} 전년비(${sg((g-1)*100)}) — 지난 분기 맞히기에서 KAYAK 분기 변화보다 정확(최근 8분기 평균 오차 2.8%)`)+` — 분기보고서가 나오면 실측으로 바뀐다 · 이번 분기는 진행 중`:""),
           reviewNote:`${ql(lr.q)} ${man(Math.round(lr[fld])/10)}`+(lr.yoy!=null?` · 전년비 ${sg(lr.yoy)}`:lr.ryoy!=null?` · 전년비 ${sg(lr.ryoy)}`:"")+(lr.occ!=null?` · 투숙률 ${lr.occ}%`:"")+
-            (estN?" · 추정(점선): "+qs.slice(qs.length-estN).map(q=>`${ql(q)}${qI(q)===qCur?"(진행 중)":""} ${man(o[q])}`).join(" / "):"")});
+            (estN?" · 추정(점선): "+qs.slice(qs.length-estN).map(q=>`${ql(q)}${qI(q)===qCur?"(진행 중)":""} ${man(o[q])}`).join(" / ")
+              +(useKy?"":" · 참고 — KAYAK 분기 변화로 이으면 "+qs.slice(qs.length-estN).map(q=>`${ql(q)} ${man(kyQ[q])}`).join(" / ")):"")});
         real.push(name);
       }
     }
@@ -3517,7 +3539,8 @@ function winPlan(G, days){
   const realG=(G.rawSer||G.peak)&&!G.rankN&&!G.stack&&!G.snapshot;
   const mp=G.minPts||(realG&&pick.f==="month"?25:realG&&pick.f==="week"&&G.freq==="week"?105:0);
   const n=days==null?pick.n:Math.min(pick.n, Math.max(MIN_PTS[pick.f], mp, Math.ceil(days/FREQ_DAYS[pick.f])));   // minPts = 그룹이 정한 최소 점 수(유통 월 매출 = 2년 + 1달 — 작년 같은 달이 보이게)
-  return {days, name:winName(days), freq:pick.f, n, total:pick.n, maxDays, label:`${n}${FREQ_UNIT[pick.f]}`};
+  const unit=G.yoyLag===4&&pick.f==="month"?"분기":FREQ_UNIT[pick.f];   // 분기 계열(공시 ADR)은 점 하나 = 분기(2026-11-30 — 전엔 '12개월(전체 44개월 중)')
+  return {days, name:winName(days), freq:pick.f, n, total:pick.n, maxDays, unit, label:`${n}${unit}`};
 }
 /* 현재 구간에 맞는 뷰 — 빈도를 고르고 뒤에서 n 개만 남긴다(months·naver·google·rawSer 를 같이 자른다).
    스냅샷(회사별 막대)은 시간축이 아니라 자르지 않는다. */
@@ -3642,7 +3665,7 @@ function drawTrendOne(src){
   const FREQ=G.freq||(G.daily?"date":"month");
   const U=({date:{u:"전일",back:"7일",n:7,g:"일별",p:"날"},
             week:{u:"전주",back:"4주",n:4,g:"주별",p:"주"},
-            month:{u:"전월",back:"3개월",n:3,g:"월간",p:"달"}})[FREQ];
+            month:G.yoyLag===4?{u:"전분기",back:"4분기",n:4,g:"분기",p:"분기"}:{u:"전월",back:"3개월",n:3,g:"월간",p:"달"}})[FREQ];   // 분기 계열(공시 ADR)은 freq month 로 그리되 말은 분기로(2026-11-30)
   // 구글은 영문 키워드로 수집하므로 라벨도 출처에 맞춰 표시
   const PRODUCTS=(trendSrc==="google" && G.productsGoogle) ? G.productsGoogle : G.products;
   const gc=getComputedStyle(document.documentElement).getPropertyValue('--line');
@@ -4182,7 +4205,7 @@ function fillTrendLegendTable(G, PRODUCTS, series, M, U){
       const P=G._win, ym=G.stack?100:trendYmax(series), A=yAxisInfo(G);
       // 지수 축일 때만 '전체 고점=100' 이 뜻이 있다. 실측·순위 축은 눈금 자체가 단위라 그 문구가 오히려 헷갈린다.
       const zoom=ym<100?(A.kind==="idx"||A.kind==="self"?` · y축 ${ym}까지 확대(전체 고점=100)`:" · y축 구간 안 최대까지 확대"):"";
-      const wn=(P&&P.n<P.total)?` · <b>${P.name} · ${P.label}</b>(전체 ${P.total}${FREQ_UNIT[P.freq]} 중)${zoom}`:"";
+      const wn=(P&&P.n<P.total)?` · <b>${P.name} · ${P.label}</b>(전체 ${P.total}${P.unit||FREQ_UNIT[P.freq]} 중)${zoom}`:"";
       if(G.stack){
         const rv=G.reviewNote?` · ${G.reviewNote}`:"";
         return `<div class="li" style="margin-left:auto"><small>출처: ${G.srcName||"써클차트"} · 색 = 소속 아티스트(막대=회사 합계) · 단위 ${G.unit||"장"}${rv}${wn}</small></div>`;
@@ -7307,7 +7330,9 @@ function trendCardStats(gname, stock){
     else if(V.yoyCmp&&V.yoyAt&&V.rawFull){ const r=V.rawFull[lead.i]||[], l=r.map((v,j)=>v==null?-1:j).filter(j=>j>=0).pop(); chg=l!=null?V.yoyAt(lead.i,l):null; }
     else if(prev>0&&lead.last!=null) chg=(lead.last/prev-1)*100;
   }
-  return {freq, k:smoothed?k:1, rows:rows.slice(0,4), lead, chg, dRank, valTxt, yoy:!!V.yoyCmp};
+  // 변화 이름 — 카드 두 곳(트렌드 탭 · 종목 페이지)이 같이 쓴다. 분기 계열(yoyLag 4 · 공시 ADR)은 '전분기'(2026-11-30 — 전엔 '전월'로 찍혔다)
+  const chgLab=freq==="date"?"최근 7일":freq==="week"?"전주":V.yoyCmp?(V.yoyLag===4?"전년동분기":"전년비"):V.yoyLag===4?"전분기":"전월";
+  return {freq, k:smoothed?k:1, rows:rows.slice(0,4), lead, chg, dRank, valTxt, yoy:!!V.yoyCmp, chgLab};
 }
 function renderTrendCards(){
   const chart=document.getElementById("trendChart"); if(!chart||!chart.parentElement) return;
@@ -7335,7 +7360,7 @@ function renderTrendCards(){
     const act=g===trendGroup;
     const chg=S.dRank!=null?`<span class="${S.dRank>0?'up':S.dRank<0?'down':''}" style="font-size:11px;font-weight:700">${S.dRank>0?'▲':S.dRank<0?'▼':'—'}${Math.abs(S.dRank)||''}</span>`
       : S.chg==null?`<span style="font-size:11px;color:var(--muted2)">—</span>`:`<span class="${cls(S.chg)}" style="font-size:11px;font-weight:700">${sign(S.chg,0)}%</span>`;
-    const chgLab=S.freq==="date"?"최근 7일":S.freq==="week"?"전주":S.yoy?"전년비":"전월";
+    const chgLab=S.chgLab;
     const isCore=topicTier(g)===1;
     return `<div data-grp="${attr(g)}" title="${attr(g)} — 클릭하면 이 주제를 크게 봅니다" style="cursor:pointer;background:var(--panel);border:1px solid ${act?'var(--accent)':'var(--line-soft)'};${isCore?'border-top:2px solid color-mix(in srgb, var(--accent) 70%, transparent);':''}border-radius:12px;padding:8px 10px 6px;box-shadow:${act?'var(--shadow)':'none'}">
       <div style="font-size:11px;font-weight:700;color:${act?'var(--text)':'var(--muted)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${attr(g)}</div>
@@ -10927,7 +10952,7 @@ function renderStockTab(name){
       const hot=tr.some(c=>c.gname===g);
       return `<div class="sp-card${hot?" hot":""}" data-sptr="${attr(g)}" title="${attr(g)} — 누르면 트렌드 탭에서 크게">
         <div class="t">${hot?"🔥 ":""}${attr(g)}</div>
-        <div class="m"><span class="v">${S.valTxt}</span><span><span class="g" style="font-size:10px">${S.freq==="date"?"최근 7일":S.freq==="week"?"전주":"전월"}</span> ${chg}</span></div>
+        <div class="m"><span class="v">${S.valTxt}</span><span><span class="g" style="font-size:10px">${S.chgLab}</span> ${chg}</span></div>
         <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none">${paths}</svg>
         <div class="g" style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${attr(S.lead.label)}${S.rows.length>1?` 외 ${S.rows.length-1}`:""}</div></div>`; };
     body.innerHTML=(tr.length?`<div class="sub-h">지금 튀는 것</div><div class="sp-sig">${tr.map(c=>{ const t=trendChipTxt(c);
