@@ -12618,7 +12618,8 @@ function KBB(){
   // 3달·1달·30일 창은 같은 기간끼리만 더한다(2026-11-29 사용자 "정확히 같은 기간끼리 해야지") — 기준일 = 전 지역은 미국 · 나머지는 고른 나라 중 가장 최근 수집일.
   //   같은 회차(나라끼리 몇 시간 차 · 미국 asOf 는 미국 날짜라 하루 어긋남)만 = 1일 안. 그보다 묵은 나라(지난 회차 값)는 창에서 빼고(rwOut) 월별 판매에만 남긴다.
   //   예전엔 10일까지 더했다 — 11/29 일본 11/21 · 프·이 11/22 · 스·캐 11/23 창이 미국 11/28 창과 같이 더해져 블프 주간이 빠진 나라들이 전 지역 1달을 +10% → +1% 로 눌렀다.
-  const rwT0=all?(KBPH.rw||{}).t:ms.map(m=>M[m].asOf).filter(Boolean).sort().pop(), rwOK=m=>!!(rwT0&&M[m].asOf&&Math.abs(Date.parse(M[m].asOf)-Date.parse(rwT0))<=1*864e5);
+  const rwT0=all?(KBPH.rw||{}).t:ms.map(m=>M[m].asOf).filter(Boolean).sort().pop(), rwOK=m=>!!(rwT0&&M[m].asOf&&Math.abs(Date.parse(M[m].asOf)-Date.parse(rwT0))<=3*864e5);
+  //   2026-11-30 사용자 "3일로" — 1일 → 3일. 한도 때문에 일요일에 못 받고 월·화에 이어받은 나라(그 주 회차)도 넣는다. 지난 회차(7일 묵음)는 여전히 뺀다.
   const rwOut=ms.filter(m=>!rwOK(m));
   // 미국 아마존에 없고 다른 나라에만 있는 브랜드(2026-11-26 · 브랜드501 의 바버501·호토미 = 일본만) — 이름·주인은 KBPH.meta(phase.py MK_META)
   const keys=new Set(Object.keys(KBPH.b)); ms.forEach(m=>Object.keys(M[m].b).forEach(k=>{ if((KBPH.meta||{})[k]) keys.add(k); }));

@@ -156,7 +156,7 @@ def build(d):
     # 같은 기간끼리만(2026-11-29 사용자 "정확히 같은 기간끼리") — 3달·1달·30일 창은 미국과 같은 회차(수집일 1일 안)인 나라만 더한다.
     #   묵은 나라(지난 회차 값)는 창에서 빼고 월별 판매(u)에만 남긴다. 화면 KBB() 와 같은 규칙. 예전엔 10일까지(전 지역 합산) · 아예 안 봄(아마존 전 지역·유럽) 이었다.
     mkall = d.get("mk") or {}
-    same = lambda a, b: bool(a and b and abs((dt.date.fromisoformat(a) - dt.date.fromisoformat(b)).days) <= 1)
+    same = lambda a, b: bool(a and b and abs((dt.date.fromisoformat(a) - dt.date.fromisoformat(b)).days) <= 3)   # 2026-11-30 사용자 "3일로" — 화면 KBB() 와 같게(이어받은 나라도 넣는다)
     fresh = {c for c, x in mkall.items() if same(x.get("asOf"), rwT)}
     res["rwOut"] = sorted((c for c in mkall if c not in fresh), key=lambda c: [m for m, _ in MK].index(c) if c in [m for m, _ in MK] else 99)
     Z9 = lambda: [[0] * 9 for _ in range(7)]
