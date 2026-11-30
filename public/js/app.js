@@ -2702,28 +2702,19 @@ const ADR_MAP={
     const real=[];
     if(rk.length&&lastAll-a0+1>=24){
       const ym=[]; for(let i=a0;i<=Math.max(lastAll,curI);i++) ym.push(ymS(i));
-      // 이음 방식(2026-11-30 · 지난 달 맞히기로 바꿈): 작년 같은 달 × 최근 3개월 실측 전년비. 작년 값이 없으면 예전처럼 KAYAK 달 변화.
-      //   2026-01~10 맞히기 평균 오차: 3개월 전년비 유지 4.5% · KAYAK 달 변화 6.1%(그랜드 머큐어 3.9 vs 8.4 · 광화문 4.8 vs 6.4 · 마포 4.9 vs 3.6).
-      const kyAlt={}, how={};
+      // 이음 = 그 달 안에서 관측된 값(KAYAK 같은 호텔 검색가의 달 변화 · 원화). 2026-11-30 하루 '작년 같은 달 × 최근 3개월 전년비'로 바꿨다가
+      //   사용자 "맹목적인 전년비 말고 그 기간 실측으로 — 신고가 돌파하는지를 봐야" → 되돌렸다. 전년비 잇기를 다시 넣지 말 것(CLAUDE.md '진행 기간 추정' 절).
       const raw=rk.map(k=>{ const o={}; RH[k].m.forEach(r=>{ if(r[1]!=null) o[r[0]]=Math.round(r[1])/10; });
-        const act=Object.assign({},o), s3=off=>[0,1,2].reduce((t,j)=>{ const v=act[ymS(lastAll-j-off)]; return t==null||v==null?null:t+v; },0);
-        const g=(s3(0)!=null&&s3(12)>0)?s3(0)/s3(12):null; how[k]=g;
-        let ka=act[ymS(lastAll)];
-        for(let i=lastAll+1;i<=curI;i++){ const y=ymS(i), p=ymS(i-1), a=kyV(k,p), b=kyV(k,y);
-          ka=(ka!=null&&a&&b)?ka*b/a:null; (kyAlt[k]=kyAlt[k]||{})[y]=ka==null?null:Math.round(ka*10)/10;
-          const ly=act[ymS(i-12)];
-          o[y]=(g&&ly!=null)?Math.round(ly*g*10)/10:kyAlt[k][y]; }
+        for(let i=lastAll+1;i<=curI;i++){ const y=ymS(i), p=ymS(i-1), a=kyV(k,p), b=kyV(k,y); o[y]=(o[p]!=null&&a&&b)?Math.round(o[p]*b/a*10)/10:null; }
         return ym.map(y=>o[y]==null?null:o[y]); });
       const name=`${stock} 실측 ADR(리츠 · 월)`, labs=rk.map(k=>SHORT[k]||((ADR.hotels||{})[k]||[k])[0]);
       const last=k=>{ const r=RH[k].m[RH[k].m.length-1]; return `${SHORT[k]||k} ${+r[0].slice(5,7)}월 ${man(Math.round(r[1])/10)}${r[2]!=null?` · 투숙률 ${r[2]}%`:""}${r[4]!=null?` · 전년비 ${sg(r[4])}`:""}`; };
       const estN=Math.max(0,curI-lastAll), estMs=ym.slice(ym.length-estN);
-      const estNote=estN?` · 추정(점선): `+estMs.map(y=>`${+y.slice(5,7)}월${ymI(y)===curI?"(진행 중)":""} `+rk.map((k,j)=>{ const v=raw[j][ym.indexOf(y)]; return v==null?"":`${SHORT[k]||k} ${man(v)}`; }).filter(Boolean).join("·")).join(" / ")
-        +` · 쓴 전년비(최근 3개월): `+rk.map(k=>how[k]?`${SHORT[k]||k} ${sg((how[k]-1)*100)}`:"").filter(Boolean).join("·")
-        +` · 참고 — KAYAK 달 변화로 이으면 `+estMs.map(y=>`${+y.slice(5,7)}월 `+rk.map(k=>{ const v=(kyAlt[k]||{})[y]; return v==null?"":`${SHORT[k]||k} ${man(v)}`; }).filter(Boolean).join("·")).join(" / "):"";
+      const estNote=estN?` · 추정(점선): `+estMs.map(y=>`${+y.slice(5,7)}월${ymI(y)===curI?"(진행 중)":""} `+rk.map((k,j)=>{ const v=raw[j][ym.indexOf(y)]; return v==null?"":`${SHORT[k]||k} ${man(v)}`; }).filter(Boolean).join("·")).join(" / "):"";
       TREND.groups[name]=group(raw,{products:labs, months:ym.map(y=>`${y.slice(2,4)}.${+y.slice(5,7)}`), freq:"month", unit:"만원(객실 1박 평균 판매가 · ADR)", minPts:ym.length,
-        estMask:ym.map(y=>ymI(y)>lastAll?1:0), estLab:"추정(작년 같은 달 × 최근 3개월 전년비)",
+        estMask:ym.map(y=>ymI(y)>lastAll?1:0), estLab:"추정(그 달 KAYAK 검색가 변화로 이음)",
         srcName:`신한서부티엔디리츠 IR 월별 ADR(차트 판독 · 표가 있는 달은 정확한 값) · 리츠가 가진 호텔만 — 회사 전체 ADR 아님 · 실측은 ${ymS(lastAll).replace("-",".")}까지` +
-          (estN?` · 그 뒤(점선) = 작년 같은 달 실측 × 최근 3개월 실측 전년비(지난 달 맞히기에서 KAYAK 달 변화보다 정확 — 평균 오차 4.5% vs 6.1%) — 리츠 IR 이 나오면 실측으로 바뀐다 · 이번 달은 아직 끝나지 않았다`:""),
+          (estN?` · 그 뒤(점선) = 마지막 실측 × 그 달 KAYAK 같은 호텔 검색가 변화(원화) — 리츠 IR 이 나오면 실측으로 바뀐다 · 이번 달은 아직 끝나지 않았다`:""),
         reviewNote:rk.map(last).join(" · ")+estNote});
       real.push(name);
     }
@@ -2742,19 +2733,27 @@ const ADR_MAP={
       const kk=(cfg.kayak||[]).filter(k=>KY[k]), lav=(run[run.length-1]||{}).av;
       const AVK={shilla_seoul:0, shilla_jeju:1, stay_all:2, gic:"gic", westin:"westin", pjeju:"pjeju", nt5:"nt"};
       const wOf=k=>{ const j=AVK[k]; const v=lav==null?null:typeof lav==="number"?lav:lav[j]; return v>0?v:(kk.length===1?1:0); };
-      // 이음 방식(2026-11-30 · 지난 분기 맞히기로 바꿈): 작년 같은 분기 × 마지막 실측 분기의 전년비(직전 분기 전년비 유지).
-      //   맞히기 최근 8분기 평균 오차 신라 2.8% · 서부T&D 2.8% vs KAYAK 분기 변화 2Q26·3Q26 신라 3.9·−7.9% · 서부 −8.3·−7.0%.
-      //   같은 구성(c — 신라스테이 지점 수 · 웨스틴 영업)끼리만 — GS 는 3Q25 가 웨스틴 재개관 반쪽 분기라 전년비를 못 내서 KAYAK 분기 변화로 잇는다.
+      // 진행 분기 = 그 분기 안에서 이미 실측된 호텔 데이터로(2026-11-30 · 사용자 "4Q 호텔 데이터 실측값을 기준으로 4Q 실제 숫자를 — 신고가 돌파하는지를 봐야").
+      //   ① 리츠 실측 월 ADR(신라 = 신라스테이 광화문·마포 · 서부T&D = 그랜드 머큐어)이 그 분기에 한 달이라도 있으면:
+      //      작년 같은 분기 회사 값 × (그 분기 실측 달 ÷ 작년 같은 달 · 호텔 평균) — 같은 달끼리라 10월 성수기가 분기 전체로 번지지 않는다.
+      //      지난 분기 맞히기(첫 달만 보고): 서부 3.6% · 신라 7.6%(2025~ 4.4% — 신라스테이가 회사보다 빨리 오르던 2024 엔 높게 나왔다) · 두 달 6.2 · 석 달 5.4%.
+      //      서부는 RevPAR 칸이지만 ADR 비율이 RevPAR 를 더 잘 맞혔다(3.6 vs 투숙률까지 곱하면 5.0%).
+      //   ② 리츠 실측이 없으면(GS — 나인트리 동대문 2026-02 매각) 그 분기 KAYAK 검색가의 분기 변화.
+      //   직전 분기 전년비를 그대로 잇는 방식은 쓰지 않는다(맹목적 전년비 — 사용자 방침).
       const byQ={}; run.forEach(r=>{ byQ[r.q]=r; });
-      const lq=byQ[qS(qLast)], lq4=byQ[qS(qLast-4)];
-      const g=(lq&&lq4&&lq.c===lq4.c&&lq4[fld]>0)?lq[fld]/lq4[fld]:null;
-      const kyQ={}; let kv=o[qS(qLast)], useKy=false;
-      for(let i=qLast+1;i<=qCur;i++){ const q=qS(i), p=qS(i-1);
-        const rs=kk.map(k=>{ const x=kqAvg(k,p), y=kqAvg(k,q), w=wOf(k); return x&&y&&w?[y/x,w]:null; }).filter(x=>x);
+      const RM={}; (cfg.reit||[]).forEach(k=>{ const h=RH[k]; if(h) (h.m||[]).forEach(r=>{ if(r[1]!=null) (RM[k]=RM[k]||{})[r[0]]=r[1]; }); });
+      const kyQ={}, how={}; let kv=o[qS(qLast)];
+      for(let i=qLast+1;i<=qCur;i++){ const q=qS(i), p=qS(i-1), y=Math.floor(i/4), s=(i%4)*3;
+        const rs=kk.map(k=>{ const x=kqAvg(k,p), z=kqAvg(k,q), w=wOf(k); return x&&z&&w?[z/x,w]:null; }).filter(x=>x);
         const W=rs.reduce((t,r)=>t+r[1],0);
         kv=(kv!=null&&W)?kv*rs.reduce((t,r)=>t+r[0]*r[1],0)/W:null; kyQ[q]=kv==null?null:Math.round(kv*10)/10;
-        const ly=byQ[qS(i-4)];
-        if(g&&ly&&ly.c===lq.c) o[q]=Math.round(ly[fld]*g)/10; else { o[q]=kyQ[q]; useKy=true; } }
+        const ly=byQ[qS(i-4)], mons=[1,2,3].map(j=>String(s+j).padStart(2,"0"));
+        const gs=Object.keys(RM).map(k=>{ const ms=mons.filter(m=>RM[k][`${y}-${m}`]!=null&&RM[k][`${y-1}-${m}`]>0); if(!ms.length) return null;
+          const a=ms.reduce((t,m)=>t+RM[k][`${y}-${m}`],0), b=ms.reduce((t,m)=>t+RM[k][`${y-1}-${m}`],0); return {k,g:a/b,ms}; }).filter(x=>x);
+        if(gs.length&&ly&&ly.c===(byQ[qS(qLast)]||{}).c){ const g=gs.reduce((t,x)=>t+x.g,0)/gs.length;
+          o[q]=Math.round(ly[fld]*g)/10; how[q]={kind:"reit", g, gs}; }
+        else { o[q]=kyQ[q]; how[q]={kind:"kayak"}; } }
+      const useKy=Object.values(how).some(h=>h.kind==="kayak");
       if(run.length>=4){
         const raw=[qs.map(q=>o[q]==null?null:o[q])];
         const lab={shilla:"호텔신라 전 사업장", gs:"GS피앤엘 임차 호텔", seobu:"드래곤시티 가용 객실당 매출"}[cfg.ir];
@@ -2762,12 +2761,15 @@ const ADR_MAP={
         const estN=Math.max(0,qCur-qLast);
         const ql=q=>`${q.slice(-1)}Q${q.slice(2,4)}`;
         TREND.groups[name]=group(raw,{products:[lab], months:qs.map(ql), freq:"month", unit:fld==="rvp"?"만원(가용 객실 1실·1박당 매출)":"만원(판매 객실 1박 평균 · ADR)", minPts:Math.min(qs.length,12),
-          yoyLag:4, yoyLab:"전년동분기비", estMask:qs.map(q=>qI(q)>qLast?1:0), estLab:useKy?"추정(KAYAK 분기 변화로 이음)":"추정(작년 같은 분기 × 직전 분기 전년비)",
+          yoyLag:4, yoyLab:"전년동분기비", estMask:qs.map(q=>qI(q)>qLast?1:0), estLab:useKy?"추정(그 분기 KAYAK 검색가 변화)":"추정(그 분기 리츠 실측 월 ADR)",
           srcName:(fld==="rvp"?"DART 분기보고서 '관광호텔업 · 객실, 식음료수입' ÷ 가용 객실(1,700실 × 일수) — 객실과 식음이 한 칸이라 ADR 이 아니다":"DART 분기보고서 객실 매출 ÷ 판매 객실(객실 수 × 영업일 × 투숙률) — 회사가 낸 숫자로 계산한 실측")+
-            ` · 실측은 ${ql(lr.q)}까지`+(estN?(useKy?` · 그 뒤(점선) = 마지막 실측 × KAYAK 그 회사 호텔 검색가의 분기 변화(작년 같은 구성의 분기가 없어 전년비를 못 낸다)`
-              :` · 그 뒤(점선) = 작년 같은 분기 실측 × ${ql(lr.q)} 전년비(${sg((g-1)*100)}) — 지난 분기 맞히기에서 KAYAK 분기 변화보다 정확(최근 8분기 평균 오차 2.8%)`)+` — 분기보고서가 나오면 실측으로 바뀐다 · 이번 분기는 진행 중`:""),
+            ` · 실측은 ${ql(lr.q)}까지`+(estN?(useKy?` · 그 뒤(점선) = 마지막 실측 × 그 분기 KAYAK 그 회사 호텔 검색가 변화(리츠 실측 호텔이 없다)`
+              :` · 그 뒤(점선) = 그 분기에 이미 나온 리츠 실측 월 ADR 로 — 작년 같은 분기 회사 값 × (실측 달 ÷ 작년 같은 달)`)+` — 분기보고서가 나오면 실측으로 바뀐다 · 이번 분기는 진행 중`:""),
           reviewNote:`${ql(lr.q)} ${man(Math.round(lr[fld])/10)}`+(lr.yoy!=null?` · 전년비 ${sg(lr.yoy)}`:lr.ryoy!=null?` · 전년비 ${sg(lr.ryoy)}`:"")+(lr.occ!=null?` · 투숙률 ${lr.occ}%`:"")+
-            (estN?" · 추정(점선): "+qs.slice(qs.length-estN).map(q=>`${ql(q)}${qI(q)===qCur?"(진행 중)":""} ${man(o[q])}`).join(" / ")
+            (estN?" · 추정(점선): "+qs.slice(qs.length-estN).map(q=>{ const h=how[q]||{};
+                const src=h.kind==="reit"?`(${h.gs.map(x=>`${SHORT[x.k]||x.k} ${x.ms.map(m=>+m+"월").join("·")} 실측 ${sg((x.g-1)*100)}`).join(" · ")} → 작년 ${ql(qS(qI(q)-4))} × ${sg((h.g-1)*100)})`:"(KAYAK)";
+                return `${ql(q)}${qI(q)===qCur?"(진행 중)":""} ${man(o[q])} ${src}`; }).join(" / ")
+              +(()=>{ const hi=Math.max(...run.map(r=>r[fld]))/10, e1=o[qS(qCur)]; return e1==null?"":e1>hi?` · ▲ 역대 최고(${man(Math.round(hi*10)/10)}) 돌파 추정`:` · 역대 최고 ${man(Math.round(hi*10)/10)} 아래`; })()
               +(useKy?"":" · 참고 — KAYAK 분기 변화로 이으면 "+qs.slice(qs.length-estN).map(q=>`${ql(q)} ${man(kyQ[q])}`).join(" / ")):"")});
         real.push(name);
       }
