@@ -12,6 +12,11 @@
      3) __KW.build('full'|'recent') → KBCH(__KBK.L) · 국면 미국(KBPH dump) · 유럽·일본·캐나다(KBPHEU.save) 를 한 번에 짓는다
      4) __KW.bundle() → 길이·검산값 · __KW.show(i) 로 나눠 띄워 get_page_text(줄바꿈은 '~') → 파일 → python3 kbeauty/week_recv.py <파일>
         (이 PC 받기 서버가 있으면 __send('kw_'+날짜, __KW.text) 로 한 번에)
+   v6 (2026-12-01 · 11/30 밤 일본 회차가 1~3묶음 A 0·0·-1 로 망가짐 — 같은 질의가 다음 날 0시엔 2초에 1,587행):
+     - 원인: Keepa 가 느린 시간대(한국 밤 = 미국 아침)엔 첫 쪽이 20초 넘게 빈 채로 있다 → v4 는 빈 표 20초에 0개로 적었다(거짓 0).
+       앞 묶음 표가 그대로 남아 새 질의를 안 받은 경우는 2분 뒤 -1.
+     - 고침: 빈 표 90초까지 기다림 · 전체 4분 · 2분째 앞 표가 그대로면 주소를 다시 넣음 · 0/-1 묶음은 A·B 한 번씩 다시(전엔 첫 묶음 A 만)
+     - v5(같은 주): 덜 찬 쪽은 옆 쪽에 갔다 와서 두 번 더 읽는다.
    v2 (2026-11-03 · 사용자 "Keepa 사용량 관리 · 최적화"):
      - 한도 예산: __KW.start(tasks, {quota: <새 탭에서 본 남은 %>}) → 예산 = % × 260 상품(꽉 차면 약 2.6만 · 11/02 실측). 나라마다 예상 상품 수(EXP · 지난 회차 실측으로 덮어씀 opt.exp)를
        남은 예산과 견줘 모자라면 그 나라는 건너뛴다(중간에 끊겨 반쪽이 되느니 통째로 다음 회차로). 예산은 A·B 행을 따로 센다(겹친 상품도 두 번 · 보수적).
@@ -21,7 +26,7 @@
 */
 (function () {
   'use strict';
-  const W = window.__KW = {v: 4, state: 'idle', log: [], rows: {}, err: '', parts: {}};
+  const W = window.__KW = {v: 6, state: 'idle', log: [], rows: {}, err: '', parts: {}};
   // Finder 브랜드 필터는 앞 50개 표기만 먹는다(2026-11-09 실측 — 79개를 넣으니 주소·결과에 앞 50개만 남아 아누아·조선미녀·스킨1004·토리든·토니모리 등
   // 19개 브랜드가 통째로 빠졌다). 그래서 50개씩 나눠 묶음마다 A·B 를 부르고 상품을 합친다(같은 상품은 asin 으로 한 번).
   const MAXB = 50;
@@ -70,14 +75,16 @@
     let g = null, zero = 0;
     for (let i = 0; ; i++) {
       await sleep(500); g = grid();
-      if (i > 240) return {n: -1};   // v4: 45초 → 2분(Keepa 가 느린 날 첫 행이 늦게 찬다)
+      if (i > 480) return {n: -1};   // v4: 45초 → 2분 · v6(2026-12-01): 2분 → 4분(11/30 밤 일본 회차 — Keepa 가 느려 첫 쪽이 1분 넘게 늦었다)
+      // v6: 2분째에도 앞 질의 표가 그대로면 Keepa 가 새 질의를 놓친 것 — 주소를 한 번 비웠다 다시 넣는다
+      if (i === 240) { location.hash = '#!finder'; await sleep(1500); location.hash = '#!finder/' + encodeURIComponent(JSON.stringify(q)); W.reissue = (W.reissue || 0) + 1; }
       if (!g) continue;
       // 앞 질의 표가 그대로면 아직 새 결과가 아니다(2026-11-09 시험: 이탈리아 B 가 바로 앞 A 의 301줄을 그대로 읽었다 — 정상은 1,000줄 안팎).
       // 결과가 정말 같을 수도 있어 12초 뒤엔 받아들인다.
       if (prev && i < 24 && sig() === prev) continue;
       const n = g.getDisplayedRowCount(), r = n > 0 ? g.getDisplayedRowAtIndex(0) : null;
       if (r && r.data && r.data.asin && r.data.domainId === d && want.has(String(r.data.brand || '').toLowerCase())) break;
-      zero = n === 0 ? zero + 1 : 0; if (zero >= 40) return {n: 0};
+      zero = n === 0 ? zero + 1 : 0; if (zero >= 180) return {n: 0};   // v6: 빈 표 20초 → 90초(11/30 밤 일본 '거짓 0' — 빈 표인 채로 20초가 지나 0으로 적었다)
     }
     const M = W.rows[d] = W.rows[d] || {};
     const pages = Math.max(1, g.paginationGetTotalPages ? g.paginationGetTotalPages() : 1);
@@ -87,8 +94,15 @@
       const st = p * 100, en = Math.min(st + 100, g.getDisplayedRowCount());
       let c = 0;
       // v4(2026-11-15): 쪽마다 20초 → 90초까지 기다린다. 한도를 많이 쓴 뒤엔 Keepa 가 쪽을 30~60초에 채워 20초에 끊으면 그 쪽이 통째로 빠지고 나라가 '불완전'이 됐다(11/15 아침 영국 · 저녁 영·프 — 같은 회차를 90초로 다시 돌리니 short 0).
-      for (let k = 0; k < 225; k++) { c = 0; for (let i = st; i < en; i++) { const r = g.getDisplayedRowAtIndex(i); if (r && r.data && r.data.asin && r.data.domainId === d) c++; } if (c >= en - st) break; await sleep(400); }
-      if (c < en - st) short++;
+      const fill = async lim => { for (let k = 0; k < lim; k++) { c = 0; for (let i = st; i < en; i++) { const r = g.getDisplayedRowAtIndex(i); if (r && r.data && r.data.asin && r.data.domainId === d) c++; } if (c >= en - st) break; await sleep(400); } };
+      await fill(225);
+      // v5(2026-11-30): 덜 찬 쪽은 옆 쪽에 갔다 돌아와 두 번 더 읽는다(쪽 하나가 통째로 안 오는 일이 있었다)
+      for (let t = 0; t < 2 && c < en - st; t++) {
+        g.paginationGoToPage(p > 0 ? p - 1 : Math.min(p + 1, pages - 1)); await sleep(2000);
+        g.paginationGoToPage(p); await fill(150);
+        W.retry = (W.retry || 0) + 1;
+      }
+      if (c < en - st) { short++; W.miss = (W.miss || 0) + (en - st - c); }
       for (let i = st; i < en; i++) {
         const r = g.getDisplayedRowAtIndex(i); if (!r || !r.data || !r.data.asin || r.data.domainId !== d) continue;
         const o = r.data; if (stopRank && rankOf(o) > stopRank) { stop = true; continue; }
@@ -121,9 +135,10 @@
           const base = {productType: {values: ['0'], filterType: 'set'}, brand: {filterType: 'autocomplete', filter: ch.join('###'), type: 'isOneOf'}};
           const qa = {f: Object.assign({}, base, {monthlySoldPeak: {filterType: 'number', type: 'greaterThanOrEqual', filter: 50, filterTo: null}}), s: [{colId: 'monthlySold', sort: 'desc'}], t: 'g'};
           let ra = await run1(d, qa, 'a', 0, want);
-          if (ra.n <= 0 && ci === 0) { await sleep(3000); ra = await run1(d, qa, 'a', 0, want); }
+          if (ra.n <= 0) { await sleep(5000); ra = await run1(d, qa, 'a', 0, want); }   // v6: 첫 묶음만 → 모든 묶음(11/30 밤 일본은 1~3묶음 A 가 0·0·-1)
           await sleep(1500);
-          const rb = await run1(d, {f: Object.assign({}, base, {SALES_current: {filterType: 'number', type: 'inRange', filter: 1, filterTo: RANK_B}}), s: [{colId: 'SALES_current', sort: 'asc'}], t: 'g'}, 'b', RANK_B, want);
+          let rb = await run1(d, {f: Object.assign({}, base, {SALES_current: {filterType: 'number', type: 'inRange', filter: 1, filterTo: RANK_B}}), s: [{colId: 'SALES_current', sort: 'asc'}], t: 'g'}, 'b', RANK_B, want);
+          if (rb.n <= 0 && ra.n > 0) { await sleep(5000); rb = await run1(d, {f: Object.assign({}, base, {SALES_current: {filterType: 'number', type: 'inRange', filter: 1, filterTo: RANK_B}}), s: [{colId: 'SALES_current', sort: 'asc'}], t: 'g'}, 'b', RANK_B, want); }   // v6
           if (ra.n < 0 || rb.n < 0) fail++;
           if (ci === 0) first = {a: ra.n, b: rb.n};
           a.n += Math.max(0, ra.n); b.n += Math.max(0, rb.n); a.short += ra.short || 0; b.short += rb.short || 0;
