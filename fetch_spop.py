@@ -150,6 +150,10 @@ def reduce_zip(b):
 # ⚠ 격자 × 국적 × 시간 칸이 3명 미만이면 '*'(비식별) — 그 칸은 0 으로 더한다(작은 동·작은 국적일수록 낮게 잡힌다 · 비중으로 본다).
 STY_MID = {"000": 15, "030": 45, "060": 90, "120": 150, "180": 210, "240": 270}
 STY_DAYH = {f"{h:02d}" for h in range(10, 19)}
+# 호텔 칸(250m 격자) — 동 전체 대신 호텔이 있는 칸만(2026-11-30 사용자 "한강로동 호텔 격자로 좁혀 봐").
+#   다사52504800 = 용산역·아이파크몰 칸(다사52504775 · 한강로동 낮 방문 1위) 바로 북쪽 칸 — 한강로동 밤새 머문 외국인의 49%(2026-10)가 여기다 → 드래곤시티(1,700실) 자리로 본다.
+#   좌표 검산: 격자 X·Y 는 UTM-K(EPSG:5179) 칸 가운데 · 코엑스몰·롯데월드몰·더현대·아이파크몰을 변환하면 각 동 낮 방문 1위 칸에 떨어진다.
+CELLS = {"다사52504800": ["드래곤시티 칸(250m)", "11170625", ["서부T&D"]]}
 
 
 def download_sty(seq, timeout=600):
@@ -183,16 +187,19 @@ def reduce_sty(b):
                 except ValueError:
                     continue
                 d, dong, h, m = r[0].strip(), r[1].strip(), r[5].strip().zfill(2), r[6].strip().zfill(3)
-                rec = out.setdefault(d, {"tot": [0.0, 0.0, 0.0, 0.0], "d": {}})
-                a = None
+                rec = out.setdefault(d, {"tot": [0.0, 0.0, 0.0, 0.0], "d": {}, "c": {}})
+                xs = [rec["tot"]]
                 if dong in DONG:
-                    a = rec["d"].setdefault(dong, [0.0, 0.0, 0.0, 0.0])
+                    xs.append(rec["d"].setdefault(dong, [0.0, 0.0, 0.0, 0.0]))
+                cid = r[2].strip()
+                if cid in CELLS:
+                    xs.append(rec["c"].setdefault(cid, [0.0, 0.0, 0.0, 0.0]))
                 if h == "00" and m == "240":
-                    rec["tot"][0] += v
-                    if a: a[0] += v
+                    for x in xs:
+                        x[0] += v
                 elif h in STY_DAYH:
                     mm = STY_MID.get(m, 0)
-                    for x in ([rec["tot"], a] if a else [rec["tot"]]):
+                    for x in xs:
                         x[1] += v; x[2] += v * mm
                         if m in ("120", "180", "240"):
                             x[3] += v
@@ -209,7 +216,11 @@ def sty_month(days):
     for k in DONG:
         xs = [x["d"].get(k, [0, 0, 0, 0]) for x in days.values()]
         d[k] = [round(sum(x[j] for x in xs) / n, 1) for j in range(4)]
-    return {"n": n, "tot": tot, "d": d}
+    c = {}
+    for k in CELLS:
+        xs = [x.get("c", {}).get(k, [0, 0, 0, 0]) for x in days.values()]
+        c[k] = [round(sum(x[j] for x in xs) / n, 1) for j in range(4)]
+    return {"n": n, "tot": tot, "d": d, "c": c}
 
 
 def update_sty(T, seed, last):
@@ -260,14 +271,21 @@ def build_sty(T):
     sh = lambda x, t: round(x / t * 100, 3) if t > 0 else None
     out = {"months": ms, "partial": part,
            "tot": {"o": [round(r["tot"][0]) for r in recs], "v": [round(r["tot"][1]) for r in recs]}, "dong": {}}
-    for k in DONG:
+    for k in list(DONG) + list(CELLS):
+        cell = k in CELLS
+        if cell and not all("c" in r for r in recs):
+            continue                                   # 칸 기록이 없는 옛 월이 섞이면 칸 계열은 안 낸다(--redo-stay 로 다시 받을 것)
         o = {"o": [], "v": [], "po": [], "pv": [], "m": [], "l": []}
         for r in recs:
-            x = r["d"].get(k, [0, 0, 0, 0])
+            x = (r["c"] if cell else r["d"]).get(k, [0, 0, 0, 0])
             o["o"].append(sh(x[0], r["tot"][0])); o["v"].append(sh(x[1], r["tot"][1]))
             o["po"].append(round(x[0])); o["pv"].append(round(x[1]))
             o["m"].append(round(x[2] / x[1], 1) if x[1] > 0 else None); o["l"].append(round(x[3] / x[1] * 100, 1) if x[1] > 0 else None)
-        out["dong"][k] = o
+        if cell:
+            o.update({"nm": CELLS[k][0], "dong": CELLS[k][1], "co": CELLS[k][2]})
+            out.setdefault("cell", {})[k] = o
+        else:
+            out["dong"][k] = o
     return out
 
 
@@ -355,10 +373,10 @@ def main():
         print("[생활인구] 옛 판이 없다 — --seed 를 먼저"); return
     months, tot, dong, oe, nw = build(S)
     # 체류인구(2026-11-27) — 생활인구와 따로 저장(spop/stay.json) · 막혀도 생활인구는 그대로 낸다
-    T = json.load(open(STAY, encoding="utf-8")) if os.path.exists(STAY) else {}
+    T = json.load(open(STAY, encoding="utf-8")) if os.path.exists(STAY) and "--redo-stay" not in sys.argv else {}
     if "--no-stay" not in sys.argv:
         try:
-            if update_sty(T, "--seed-stay" in sys.argv, last) and not dry:
+            if update_sty(T, "--seed-stay" in sys.argv or "--redo-stay" in sys.argv, last) and not dry:
                 json.dump(T, open(STAY, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"), sort_keys=True)
         except Exception as e:
             note_health("서울 체류인구(외국인)", f"{type(e).__name__}: {str(e)[:100]}")

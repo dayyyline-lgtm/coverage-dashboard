@@ -2927,7 +2927,7 @@ function dfCalc(mode){
   const ysrc=`서울 체류인구(250m · 단기체류 외국인) · 서울시·KT 통신 기반 · 2025-01~ 같은 방식 · 3명 미만 칸은 비식별이라 인원은 낮게 잡힌다${P?` · ${+P.ym.slice(4,6)}월은 ${pLab} — 점선`:""}`;
   const mins=v=>v==null||isNaN(v)?"—":`${Math.round(v)}분`;
   const ybuild=(name,rows,key,stocks,owner,extra)=>{
-    const raw=rows.map(r=>Y.dong[r.k][key]);
+    const raw=rows.map(r=>YD(r.k)[key]);
     const yoyAt=(i,k)=>k>=12?pct(raw[i][k],raw[i][k-12]):null;
     const peak=Math.max(0.01,...raw.flat().filter(v=>v!=null));
     const norm=raw.map(a=>a.map(v=>v==null?null:Math.round(v/peak*1000)/10));
@@ -2937,12 +2937,17 @@ function dfCalc(mode){
     stocks.forEach(st=>{ (TREND_STOCK[st]=TREND_STOCK[st]||[]).push(name); });
     const own={}; rows.forEach(r=>own[r.nm]=owner); TREND_OWNER[name]=own;
   };
-  const yn=(r,key,f)=>`${r.nm} ${f(Y.dong[r.k][key][yl])}`+(yl>=12?`(전년동월 ${f(Y.dong[r.k][key][yl-12])})`:"");
+  const YD=k=>Y.dong[k]||(Y.cell||{})[k];
+  const yn=(r,key,f)=>`${r.nm} ${f(YD(r.k)[key][yl])}`+(yl>=12?`(전년동월 ${f(YD(r.k)[key][yl-12])})`:"");
+  // 호텔 칸(250m · SPOP.stay.cell) — 동 전체 대신 호텔이 있는 칸(2026-11-30 사용자 "한강로동 호텔 격자로 좁혀 봐"). 드래곤시티 칸 = 한강로동 숙박의 약 절반.
   [["서부T&D","11170625"],["GS피앤엘","11680580"],["호텔신라","11140580"]].forEach(([st,k])=>{
     const r=rowOf(k); if(!r||!Y.dong[k]) return;
-    ybuild(`${st} 호텔 동 숙박 외국인 비중(체류인구 · 밤새 머문)`,[r],"o",[st],st,
-      {srcName:`${ysrc} · ${r.nm} = ${r.what} · 숙박 = 자정에 이미 있었고 4시간 넘게 머문 사람(밤을 보낸 사람)`,
-       reviewNote:yn(r,"o",f2)+` · 하루 ${man(Y.dong[k].po[yl])}(비식별 칸 제외)`});
+    const cells=Object.keys(Y.cell||{}).filter(c=>(Y.cell[c].co||[]).includes(st)).map(c=>({k:c, nm:Y.cell[c].nm}));
+    const rows=[...cells, r];
+    ybuild(`${st} 호텔 동 숙박 외국인 비중(체류인구 · 밤새 머문)`,rows,"o",[st],st,
+      {srcName:`${ysrc} · ${r.nm} = ${r.what} · 숙박 = 자정에 이미 있었고 4시간 넘게 머문 사람(밤을 보낸 사람)`+
+         (cells.length?` · ${cells.map(c=>c.nm).join("·")} = 그 동에서 숙박이 가장 많이 몰린 250m 칸(호텔 자리) — 동 전체에서 다른 숙소·주거를 걸러 낸 값`:""),
+       reviewNote:rows.map(x=>yn(x,"o",f2)+` · 하루 ${man(YD(x.k).po[yl])}`).join(" · ")+"(비식별 칸 제외)"});
   });
   ["현대백화점","롯데쇼핑","신세계"].forEach(co=>{
     const rows=Object.keys(D).filter(k=>D[k].co.includes(co)&&D[k].use.includes("d")&&Y.dong[k]).map(rowOf);
