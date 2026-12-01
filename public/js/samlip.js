@@ -115,29 +115,37 @@ function renderSamlip(host){
   if(lastI<0) return;
 
   // ── 차트: 월별 수출(쌓은 막대) ─────────────────────────────
-  const n=M.length, box1=host.querySelector("#slExp");
+  // 확정치 뒤 달은 관세청 잠정치(TRADE_PRELIM '케이크' · 완월만)를 빗금·점선 막대로 잇는다(2026-12-01) — 확정치가 들어오면 저절로 실측으로 바뀐다.
+  const TPk=(typeof TRADE_PRELIM!=="undefined"&&TRADE_PRELIM["케이크"])||{};
+  const PMs=Object.keys(TPk).filter(m=>m>MP[M.length-1]&&TPk[m]&&!TPk[m]._d).sort();
+  const MP=M.concat(PMs), isP=i=>i>=M.length;
+  const exP=(c,i)=>{ if(!isP(i)) return ex(c,i); const r=TPk[MP[i]]; return c&&r&&r[c.code]!=null?r[c.code]*1e6:null; };
+  const yoyP=(c,i)=>{ const a=exP(c,i), b=i>=12?exP(c,i-12):null; return a!=null&&b?(a/b-1)*100:null; };
+  const n=MP.length, box1=host.querySelector("#slExp");
   const W=Math.max(320, box1.clientWidth||860), H=230, P={l:44,r:14,t:16,b:26};
-  const tot=i=>(ex(US,i)||0)+(ex(CA,i)||0);
-  const ymax=Math.max(baseUsd*1.2, ...M.map((m,i)=>tot(i)))/1e6;
+  const tot=i=>(exP(US,i)||0)+(exP(CA,i)||0);
+  const ymax=Math.max(baseUsd*1.2, ...MP.map((m,i)=>tot(i)))/1e6;
   const st=[0.5,1,2,5].find(v=>ymax/v<=6)||5, top=Math.ceil(ymax/st)*st;
   const sx=i=>P.l+(i+0.5)*(W-P.l-P.r)/n, bw=Math.max(4,(W-P.l-P.r)/n*0.68), sy=v=>H-P.b-v/top*(H-P.t-P.b);
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" font-family="inherit" role="img" aria-label="케이크 미국·캐나다 월별 수출">`;
   for(let v=0; v<=top+1e-9; v+=st){ const y=sy(v).toFixed(1); s+=`<line x1="${P.l}" y1="${y}" x2="${W-P.r}" y2="${y}" stroke="${C.line}"/><text x="${P.l-6}" y="${(+y+3).toFixed(1)}" text-anchor="end" font-size="10" fill="${C.mut}">$${v}M</text>`; }
-  M.forEach((m,i)=>{ const u=(ex(US,i)||0)/1e6, c=(ex(CA,i)||0)/1e6, x=(sx(i)-bw/2).toFixed(1);
-    if(u) s+=`<rect x="${x}" y="${sy(u).toFixed(1)}" width="${bw.toFixed(1)}" height="${(sy(0)-sy(u)).toFixed(1)}" fill="${C.acc}"/>`;
-    if(c) s+=`<rect x="${x}" y="${sy(u+c).toFixed(1)}" width="${bw.toFixed(1)}" height="${(sy(u)-sy(u+c)).toFixed(1)}" fill="${C.sky}"/>`;
+  MP.forEach((m,i)=>{ const u=(exP(US,i)||0)/1e6, c=(exP(CA,i)||0)/1e6, x=(sx(i)-bw/2).toFixed(1);
+    const pa=isP(i)?` fill-opacity=".38" stroke-dasharray="4 3" stroke-width="1.3"`:"";
+    if(u) s+=`<rect x="${x}" y="${sy(u).toFixed(1)}" width="${bw.toFixed(1)}" height="${(sy(0)-sy(u)).toFixed(1)}" fill="${C.acc}"${pa?pa+` stroke="${C.acc}"`:""}/>`;
+    if(c) s+=`<rect x="${x}" y="${sy(u+c).toFixed(1)}" width="${bw.toFixed(1)}" height="${(sy(u)-sy(u+c)).toFixed(1)}" fill="${C.sky}"${pa?pa+` stroke="${C.sky}"`:""}/>`;
+    if(isP(i)) s+=`<text x="${sx(i).toFixed(1)}" y="${(sy(u+c)-4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${C.mut}">잠정</text>`;
     if(+m.slice(4)===1||i===0||i===n-1) s+=`<text x="${sx(i).toFixed(1)}" y="${H-P.b+14}" text-anchor="middle" font-size="10" fill="${C.mut}">${ym(m)}</text>`;
     if(+m.slice(4)===1&&i>0) s+=`<line x1="${(sx(i)-(W-P.l-P.r)/n/2).toFixed(1)}" y1="${P.t}" x2="${(sx(i)-(W-P.l-P.r)/n/2).toFixed(1)}" y2="${H-P.b}" stroke="${C.line}" stroke-dasharray="2 3"/>`; });
   const by=sy(baseUsd/1e6).toFixed(1);
   s+=`<line x1="${P.l}" y1="${by}" x2="${W-P.r}" y2="${by}" stroke="${C.mut}" stroke-dasharray="5 4" stroke-width="1.4"/>`;
   // 고점 하나에만 값
-  let pk=0; M.forEach((m,i)=>{ if(tot(i)>tot(pk)) pk=i; });
+  let pk=0; MP.forEach((m,i)=>{ if(tot(i)>tot(pk)) pk=i; });
   s+=`<text x="${sx(pk).toFixed(1)}" y="${(sy(tot(pk)/1e6)-4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${C.ink}">$${(tot(pk)/1e6).toFixed(1)}M</text></svg>`;
   box1.innerHTML=s;
   if(typeof attachChartTip==="function") attachChartTip(box1,{W,H,pad:P,n,xOf:sx,
-    xLab:i=>ym(M[i]), yLab:Y=>"$"+(invLin(sy,Y)).toFixed(2)+"M",
+    xLab:i=>ym(MP[i]), yLab:Y=>"$"+(invLin(sy,Y)).toFixed(2)+"M",
     pts:i=>[{y:sy(tot(i)/1e6),c:C.ink}],
-    html:i=>`<b>${M[i].slice(0,4)}년 ${+M[i].slice(4)}월</b><br>미국 ${usd(ex(US,i))} <span class="g">(전년 ${pc(yoyAt(US,i))})</span><br>캐나다 ${usd(ex(CA,i))}<br>합계 ${usd(tot(i))} · 기준선 대비 ${tot(i)-baseUsd>=0?"+":"−"}$${(Math.abs(tot(i)-baseUsd)/1e6).toFixed(2)}M<br><span class="g">시흥 190590 ${usd(ex(SH,i))}</span>`});
+    html:i=>`<b>${MP[i].slice(0,4)}년 ${+MP[i].slice(4)}월${isP(i)?' <span class="g">· 관세청 잠정</span>':""}</b><br>미국 ${usd(exP(US,i))} <span class="g">(전년 ${pc(yoyP(US,i))})</span><br>캐나다 ${usd(exP(CA,i))}<br>합계 ${usd(tot(i))} · 기준선 대비 ${tot(i)-baseUsd>=0?"+":"−"}$${(Math.abs(tot(i)-baseUsd)/1e6).toFixed(2)}M<br><span class="g">시흥 190590 ${usd(ex(SH,i))}</span>`});
 
   // ── 차트: 컨테이너 환산 ─────────────────────────────────
   const box2=host.querySelector("#slCont"), i0=Math.max(0,M.indexOf("202509"));
