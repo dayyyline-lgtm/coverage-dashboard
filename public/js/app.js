@@ -10113,9 +10113,24 @@ window.addEventListener("resize",()=>{
     //   국가별은 다른 한국 업체도 섞인 업계 합계, 시흥(본사·시화공장)은 6자리 190590 이라 비스킷 등도 섞인다.
     "삼립":      {items:["케이크","케이크·빵(시흥)"], mkt:["US","CA","JP"],
                  note:"코스트코 치즈케이크·보름달 = 케이크(1905901030) — 국가별은 업계 합계(미국이 증가분 대부분), 시흥은 삼립 제조지 프록시(190590 · 나라 구분 없음)"},
+    // 2026-12-01 지역 프록시 확장 — 전국 품목이 없거나(음반) 회사 몫이 안 갈리는 품목(궐련)이라 지역이 본체다
+    "KT&G":      {items:["궐련"], mkt:[], note:"궐련 — 대전 대덕(신탄진)·영주·광주 북구 공장 = 전국 궐련 − 경남 사천(BAT) · 국가별 전국은 BAT 사천 포함"},
+    "브이티":     {items:["마스크팩 전체","화장품 전체"], mkt:["JP","US"], note:"리들샷·시카 — 파주(본사·물류) 마스크팩+화장품 시군구 수출 · 국가별은 업계 합계"},
+    "에스엠":     {items:[], mkt:[], note:"음반 — 성동구(본사) 음반 수출 시군구 프록시 (국가 구분 없음)"},
+    "와이지엔터":  {items:[], mkt:[], note:"음반 — 마포구(본사) 음반 수출 시군구 프록시 (국가 구분 없음)"},
   };
-  const coOf=nm=>CO_TRADE[nm]||null;
-  const relItems=nm=>{ const c=CO_TRADE[nm]; return c?c.items:[]; };   // 없으면 [] (수출 관련 없음)
+  /* 종목의 지역 프록시(제조지·본사 시군구) — fetch_trade.REGION_META 가 item.stock 으로 붙여 준다.
+     CO_TRADE 에 손으로 안 적어도 새 지역 품목이 저절로 그 종목에 붙고, 종목을 고르면 지역이 맨 앞에 온다. */
+  const regItemsOf=nm=>TRADE.items.filter(it=>it.region&&it.stock===nm).map(it=>it.label);
+  const coOf=nm=>{
+    const c=CO_TRADE[nm], reg=regItemsOf(nm);
+    if(!c&&!reg.length) return null;
+    const natl=reg.map(l=>(TRADE.items.find(it=>it.label===l)||{}).natl).filter(Boolean);
+    const base=c?c.items:natl;
+    return {mkt:c?c.mkt:[], note:c?c.note:"지역 프록시 = 제조지·본사 시군구 수출 (국가 구분 없음)",
+            items:[...new Set([...reg, ...base])].filter(l=>TRADE.items.some(it=>it.label===l))};
+  };
+  const relItems=nm=>{ const c=coOf(nm); return c?c.items:[]; };   // 없으면 [] (수출 관련 없음)
 
   let curMkts=[];   // 현재 종목의 주력 시장(국가코드) — 국가 칩 ★ 표시에 사용
 
@@ -10135,8 +10150,8 @@ window.addEventListener("resize",()=>{
     const co=nm?coOf(nm):null, rel=co?co.items:null;
     curRel=rel;                       // 계층 표시가 이 값을 보고 접을지 말지 정한다
     paintItemChips();
-    if(rel && !rel.includes(TRADE.items[itemIdx].label)){   // 선택 품목이 숨으면 관련 첫 품목으로
-      const first=TRADE.items.findIndex(it=>rel.includes(it.label));
+    if(rel && rel.length){                                  // 종목을 고르면 관련 첫 품목(지역 프록시가 있으면 그것)으로
+      const first=TRADE.items.findIndex(it=>it.label===rel[0]);
       if(first>=0) itemIdx=first;
     } else if(!rel && TRADE.items[itemIdx].region){         // 전체보기인데 지역 프록시가 선택돼 있으면 되돌림
       itemIdx=0;
@@ -10160,7 +10175,7 @@ window.addEventListener("resize",()=>{
 
   (function initStockSel(){
     const sel=document.getElementById("tradeStock"); if(!sel) return;
-    const order={"화장품":0,"미용":1,"음식료":2};
+    const order={"화장품":0,"미용":1,"음식료":2,"기획":3};
     const named=R.filter(r=>(relItems(r.name)||[]).length)   // 관련 품목이 있는 종목만
                  .sort((a,b)=>(order[a.sub]??9)-(order[b.sub]??9));
     sel.innerHTML=`<option value="">전체 품목 보기</option>`
