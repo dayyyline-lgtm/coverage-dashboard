@@ -318,6 +318,27 @@ def nm(d, k):
     return esc(b.get("ko") or k)
 
 
+CO_SHORT = {"아모레퍼시픽": "아모레", "아모레퍼시픽홀딩스": "아모레홀딩스", "LG생활건강": "LG생건", "에이블씨엔씨": "에이블",
+            "아이패밀리에스씨": "아이패밀리", "신세계인터내셔날": "신세계인터", "산성앨엔에스": "산성앨엔에스", "TS트릴리온": "TS트릴리온",
+            "달바글로벌": "달바", "코스리거글로벌": "코스리거"}
+
+
+SAME_CO = {("브이티", "VT")}   # 브랜드 이름이 회사 이름과 사실상 같은 짝
+
+
+def nmc(d, k):
+    """브랜드 이름 + 모회사(2026-12-01 사용자 '일리윤(아모레)' 식으로) — 상장사는 회사 줄임말, ODM 고객사는 'OO ODM'.
+    브랜드 이름과 회사 이름이 같으면(토니모리·동국제약·달바) 안 붙인다."""
+    b = d["b"].get(k) or (d.get("meta") or {}).get(k) or {}
+    n = nm(d, k)
+    if b.get("co"):
+        c = CO_SHORT.get(b["co"], b["co"])
+        return n if (c in n or n in c or b["co"] in n or (b["co"], n) in SAME_CO) else f"{n}({esc(c)})"
+    if b.get("sup"):
+        return f"{n}({esc(b['sup'])} ODM)"
+    return n
+
+
 def B(t):
     return f"<b>{t}</b>"
 
@@ -642,7 +663,7 @@ def concl_html(d, R, S, pick, GV, prev_all, notes, names, hit=None, ko=None):
         q0, q1 = (prev_all or {}).get(k), r["q"]
         ph = QP[q1]
         dp = (r["s"] - r["sp"]) * 100
-        l1 = (f"{i}. <b>{nm(d, k)}</b>{'*' if d['b'].get(k, {}).get('co') else ''} 판매 {pctg(g[1])}"
+        l1 = (f"{i}. <b>{nmc(d, k)}</b> 판매 {pctg(g[1])}"
               f" · 비중 {shp(r['s'])}({dp:+.1f}%p) · {ph}")
         # 끈 곳 — 3달 판매가 시장보다 빨리 큰 지역(그 지역 안 비중 1% 이상) 상위 둘
         rg = []
@@ -767,7 +788,7 @@ def rich(d, R, prev, note=None):
         return B(t) if bold_at is not None and v >= bold_at else t
 
     def nmk(k):
-        return nm(d, k) + ("*" if (d["b"].get(k) or (d.get("meta") or {}).get(k) or {}).get("co") else "")
+        return nmc(d, k)
 
     S1 = {}
     for k in S:
@@ -1033,7 +1054,7 @@ def rich(d, R, prev, note=None):
     if bx:
         H.append("<p><b>⚠ 아마존 미국 바이박스 없음</b> <i>(수요 아님 · 다음 달 판매가 꺾임)</i><br>" + "<br>".join(x.lstrip("• ") for x in bx) + "</p>")
 
-    H.append(f"<p><i>순위 = 3달 동안 가져온 비중(%p) · 브랜드는 상장사 + ODM 고객사(엔에프씨·제닉)만 · * 상장사 · 굵게 = 크게 움직임</i><br>"
+    H.append(f"<p><i>순위 = 3달 동안 가져온 비중(%p) · 브랜드는 상장사 + ODM 고객사(엔에프씨·제닉)만 · 괄호 = 모회사 · 굵게 = 크게 움직임</i><br>"
              f"<a href=\"{SITE}\">대시보드 · 화장품 트렌드</a></p>")
     global LAST_V
     LAST_V = V
