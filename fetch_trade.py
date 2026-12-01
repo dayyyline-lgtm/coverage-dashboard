@@ -93,8 +93,10 @@ REGION_ITEMS = [
      "note": "브이티(파주 본사) 마스크팩(330790)+화장품(3304) 수출 — 경기 마스크팩 1위 지역. 브이티 해외 매출과 분기 상관 0.43이라 방향 참고(일본 법인 재고 시차)."},
     # 궐련 — 한국발 궐련 수출 = KT&G(대전 대덕 신탄진·경북 영주·광주 북구 공장) + BAT코리아 사천. 공장 셋만 더하면 KT&G 몫(최근 12개월 91%).
     #   광주는 2026-07 광주·전남 통합으로 시도 코드가 바뀌었을 수 있어 옛·새 코드를 같이 부르고 달마다 큰 값을 쓴다(sidoCd 목록).
-    {"label": "궐련(대전 대덕·영주·광주 북구)", "hs": ["240220"],
-     "areas": [{"sidoCd": "30", "sgg": "대덕"}, {"sidoCd": "47", "sgg": "영주"}, {"sidoCd": ["29", "46"], "sgg": "북구"}],
+    #   관세청 시군구 API 는 26.07 부터 광주 북구를 옛 코드(29)로도 전남(46)으로도 안 준다(통합특별시 새 코드 미상 — 2026-12-01 러너 실측: 7~10월 광주 몫 약 $10M/월 빠짐).
+    #   그래서 '전국 궐련 − 경남 사천(BAT 코리아)' 으로 잡는다 — 궐련 수출 시군구가 대덕·영주·광주·사천 넷뿐이라 같은 값이고 시군구 이름이 바뀌어도 안 깨진다.
+    {"label": "궐련(대전 대덕·영주·광주 북구)", "hs": ["240220"], "natl_minus": "궐련",
+     "areas": [{"sidoCd": "48", "sgg": "사천"}], "name": "전국−사천",
      "note": "KT&G 공장(대전 신탄진·영주·광주) 궐련(240220) 수출 — 전국 궐련에서 BAT 사천을 뺀 KT&G 몫. KT&G 해외 매출과 분기 상관 0.77(24.1~26.3)."},
     # 음반 — 레이블 본사 명의로 나가는 실물 음반(852349). 유통사 명의 물량은 안 잡혀 회사 음반 매출의 일부다.
     {"label": "음반(성동)", "hs": ["852349"], "sidoCd": "11", "sgg": "성동",
@@ -274,8 +276,14 @@ def call_bulk(hs_prefix, start, end):
     """국가/세부HS 미지정으로 한 번에 받아온다 (국가 x 세부HS x 월 전체)"""
     p = {"serviceKey": DATA_GO_KR_KEY, "strtYymm": start, "endYymm": end, "hsSgn": hs_prefix}
     url = API + "?" + urllib.parse.urlencode(p, safe="")
-    raw = urllib.request.urlopen(
-        urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read()
+    for k in range(3):         # SSL 핸드셰이크 끊김 재시도(시군구와 같은 이유)
+        try:
+            raw = urllib.request.urlopen(
+                urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read()
+            break
+        except Exception:
+            if k == 2: raise
+            time.sleep(3 * (k + 1))
     root = ET.fromstring(raw)
     msg = root.findtext(".//resultMsg") or ""
     if msg and "정상" not in msg:
@@ -323,11 +331,16 @@ def fetch_sigungu_series(hs_list, sido_cd, sgg, months):
             p = {"serviceKey": DATA_GO_KR_KEY, "strtYymm": f"{y}01", "endYymm": f"{y}12",
                  "hsSgn": hs, "sidoCd": sido_cd, "numOfRows": "2000"}
             url = SIGUNGU_API + "?" + urllib.parse.urlencode(p, safe="")
-            try:
-                raw = urllib.request.urlopen(
-                    urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read()
-            except Exception as e:
-                print(f"  시군구 {sgg} {hs} {y} 실패: {str(e)[:50]}"); continue
+            raw = None
+            for k in range(3):     # SSL 핸드셰이크가 가끔 끊긴다 — 한 번 실패로 그 해 전체가 빠지면(26.12 시흥 2026 통째로 0) 화면이 급락처럼 보인다
+                try:
+                    raw = urllib.request.urlopen(
+                        urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read()
+                    break
+                except Exception as e:
+                    err = e; time.sleep(3 * (k + 1))
+            if raw is None:
+                print(f"  시군구 {sgg} {hs} {y} 실패(3회): {str(err)[:50]}"); continue
             for it in ET.fromstring(raw).iter("item"):
                 g = lambda t: (it.findtext(t) or "").strip()
                 if sgg in g("sggNm") and g("hsSgn").startswith(hs):
@@ -460,6 +473,10 @@ def main():
             if all(v is None for v in p):
                 print(f"  ⚠ {ri['label']} · {a['sidoCd']} '{a['sgg']}' 24개월 전부 없음 — 시도 코드·시군구 이름 확인")
         exp = [None if all(p[i] is None for p in parts) else round(sum(p[i] or 0 for p in parts), 1) for i in range(len(months))]
+        if ri.get("natl_minus"):                # 전국 품목 − 지역(areas) — KT&G = 전국 궐련 − 사천
+            nat = next(it for it in out["items"] if it["label"] == ri["natl_minus"])
+            ne = next(c for c in nat["byCountry"] if c["code"] == "")["exp"]
+            exp = [None if ne[i] is None else round(ne[i] - (exp[i] or 0), 1) for i in range(len(months))]
         ri.setdefault("sgg", "+".join(a["sgg"] for a in areas))
         if ri.get("name"):
             ri["sgg"] = ri["name"]
