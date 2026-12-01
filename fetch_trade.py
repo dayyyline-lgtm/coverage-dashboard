@@ -13,6 +13,7 @@ index.html 의  const TRADE = {...};  블록을 갱신합니다.
 
 사용법:  python fetch_trade.py
 """
+from concurrent.futures import ThreadPoolExecutor
 import urllib.request, urllib.parse, json, re, sys, os, time, datetime
 import xml.etree.ElementTree as ET
 
@@ -316,6 +317,49 @@ def windows(months):
     return [months[i:i + 12] for i in range(0, len(months), 12)]
 
 
+_SGG = {}          # (시도, hs, 연) -> [(시군구명, hs, 연월, 천달러)] — 같은 시도·품목·해는 한 번만 부른다(농심·삼양·경기 화장품이 공유)
+_SGG_ERR = {}
+
+
+def _sgg_get(sido_cd, hs, y):
+    """시군구 API 한 번(시도 하나 · 6자리 HS 하나 · 1년). 결과는 그 시도 전 시군구라 캐시해 나눠 쓴다."""
+    key = (sido_cd, hs, y)
+    if key in _SGG:
+        return _SGG[key]
+    p = {"serviceKey": DATA_GO_KR_KEY, "strtYymm": f"{y}01", "endYymm": f"{y}12",
+         "hsSgn": hs, "sidoCd": sido_cd, "numOfRows": "2000"}
+    url = SIGUNGU_API + "?" + urllib.parse.urlencode(p, safe="")
+    raw = None; err = None
+    for k in range(3):     # SSL 핸드셰이크가 가끔 끊긴다 — 한 번 실패로 그 해 전체가 빠지면(26.12 시흥 2026 통째로 0) 화면이 급락처럼 보인다
+        try:
+            raw = urllib.request.urlopen(
+                urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=45).read()
+            break
+        except Exception as e:
+            err = e; time.sleep(2 * (k + 1))
+    if raw is None:
+        _SGG_ERR[key] = str(err)[:50]
+        return None
+    rows = []
+    for it in ET.fromstring(raw).iter("item"):
+        g = lambda t: (it.findtext(t) or "").strip()
+        rows.append((g("sggNm"), g("hsSgn"), g("priodTitle").replace(".", ""), g("expUsdAmt").replace(",", "")))
+    _SGG[key] = rows
+    return rows
+
+
+def prefetch_sigungu(keys, workers=6):
+    """필요한 (시도, hs, 연) 조회를 미리 동시에 받는다 — 하나씩 부르면 회당 25분, 6개 동시면 몇 분."""
+    keys = [k for k in dict.fromkeys(keys) if k not in _SGG]
+    with ThreadPoolExecutor(workers) as ex:
+        list(ex.map(lambda k: _sgg_get(*k), keys))
+    return len(keys)
+
+
+def _sido_list(sido_cd):
+    return list(sido_cd) if isinstance(sido_cd, (list, tuple)) else [sido_cd]
+
+
 def fetch_sigungu_series(hs_list, sido_cd, sgg, months):
     """시군구 월별 수출액(달러) 시계열을 months 축에 맞춰 반환. 시군구 API는 6자리 HS·월별(priodTitle) 응답.
        hs_list 의 여러 세부코드를 합산한다.
@@ -328,29 +372,15 @@ def fetch_sigungu_series(hs_list, sido_cd, sgg, months):
     ym2v = {}
     for y in sorted({m[:4] for m in months}):          # 연 경계 누락 방지 — 연도별 조회
         for hs in hs_list:
-            p = {"serviceKey": DATA_GO_KR_KEY, "strtYymm": f"{y}01", "endYymm": f"{y}12",
-                 "hsSgn": hs, "sidoCd": sido_cd, "numOfRows": "2000"}
-            url = SIGUNGU_API + "?" + urllib.parse.urlencode(p, safe="")
-            raw = None
-            for k in range(3):     # SSL 핸드셰이크가 가끔 끊긴다 — 한 번 실패로 그 해 전체가 빠지면(26.12 시흥 2026 통째로 0) 화면이 급락처럼 보인다
-                try:
-                    raw = urllib.request.urlopen(
-                        urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read()
-                    break
-                except Exception as e:
-                    err = e; time.sleep(3 * (k + 1))
-            if raw is None:
-                print(f"  시군구 {sgg} {hs} {y} 실패(3회): {str(err)[:50]}"); continue
-            for it in ET.fromstring(raw).iter("item"):
-                g = lambda t: (it.findtext(t) or "").strip()
-                if sgg in g("sggNm") and g("hsSgn").startswith(hs):
-                    ym = g("priodTitle").replace(".", "")   # 2024.05 -> 202405
-                    if re.fullmatch(r"\d{6}", ym):
-                        try:
-                            ym2v[ym] = ym2v.get(ym, 0.0) + float(g("expUsdAmt").replace(",", "")) * 1000  # 천달러->달러
-                        except ValueError:
-                            pass
-            time.sleep(0.35)
+            rows = _sgg_get(sido_cd, hs, y)
+            if rows is None:
+                print(f"  시군구 {sgg} {hs} {y} 실패(3회): {_SGG_ERR.get((sido_cd, hs, y), '')}"); continue
+            for nm, h, ym, v in rows:
+                if sgg in nm and h.startswith(hs) and re.fullmatch(r"\d{6}", ym):
+                    try:
+                        ym2v[ym] = ym2v.get(ym, 0.0) + float(v) * 1000  # 천달러->달러
+                    except ValueError:
+                        pass
     return [round(ym2v[m], 1) if m in ym2v else None for m in months]
 
 
@@ -386,22 +416,39 @@ def main():
 
     # (월, hs, 국가) -> [수출액, 수출중량]
     raw = {}
-    for pref in prefixes:
-        for w in windows(months):
-            try:
-                rows = call_bulk(pref, w[0], w[-1])
-                for ym, hs, cd, exp, wgt in rows:
-                    cur = raw.get((ym, hs, cd)) or [0.0, 0.0]
-                    raw[(ym, hs, cd)] = [cur[0] + exp, cur[1] + wgt]
-                print(f"  HS {pref} {w[0]}~{w[-1]}: {len(rows):,}건")
-            except Exception as e:
-                print(f"  HS {pref} {w[0]}~{w[-1]} 실패: {str(e)[:60]}")
-            time.sleep(0.4)
+    jobs = [(pref, w[0], w[-1]) for pref in prefixes for w in windows(months)]
+
+    def _bulk(j):
+        try:
+            return j, call_bulk(*j), None
+        except Exception as e:
+            return j, None, e
+
+    # 시군구 조회도 같이 띄워 둔다(전국 조회와 겹쳐 돈다) — 2026-12-01 지역 품목이 늘어 순서대로면 25분
+    sgg_keys = [(c, hs, y) for ri in REGION_ITEMS
+                for a in (ri.get("areas") or [{"sidoCd": ri["sidoCd"], "sgg": ri["sgg"]}])
+                for c in _sido_list(a["sidoCd"]) for hs in ri["hs"]
+                for y in sorted({m[:4] for m in months})]
+    t0 = time.time()
+    with ThreadPoolExecutor(4) as ex:
+        sgg_fut = ex.submit(prefetch_sigungu, sgg_keys)
+        for (pref, a, b), rows, e in ex.map(_bulk, jobs):
+            if e is not None:
+                print(f"  HS {pref} {a}~{b} 실패: {str(e)[:60]}"); continue
+            for ym, hs, cd, exp, wgt in rows:
+                cur = raw.get((ym, hs, cd)) or [0.0, 0.0]
+                raw[(ym, hs, cd)] = [cur[0] + exp, cur[1] + wgt]
+            print(f"  HS {pref} {a}~{b}: {len(rows):,}건")
+        n_sgg = sgg_fut.result()
+    print(f"  전국 {len(jobs)}건 · 시군구 {n_sgg}건 조회 {time.time() - t0:.0f}초")
 
     if not raw:
         print("\n수집 실패. index.html 은 그대로 둡니다."); sys.exit(1)
 
     eu_codes = [c for c, _ in EUROPE]
+    by_month = {}                       # 월마다 한 번 거른다 — 품목×나라×월마다 전체를 훑으면 수 분이 걸렸다
+    for (ym, hs, cd), v in raw.items():
+        by_month.setdefault(ym, []).append((hs, cd, v))
 
     def series(hs_spec, country, what="exp"):
         """what: exp=수출액(달러) · asp=수출단가(달러/kg)
@@ -418,8 +465,7 @@ def main():
 
         for m in months:
             tot = 0.0; wt = 0.0; hit = False
-            for (ym, hs, cd), v in raw.items():
-                if ym != m: continue
+            for hs, cd, v in by_month.get(m, ()):
                 if not _match(hs): continue
                 if country == "":                     pass
                 elif country == "EU9":
