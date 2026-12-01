@@ -381,10 +381,19 @@ def companies(d, C, n=8):
     return [(B if y >= 100 else str)(f"{esc(co)} {shp(s)} · {pct(y)}") for co, s, y in top]
 
 
+def listed(d, k):
+    """브리핑 브랜드 순위에 넣을 브랜드 — 상장사 + 엔에프씨 ODM 고객사(sup) · 화면 '비상장 숨김'과 같은 규칙.
+    2026-12-01 사용자 "비상장은 없애는 게 나은 것 같다" — 바구니(비중의 분모)·지역 판매 증감은 그대로 비상장 포함."""
+    b = d["b"].get(k) or (d.get("meta") or {}).get(k) or {}
+    return bool(b.get("co") or b.get("sup"))
+
+
 def bx_lines(d, cut=0.1):
     """바이박스 억제·품절 상품이 브랜드 최근 30일 판매량의 cut 이상인 브랜드 (KBPH.b[k].bx · phase_keepa.js · 2026-10-22)."""
     out = []
     for k, b in d["b"].items():
+        if not listed(d, k):
+            continue
         x, u = b.get("bx"), b.get("u") or []
         if not x or not x.get("top") or not u or not u[-1]:
             continue
@@ -908,7 +917,7 @@ def rich(d, R, prev, note=None):
     upq = lambda k: bool(prev_all and prev_all.get(k) and GOOD[S[k]["q"]] > GOOD[prev_all[k]])   # 지난주보다 국면 칸이 좋아짐
     # 후보 = 두 기간 이상 +10%(한 기간만 반짝은 뺀다 — 11/23 미샤) + 빠르게 좋아지는 국면(지금 가속 칸 · 또는 이번 주 칸이 올라와 가속·반등)
     fast = lambda k: S[k]["q"] == "성장 가속" or (upq(k) and S[k]["q"] in ("성장 가속", "반등 중"))
-    pick = [k for k in S if S[k]["s"] >= MIN and (hitn(k) >= 2 or fast(k))]
+    pick = [k for k in S if listed(d, k) and S[k]["s"] >= MIN and (hitn(k) >= 2 or fast(k))]
     # 순위 = 3달 동안 K뷰티 비중을 가장 많이 가져온 순(%p · 2026-11-23 사용자 "에이피알은 왜 안 뜨나" — 좋은 기간 개수로 줄 세우면 큰 브랜드가 밀렸다)
     pick.sort(key=lambda k: -(S[k]["s"] - S[k]["sp"]))
     pick = pick[:TOPN]
@@ -986,7 +995,7 @@ def rich(d, R, prev, note=None):
                      (u1[k] / pu1[k] - 1) if u1.get(k) and pu1.get(k) else None)   # 1년(아마존만) · 3달 · 1달 · 1주
         # 순위 기준(2026-11-23 사용자 "객관적인 기준을 만들어서 순위 각각") — 그 채널 안 비중 1% 이상 브랜드를
         # 3달 동안 늘어난 비중(%p) 큰 순으로. 거르기·점수 없음 · 표에 %p 칸을 같이 보여 순위를 바로 검산할 수 있게.
-        pk = sorted([k for k in SC if SC[k]["s"] >= MIN], key=lambda k: -(SC[k]["s"] - SC[k]["sp"]))
+        pk = sorted([k for k in SC if listed(d, k) and SC[k]["s"] >= MIN], key=lambda k: -(SC[k]["s"] - SC[k]["sp"]))
         dpp = {k: (SC[k]["s"] - SC[k]["sp"]) * 100 for k in SC}
         return {"pk": pk[:TOPN], "gv": gv, "dp": dpp, "m3": gb(C, 3), "yr": CY is not None}
 
@@ -1024,7 +1033,7 @@ def rich(d, R, prev, note=None):
     if bx:
         H.append("<p><b>⚠ 아마존 미국 바이박스 없음</b> <i>(수요 아님 · 다음 달 판매가 꺾임)</i><br>" + "<br>".join(x.lstrip("• ") for x in bx) + "</p>")
 
-    H.append(f"<p><i>순위 = 3달 동안 가져온 비중(%p) · * 상장사 · 굵게 = 크게 움직임</i><br>"
+    H.append(f"<p><i>순위 = 3달 동안 가져온 비중(%p) · 브랜드는 상장사(+엔에프씨 ODM 고객사)만 · * 상장사 · 굵게 = 크게 움직임</i><br>"
              f"<a href=\"{SITE}\">대시보드 · 화장품 트렌드</a></p>")
     global LAST_V
     LAST_V = V
