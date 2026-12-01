@@ -382,7 +382,7 @@ def companies(d, C, n=8):
 
 
 def listed(d, k):
-    """브리핑 브랜드 순위에 넣을 브랜드 — 상장사 + 엔에프씨 ODM 고객사(sup) · 화면 '비상장 숨김'과 같은 규칙.
+    """브리핑 브랜드 순위에 넣을 브랜드 — 상장사 + ODM 고객사(sup — 엔에프씨 셋 · 제닉 = 바이오던스) · 화면 '비상장 숨김'과 같은 규칙.
     2026-12-01 사용자 "비상장은 없애는 게 나은 것 같다" — 바구니(비중의 분모)·지역 판매 증감은 그대로 비상장 포함."""
     b = d["b"].get(k) or (d.get("meta") or {}).get(k) or {}
     return bool(b.get("co") or b.get("sup"))
@@ -1033,7 +1033,7 @@ def rich(d, R, prev, note=None):
     if bx:
         H.append("<p><b>⚠ 아마존 미국 바이박스 없음</b> <i>(수요 아님 · 다음 달 판매가 꺾임)</i><br>" + "<br>".join(x.lstrip("• ") for x in bx) + "</p>")
 
-    H.append(f"<p><i>순위 = 3달 동안 가져온 비중(%p) · 브랜드는 상장사(+엔에프씨 ODM 고객사)만 · * 상장사 · 굵게 = 크게 움직임</i><br>"
+    H.append(f"<p><i>순위 = 3달 동안 가져온 비중(%p) · 브랜드는 상장사 + ODM 고객사(엔에프씨·제닉)만 · * 상장사 · 굵게 = 크게 움직임</i><br>"
              f"<a href=\"{SITE}\">대시보드 · 화장품 트렌드</a></p>")
     global LAST_V
     LAST_V = V
