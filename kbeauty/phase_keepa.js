@@ -132,10 +132,15 @@ window.KBPH=window.KBPH||{};
           //   11/11 등록 · 부모 B0FPMN9D69 순위 2위를 물려받아 11/21 회차 54.7만 개 · 힌스·미샤·토니모리·롬앤·클리오 호수 옵션 15~66% 상시 과대).
           //   이런 옵션은 순위로는 판매를 알 수 없다 → 옵션당 49개 상한(배지 없는 달 채우기와 같은 규칙) · K.nNBs 로 센다.
           const near=(x,y)=>x>0&&y>0&&Math.abs(x-y)<=Math.max(2,Math.min(x,y)*0.02);
-          let nN=0, nS=0; for(let j=0;j<36;j++){ const SB={}; rows.forEach(r=>{ if(r.nb) return; const rk=r.rk[j]; if(rk>0) (SB[r.p]=SB[r.p]||[]).push(rk); });
+          // ⚠ 2026-12-03 고침 — 새 옵션(11/11 등록 · 메디큐브 바디필샷 등 5개)은 지금 순위가 배지 있는 형제와 똑같은데(233·801·3,438·4,409위) 등록 달 평균 순위가
+          //   부분 달(20일) 평균이라 ±2% 를 벗어났다(298 vs 263) → '자기 순위 세트'로 곡선값을 통째로 받아 메디큐브 11월 약 8.3만 개를 두 번 셌다.
+          //   지금 순위(rc)가 배지 있는 형제와 같으면(±2위/2%) 그 옵션은 부모 순위를 쓰는 것 → 모든 달 옵션당 49개 상한(K.nNBr 로 센다).
+          const RC={}; rows.forEach(r=>{ if(!r.nb&&r.rc>0) (RC[r.p]=RC[r.p]||[]).push(r.rc); });
+          const shNow=r=>r.rc>0&&(RC[r.p]||[]).some(x=>near(x,r.rc));
+          let nN=0, nS=0, nR=0; for(let j=0;j<36;j++){ const SB={}; rows.forEach(r=>{ if(r.nb) return; const rk=r.rk[j]; if(rk>0) (SB[r.p]=SB[r.p]||[]).push(rk); });
             const P={}; rows.forEach(r=>{ if(!r.nb) return; const rk=r.rk[j]; if(!(rk>0)) return; const k=r.p+'|'+Math.round(rk); (P[k]=P[k]||{p:r.p,rk,b:r.b,kids:[]}).kids.push(r); });
-            Object.values(P).forEach(g=>{ const sh=(SB[g.p]||[]).some(x=>near(x,g.rk)); let e=Math.exp(kb[g.b]||0)*cur(g.rk); if(sh){ e=Math.min(e,49*g.kids.length); nS++; } if(!(e>=1)) return; g.kids.forEach(r=>{ r.m[j]=Math.round(e/g.kids.length); }); nN++; }); } K.nNB=nN; K.nNBs=nS; }
-        K.fit={a:+C[0].toFixed(3),b1:+C[1].toFixed(3),b2:+C[2].toFixed(3),bins:pts.length,inb:+(nIn/nAll).toFixed(3),fill:K.nFill,nb:K.nNB||0,nbShared:K.nNBs||0,nbSku:rows.filter(r=>r.nb).length}; }
+            Object.values(P).forEach(g=>{ const shM=(SB[g.p]||[]).some(x=>near(x,g.rk)), shR=!shM&&g.kids.some(shNow), sh=shM||shR; let e=Math.exp(kb[g.b]||0)*cur(g.rk); if(sh){ e=Math.min(e,49*g.kids.length); nS++; if(shR) nR++; } if(!(e>=1)) return; g.kids.forEach(r=>{ r.m[j]=Math.round(e/g.kids.length); }); nN++; }); } K.nNB=nN; K.nNBs=nS; K.nNBr=nR; }
+        K.fit={a:+C[0].toFixed(3),b1:+C[1].toFixed(3),b2:+C[2].toFixed(3),bins:pts.length,inb:+(nIn/nAll).toFixed(3),fill:K.nFill,nb:K.nNB||0,nbShared:K.nNBs||0,nbSharedNow:K.nNBr||0,nbSku:rows.filter(r=>r.nb).length}; }
     }
     rows.forEach(r=>{ const o=B[r.b]=B[r.b]||{u:Array(36).fill(0),uf:Array(36).fill(0),ub:Array(36).fill(0),v:Array(36).fill(0),up:Array(36).fill(0),n1k:Array(36).fill(0),nw:Array(36).fill(0),pw:[0,0],nsku:0,top:null}; o.nsku++;
       const f=r.first?((new Date(r.first).getUTCFullYear()*12+new Date(r.first).getUTCMonth())-(new Date(months[0][0]).getUTCFullYear()*12+new Date(months[0][0]).getUTCMonth())):99;

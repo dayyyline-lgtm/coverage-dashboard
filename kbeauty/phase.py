@@ -44,7 +44,7 @@ def latest():
 def audit(path, d):
     """추정 검사(2026-11-24 · 바이오던스 Pack of 2 이중 계산 뒤 사용자 '이런 실수가 앞으로 없도록').
     배지 아랫값 합(uf)은 실측이고 나머지(구간 위치 보정 · 배지 없는 달 채우기 · 세트 곡선 ub)는 추정이다 — 추정이 실측을 압도하거나 회차 사이에 튀면 경고.
-    ① 세트 곡선(ub)이 브랜드 판매량의 30% 초과(2만 개 이상) ② 추정 ÷ 배지 실측 > 1.8배(차이 2만 개 이상) ③ 같은 달 ub 가 직전 회차보다 3배 넘게(2만 개 이상).
+    ① 세트 곡선(ub)이 브랜드 판매량의 30% 초과(2만 개 이상) ② 추정 ÷ 배지 실측 > 1.8배(차이 2만 개 이상) ③ 같은 달 ub 가 직전 회차보다 3배 넘게(2만 개 이상) ④ 같은 회차 안에서 ub 가 전달보다 3배 넘게.
     경고만 한다(값은 안 바꾼다) — 원인을 보고 수집기를 고친다. CLAUDE.md 'Keepa 추정 원칙'."""
     M = d["months"]; L = len(M) - 1; warn = []
     files = sorted(SRC.glob("20??-??-??.json")); prev = None
@@ -61,6 +61,9 @@ def audit(path, d):
                 warn.append(f"{k} {M[j]} 세트 곡선 {ub[j]:,} = 판매량의 {ub[j] / u[j]:.0%}")
             if uf[j] > 0 and u[j] / uf[j] > 1.8 and u[j] - uf[j] > 20000:
                 warn.append(f"{k} {M[j]} 추정 {u[j]:,} = 배지 실측 {uf[j]:,} 의 {u[j] / uf[j]:.1f}배")
+            # ④ 같은 회차 안에서 세트 곡선이 전달보다 3배 넘게(2만 개 이상) — 새 옵션·새 세트 첫 달(부분 달 평균 순위)을 직전 회차가 없어도 잡는다(2026-12-03 메디큐브)
+            if ub[j] >= 20000 and ub[j] > 3 * max(ub[j - 1], 1000):
+                warn.append(f"{k} {M[j]} 세트 곡선 {ub[j - 1]:,} → {ub[j]:,} (전달 대비 · 새 옵션 첫 달인지 볼 것)")
         if prev and k in prev.get("b", {}):
             pm = prev["months"]; pub = prev["b"][k].get("ub") or [0] * len(pm)
             for j in (L - 1, L):
@@ -71,6 +74,8 @@ def audit(path, d):
     fit = d.get("fit") or {}
     if fit.get("nbShared"):
         print(f"[KBPH] 부모 순위를 물려받은 배지 없는 옵션 {fit['nbShared']}칸 → 49개 상한 처리됨")
+    if fit.get("nbSharedNow"):
+        print(f"[KBPH] 그중 지금 순위로 잡은 칸(등록 첫 달 부분 평균 순위) {fit['nbSharedNow']}칸")
     for w in warn:
         print(f"[KBPH 경고] {w}")
     return warn
@@ -104,10 +109,42 @@ def legacy_fix(d):
     return {"ub": sum(tot.values()), "n": len(tot)}
 
 
+def sharefix(d):
+    """2026-12-03 — 옛 코드(fit 에 nbSharedNow 가 없는 원재료)가 '형제와 지금 순위가 같은' 배지 없는 옵션을 자기 순위 세트로 셌던 몫을 뺀다.
+    옛 규칙은 형제와 그달 평균 순위가 ±2% 안일 때만 부모 순위를 물려받았다고 봤는데, 배지 없는 옵션은 Keepa 순위 점이 성겨서(또는 등록 첫 달
+    부분 평균이라) 평균이 어긋났다 — 메디큐브 11/11 새 옵션 5개 · 아누아 비타C 캡슐(현재 26위 · 11월 평균 72 vs 형제 81) · 오호라·누니·메디힐 등.
+    data/ubfix.json = 브랜드 × 월 '세트 곡선(ub) 중 그런 옵션의 비율'(12/03 Finder 로 계산). 그 몫을 u·ub 에서 빼고 판매액·신규 몫은 같은 비율로."""
+    if "nbSharedNow" in (d.get("fit") or {}):
+        return None
+    fp = HERE / "data" / "ubfix.json"
+    if not fp.exists():
+        return None
+    F = json.loads(fp.read_text(encoding="utf-8"))["f"]; M = d["months"]; tot = {}
+    for k, fm in F.items():
+        b = d["b"].get(k)
+        if not b or not b.get("ub"):
+            continue
+        for m, fr in fm.items():
+            if m not in M:
+                continue
+            j = M.index(m); x = round(b["ub"][j] * fr); u = b["u"][j]
+            if x <= 0 or not u:
+                continue
+            f = max(u - x, 0) / u
+            b["u"][j] = u - x; b["ub"][j] -= x
+            b["v"][j] = round(b["v"][j] * f); b["nw"][j] = round(b["nw"][j] * f)
+            tot[k] = tot.get(k, 0) + x
+    if tot:
+        big = sorted(tot.items(), key=lambda t: -t[1])[:8]
+        print("[KBPH 보정] 형제 순위 물려받은 옵션 제외(36개월 합):", " · ".join(f"{k} {v:,}" for k, v in big))
+    return {"x": sum(tot.values()), "n": len(tot)} if tot else None
+
+
 def build(path):
     d = json.loads(path.read_text(encoding="utf-8"))
     warn = audit(path, d)
     fix = legacy_fix(d)
+    sfix = sharefix(d)
     n = len(d["months"])
     for k, b in d["b"].items():
         for f in ("u", "n1k", "nw"):
@@ -125,6 +162,8 @@ def build(path):
     out = {"asOf": d["asOf"], "src": d["src"], "months": d["months"], "partial": d.get("partial"), "b": d["b"]}
     if fix:
         out["fix"] = fix   # 옛 세트 곡선을 뺀 회차(legacy_fix · 2026-11-24)
+    if sfix:
+        out["sfix"] = sfix   # 형제 순위를 물려받은 옵션 몫을 뺀 회차(sharefix · 2026-12-03)
     if warn:
         out["warn"] = warn[:20]   # 화면·브리핑이 '추정 경고'로 쓸 수 있게(지금은 콘솔만 · 2026-11-24)
     if d.get("r30t"):
