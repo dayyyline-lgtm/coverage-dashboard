@@ -68,7 +68,7 @@ window.KBPH=window.KBPH||{};
     if(K.xoq&&K.rows[d.asin]){ if(JC_RE.test(d.manufacturer||'')) K.rows[d.asin].jc=1; return; }   // 진코스텍 질의(xo) — 이미 받은 바구니 상품이면 표시만
     K.rows[d.asin]={nbq:K.nbq?1:0,xo:K.xoq?1:0,jc:JC_RE.test(d.manufacturer||'')?1:0,a:d.asin,p:d.parentAsin||d.asin,rb:(d.brand||'').toLowerCase(),b:(b=>b==='equalberry'?'eqqualberry':b==='clio professional'?'clio':(LGV[b]||NEW26V[b]||B501V[b]||NEW27V[b]||b))((d.brand||'').toLowerCase()),t:(d.title||'').slice(0,70),msh:d.monthlySoldHistory||[],
       bb:[g(s.current,18),g(s.avg90,18),g(s.avg365,18)],pr:K.prices(s),cat:d.salesRankReference||0,hr:d.historicalSalesRankAverages||[],r30:(s.avg30&&s.avg30[3])||-1,rc:(s.current&&s.current[3])||-1,
-      bx:(h=>({s:h.length?String(h[h.length-1]):'',t:h.length>1?+h[h.length-2]:0}))(d.buyBoxSellerIdHistory||[]),no:d.COUNT_NEW_current==null?-1:d.COUNT_NEW_current}; }); };
+      bx:(h=>({s:h.length?String(h[h.length-1]):'',t:h.length>1?+h[h.length-2]:0}))(d.buyBoxSellerIdHistory||[]),no:d.COUNT_NEW_current==null?-1:d.COUNT_NEW_current,rv:(s.current&&s.current[17])||0,rt:(s.current&&s.current[16])||0}; }); };
   // 가격(센트) — 바이박스 → 신품 최저 → 아마존가 · 30·90·180·365일 평균을 구간으로 풀어 달 나이에 맞춘다(kbeauty/keepa.js 와 같은 식 · 2026-10-21 금액 환산)
   K.prices=function(st){ const w=k=>{ if(!st||!st[k]) return -1; for(const i of [18,1,0]){ const v=st[k][i]; if(v>0) return v; } return -1; };
     const p30=w('avg30'),p90=w('avg90'),p180=w('avg180'),p365=w('avg365'),cur=w('current'), ok=(x,r)=>x>0&&r>0&&x<r*3&&x>r/3, a=p30>0?p30:cur;
@@ -185,7 +185,10 @@ window.KBPH=window.KBPH||{};
     // 진코스텍(추정) — 브랜드 블록과 같은 칸 + SKU 목록(최근 3개 완결 월 합 순 · 40개까지)
     if(JR.length){ const o=JA; out.sk={jincostech:{ko:'진코스텍(추정)',co:'진코스텍',def:'아마존 미국 Manufacturer 칸 = Jincostech',u:o.u,uf:o.uf,...(o.ub.some(x=>x>0)?{ub:o.ub}:{}),v:o.v.map(x=>Math.round(x/100)),pc:o.u[34]?Math.round(o.up[34]/o.u[34]*1000)/1000:null,nsku:o.nsku,
       top1:o.top?{asin:o.top.asin,t:o.top.t,u:o.top.u}:null,r30:JB,rw:JW,
-      skus:JR.map(r=>({a:r.a,p:r.p,b:r.rb,t:r.t.slice(0,60),xo:r.xo,q:r.m[32]+r.m[33]+r.m[34],u:r.m.slice(24),b30:atK(r.msh,now)})).sort((x,y)=>y.q-x.q||y.b30-x.b30).slice(0,40)}}; }
+      // 2026-12-04 사용자 "판매액으로도 · 자세히" — SKU 마다 월 판매액(달러 · 24~35칸 = 최근 12개월)·지금 가격(센트→달러)·평점·리뷰, 브랜드별 36개월 판매량·판매액(br)
+      br:(()=>{ const o={}; JR.forEach(r=>{ const k=r.rb||'?', x=o[k]=o[k]||{u:Array(36).fill(0),v:Array(36).fill(0),n:0}; x.n++; for(let j=0;j<36;j++){ x.u[j]+=r.m[j]; x.v[j]+=r.m[j]*K.px(r,j,months)/100; } });
+        for(const k in o) o[k].v=o[k].v.map(Math.round); return o; })(),
+      skus:JR.map(r=>({a:r.a,p:r.p,b:r.rb,t:r.t.slice(0,60),xo:r.xo,q:r.m[32]+r.m[33]+r.m[34],u:r.m.slice(24),v:r.m.slice(24).map((u,i)=>Math.round(u*K.px(r,24+i,months)/100)),px:(r.pr&&r.pr[0]>0)?Math.round(r.pr[0])/100:null,rv:r.rv||0,rt:r.rt||0,b30:atK(r.msh,now)})).sort((x,y)=>y.q-x.q||y.b30-x.b30).slice(0,60)}}; }
     let el=document.getElementById('__dump'); if(!el){ el=document.createElement('article'); el.id='__dump'; el.style.cssText='position:fixed;top:0;left:0;width:10px;height:10px;overflow:hidden;opacity:0.01;z-index:-1'; document.body.appendChild(el); }
     el.textContent='DUMPSTART'+JSON.stringify(out)+'DUMPEND'; return el.textContent.length; };
 })(window.KBPH);
