@@ -51,13 +51,22 @@ var KBPH_QUERY={f:{productType:{values:["0"],filterType:"set"},brand:{filterType
 //   순서: 위 질의로 KBPH.run() 이 끝나면 → location.hash 를 이 질의로 → 표가 차면 KBPH.runNB() → 끝나면 dump(). 이미 받은 ASIN 은 건너뛴다.
 //   ⚠ 'SALES_current' 필터 키가 안 먹으면(표가 브랜드 전 상품으로 뜨면) 정렬만 남기고 15만 위를 넘는 페이지에서 멈춘다(runNB 가 순위를 보고 스스로 멈춘다).
 var KBPH_QUERY_NB={f:{productType:{values:["0"],filterType:"set"},brand:{filterType:"autocomplete",filter:BRANDS.join("###"),type:"isOneOf"},SALES_current:{filterType:"number",type:"inRange",filter:1,filterTo:150000}},s:[{colId:"SALES_current",sort:"asc"}],t:"g"};
+// 2026-12-04 진코스텍(추정) — 사용자 "진코스텍 제품 SKU들만 쫙 모아서 브랜드처럼 · 브랜드 이름은 진코스텍(추정) · 국면 탭에도".
+//   정의 = 아마존 미국 상품 상세의 Manufacturer 칸이 Jincostech 인 상품(12/04 Finder 실측 46개 · 메디힐·아비브·VT·믹순·메디테라피·메리앤메이·모다모다 …).
+//   Keepa 는 제조사 값을 소문자로 바꿔 '정확히 같은 값' 목록(isOneOf)으로만 걸린다 — 표기 변형을 다 적는다(새 표기가 보이면 여기 한 줄).
+//   이 상품들은 메디힐·아비브·VT 브랜드 합에도 이미 들어 있다 → 브랜드 바구니(b)에는 더하지 않고 덤프의 sk 에 따로 싣는다(비중 분모 이중 계산 방지).
+//   바구니 밖 브랜드(메리앤메이 등) 상품은 xo 표시 — 곡선 맞추기·브랜드 합에서 빼고 sk 에만 넣는다.
+var JC_MAN=['jincostech','jincostech co., ltd.','jincostech co., ltd','jincostech co.,ltd','jincostech co.,ltd.','jincostech co ltd','jincostech inc.','jincostech corp.'];
+var KBPH_QUERY_JC={f:{productType:{values:["0"],filterType:"set"},manufacturer:{filterType:"autocomplete",filter:JC_MAN.join("###"),type:"isOneOf"}},s:[{colId:"monthlySold",sort:"desc"}],t:"g"};
+var JC_RE=/jin\s*cos\s*tech/i;
 window.KBPH=window.KBPH||{};
 (function(K){
   const api=()=>document.querySelector('.ag-root-wrapper').__agComponent.gridApi;
   K.rows={}; K.done=false; K.log=[]; K.nbq=false; K.nbMax=0; K.sn=new Set();
   K.collect=function(){ (window.__kwNodes?(f=>window.__kwNodes.forEach(d=>f({data:d}))):(f=>api().forEachNode(f)))(n=>{ const d=n.data; if(!d||!d.asin||d.domainId!==1) return; const s=d.stats||{}, g=(a,i)=>a&&a[i]!=null?a[i]:-1;
     if(K.nbq){ const rc=(s.current&&s.current[3])||-1; if(rc>K.nbMax) K.nbMax=rc; K.sn.add(d.asin); if(K.rows[d.asin]) return; }
-    K.rows[d.asin]={nbq:K.nbq?1:0,a:d.asin,p:d.parentAsin||d.asin,rb:(d.brand||'').toLowerCase(),b:(b=>b==='equalberry'?'eqqualberry':b==='clio professional'?'clio':(LGV[b]||NEW26V[b]||B501V[b]||NEW27V[b]||b))((d.brand||'').toLowerCase()),t:(d.title||'').slice(0,70),msh:d.monthlySoldHistory||[],
+    if(K.xoq&&K.rows[d.asin]){ if(JC_RE.test(d.manufacturer||'')) K.rows[d.asin].jc=1; return; }   // 진코스텍 질의(xo) — 이미 받은 바구니 상품이면 표시만
+    K.rows[d.asin]={nbq:K.nbq?1:0,xo:K.xoq?1:0,jc:JC_RE.test(d.manufacturer||'')?1:0,a:d.asin,p:d.parentAsin||d.asin,rb:(d.brand||'').toLowerCase(),b:(b=>b==='equalberry'?'eqqualberry':b==='clio professional'?'clio':(LGV[b]||NEW26V[b]||B501V[b]||NEW27V[b]||b))((d.brand||'').toLowerCase()),t:(d.title||'').slice(0,70),msh:d.monthlySoldHistory||[],
       bb:[g(s.current,18),g(s.avg90,18),g(s.avg365,18)],pr:K.prices(s),cat:d.salesRankReference||0,hr:d.historicalSalesRankAverages||[],r30:(s.avg30&&s.avg30[3])||-1,rc:(s.current&&s.current[3])||-1,
       bx:(h=>({s:h.length?String(h[h.length-1]):'',t:h.length>1?+h[h.length-2]:0}))(d.buyBoxSellerIdHistory||[]),no:d.COUNT_NEW_current==null?-1:d.COUNT_NEW_current}; }); };
   // 가격(센트) — 바이박스 → 신품 최저 → 아마존가 · 30·90·180·365일 평균을 구간으로 풀어 달 나이에 맞춘다(kbeauty/keepa.js 와 같은 식 · 2026-10-21 금액 환산)
@@ -76,7 +85,9 @@ window.KBPH=window.KBPH||{};
     K.done=true; })(); return 'started'; };
   // 주간 통합 수집(keepa_week.js · 2026-11-01)이 이미 받은 상품 객체로 행을 채운다 — 표를 다시 부르지 않는다.
   //   A = 배지 질의(역대 피크 ≥ 50)에 걸린 상품 · B = 순위 질의에만 걸린 상품(배지 없음 · 지금 순위 15만 위 안만 넘긴다 — 옛 runNB 와 같은 범위)
-  K.fromObjs=function(A,B){ K.rows={}; K.sn=new Set(); K.nbMax=0; K.nbq=false; window.__kwNodes=A; K.collect(); K.nbq=true; window.__kwNodes=B||[]; K.collect(); window.__kwNodes=null; K.nbq=false; K.done=true; return Object.keys(K.rows).length; };
+  K.fromObjs=function(A,B,C){ K.rows={}; K.sn=new Set(); K.nbMax=0; K.nbq=false; window.__kwNodes=A; K.collect(); K.nbq=true; window.__kwNodes=B||[]; K.collect(); K.nbq=false; K.xoq=true; window.__kwNodes=C||[]; K.collect(); K.xoq=false; window.__kwNodes=null; K.done=true; return Object.keys(K.rows).length; };
+  // 진코스텍 질의만 따로(2026-12-04 · 손으로 붙일 때) — 표를 KBPH_QUERY_JC 로 연 뒤 K.runJC() → K.fixC 에 그 회차 곡선을 넣고 dump()
+  K.runJC=function(){ K.xoq=true; K.collect(); K.xoq=false; K.done=true; return Object.values(K.rows).filter(r=>r.jc).length; };
   K.runNB=function(){ K.nbq=true; K.nbMax=0; K.sn=new Set(); K.done=false; return K.run(); };
   // 그달 가격(센트) — 달 가운데가 오늘에서 며칠 전인가로 구간을 고른다 · 1년 넘은 달은 185~365일 전 평균(그 앞 가격 이력은 Finder 행에 없다) · 가격을 모르면 0
   K.px=function(r,j,months){ const p=r.pr||[]; if(!(p[0]>0)) return 0; const age=(Date.now()-(months[j][0]+14*86400000))/86400000;
@@ -105,9 +116,9 @@ window.KBPH=window.KBPH||{};
     { const hiOf=v=>v<100?100:v<1000?v+100:v<10000?v+1000:v<100000?v+10000:v*2, X0=Math.log(1000), XL=Math.log(20), XH=Math.log(30000);
       const rkOf=(r,j)=>{ let x; if(j<35){ const d=new Date(months[j][0]); const M=d.getUTCFullYear()*12+d.getUTCMonth(); x=(r.hr||[])[((M%36)+36)%36]; } else x=r.r30>0?r.r30:r.rc; return x>0?x:0; };
       rows.forEach(r=>{ r.rk=[]; for(let j=0;j<36;j++) r.rk.push(rkOf(r,j)); });
-      const grp=j=>{ const g={}; rows.forEach(r=>{ const rk=r.rk[j]; if(!(rk>0)||!(r.mf[j]>0)) return; const k=r.p+'|'+Math.round(rk); const o=g[k]=g[k]||{p:r.p,rk,lo:0,hi:0,kids:[]}; o.lo+=r.mf[j]; o.hi+=hiOf(r.mf[j]); o.kids.push(r); }); return Object.values(g); };
+      const grp=j=>{ const g={}; rows.forEach(r=>{ const rk=r.rk[j]; if(!(rk>0)||!(r.mf[j]>0)) return; const k=r.p+'|'+Math.round(rk); const o=g[k]=g[k]||{p:r.p,rk,lo:0,hi:0,kids:[],xo:1}; if(!r.xo) o.xo=0; o.lo+=r.mf[j]; o.hi+=hiOf(r.mf[j]); o.kids.push(r); }); return Object.values(g); };
       const G=[]; for(let j=0;j<36;j++) G.push(grp(j));
-      const bins={}; for(let j=23;j<35;j++) G[j].forEach(g=>{ if(g.lo<50||g.rk<20||g.rk>30000) return; const x=Math.log(g.rk), b=Math.floor(x/0.25); (bins[b]=bins[b]||[]).push(Math.log(Math.sqrt(g.lo*g.hi))); });
+      const bins={}; for(let j=23;j<35;j++) G[j].forEach(g=>{ if(g.xo||g.lo<50||g.rk<20||g.rk>30000) return; const x=Math.log(g.rk), b=Math.floor(x/0.25); (bins[b]=bins[b]||[]).push(Math.log(Math.sqrt(g.lo*g.hi))); });
       const pts=[]; for(const b in bins){ const ys=bins[b].sort((p,q)=>p-q); if(ys.length<6) continue; pts.push([(+b+0.5)*0.25,ys[ys.length>>1],Math.sqrt(ys.length)]); }
       const S=[[0,0,0],[0,0,0],[0,0,0]],T=[0,0,0]; pts.forEach(([x,y,w])=>{ const z=[1,Math.min(x,X0),Math.max(0,x-X0)]; for(let i=0;i<3;i++){ T[i]+=w*z[i]*y; for(let k=0;k<3;k++) S[i][k]+=w*z[i]*z[k]; } });
       const det3=m=>m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);
@@ -142,29 +153,39 @@ window.KBPH=window.KBPH||{};
             Object.values(P).forEach(g=>{ const shM=(SB[g.p]||[]).some(x=>near(x,g.rk)), shR=!shM&&g.kids.some(shNow), sh=shM||shR; let e=Math.exp(kb[g.b]||0)*cur(g.rk); if(sh){ e=Math.min(e,49*g.kids.length); nS++; if(shR) nR++; } if(!(e>=1)) return; g.kids.forEach(r=>{ r.m[j]=Math.round(e/g.kids.length); }); nN++; }); } K.nNB=nN; K.nNBs=nS; K.nNBr=nR; }
         K.fit={a:+C[0].toFixed(3),b1:+C[1].toFixed(3),b2:+C[2].toFixed(3),bins:pts.length,inb:+(nIn/nAll).toFixed(3),fill:K.nFill,nb:K.nNB||0,nbShared:K.nNBs||0,nbSharedNow:K.nNBr||0,nbSku:rows.filter(r=>r.nb).length}; }
     }
-    rows.forEach(r=>{ const o=B[r.b]=B[r.b]||{u:Array(36).fill(0),uf:Array(36).fill(0),ub:Array(36).fill(0),v:Array(36).fill(0),up:Array(36).fill(0),n1k:Array(36).fill(0),nw:Array(36).fill(0),pw:[0,0],nsku:0,top:null}; o.nsku++;
+    const mkA=()=>({u:Array(36).fill(0),uf:Array(36).fill(0),ub:Array(36).fill(0),v:Array(36).fill(0),up:Array(36).fill(0),n1k:Array(36).fill(0),nw:Array(36).fill(0),pw:[0,0],nsku:0,top:null});
+    const acc=(o,r)=>{ o.nsku++;
       const f=r.first?((new Date(r.first).getUTCFullYear()*12+new Date(r.first).getUTCMonth())-(new Date(months[0][0]).getUTCFullYear()*12+new Date(months[0][0]).getUTCMonth())):99;
       for(let j=0;j<36;j++){ const u=r.m[j]; o.u[j]+=u; o.uf[j]+=r.mf[j]; if(r.nb) o.ub[j]+=u; const px=K.px(r,j,months); o.v[j]+=u*px; if(px>0) o.up[j]+=u; if(u>=1000) o.n1k[j]++; if(f<=j&&f>=j-11) o.nw[j]+=u; }
       const w=r.m[33]+r.m[34]; if(r.bb[0]>0&&r.bb[2]>0){ o.pw[0]+=w*r.bb[0]; o.pw[1]+=w*r.bb[2]; }
-      const q=r.m[32]+r.m[33]+r.m[34]; if(!o.top||q>o.top.q) o.top={asin:r.a,t:r.t.slice(0,42),u:r.m[34],q}; });
+      const q=r.m[32]+r.m[33]+r.m[34]; if(!o.top||q>o.top.q) o.top={asin:r.a,t:r.t.slice(0,42),u:r.m[34],q}; };
+    rows.forEach(r=>{ if(r.xo) return; acc(B[r.b]=B[r.b]||mkA(), r); });
+    const JR=rows.filter(r=>r.jc), JA=mkA(); JR.forEach(r=>acc(JA,r));   // 진코스텍(추정) — 바구니 안팎 상관없이 제조사 칸 기준
     // 바이박스 없음·품절(2026-10-22 · 사용자 '센텔리안24 판매량 40% 가 바이박스 없음 — 무슨 이슈냐') — 최근 30일 판매량(r.m[35]) 기준으로 센다.
     //   품절 = 신품 판매자 0 · 바이박스 없음 = 판매자는 있는데 바이박스가 비어 있다(-1·-2 · 아마존이 '장바구니'를 내린 상태 — 가격 비교 등으로 억제).
     //   둘 다 장바구니 버튼이 없어 판매가 줄어든다. 행이 수집 시점 상태라 한 번의 스냅샷이다.
-    const BX={}; rows.forEach(r=>{ const u=r.m[35]; if(!(u>0)||!r.bx) return; const sup=(r.bx.s==='-1'||r.bx.s==='-2')&&r.no>0&&r.bx.t&&(now-KM(r.bx.t))>=3*86400000, oos=r.no===0; if(!sup&&!oos) return;  // 억제는 3일 넘게 이어진 것만(2026-10-22 — 센텔리안24 마데카 크림이 하루 억제됐다 돌아온 걸 '판매가 꺾인다'로 경고했다 · Keepa 30일 바이박스 통계로 억제·품절 4%뿐)
+    const BX={}; rows.forEach(r=>{ const u=r.m[35]; if(r.xo||!(u>0)||!r.bx) return; const sup=(r.bx.s==='-1'||r.bx.s==='-2')&&r.no>0&&r.bx.t&&(now-KM(r.bx.t))>=3*86400000, oos=r.no===0; if(!sup&&!oos) return;  // 억제는 3일 넘게 이어진 것만(2026-10-22 — 센텔리안24 마데카 크림이 하루 억제됐다 돌아온 걸 '판매가 꺾인다'로 경고했다 · Keepa 30일 바이박스 통계로 억제·품절 4%뿐)
       const o=BX[r.b]=BX[r.b]||{s:0,o:0,top:null}; if(oos) o.o+=u; else o.s+=u; if(!o.top||u>o.top.u) o.top={asin:r.a,t:r.t.slice(0,42),u,k:oos?'o':'s',since:r.bx.t?new Date(KM(r.bx.t)).toISOString().slice(0,10):'',n:r.no}; });
     // 최근 30일 창(2026-10-24 · 사용자 "최근 7일·4주·3개월로 주는 게 좋을까" → 3개월은 완결 달, 조짐은 최근 30일 vs 직전 30일) —
     //   배지 = 그 시점까지 30일 합이라 '오늘 배지' = 최근 30일 · '30일 전 배지' = 직전 30일 · '365일 전'·'395일 전' = 작년 같은 두 창.
     //   보정 없이 배지 아랫값 합(하한)이다 — 비중(바구니 안 몫)으로만 쓰므로 하한 치우침은 대부분 상쇄. 배지 없는 세트(nb)는 0.
     const atK=(h,t)=>{ let v=0; for(let i=0;i<h.length;i+=2){ if(KM(h[i])>t) break; v=Math.max(h[i+1],0); } return v; };
     const R30=[0,30,365,395].map(d=>now-d*86400000), RB={};
-    rows.forEach(r=>{ const o=RB[r.b]=RB[r.b]||[0,0,0,0]; R30.forEach((t,i)=>{ o[i]+=atK(r.msh,t); }); });
+    rows.forEach(r=>{ if(r.xo) return; const o=RB[r.b]=RB[r.b]||[0,0,0,0]; R30.forEach((t,i)=>{ o[i]+=atK(r.msh,t); }); });
+    const JB=[0,0,0,0]; JR.forEach(r=>{ R30.forEach((t,i)=>{ JB[i]+=atK(r.msh,t); }); });
     // 3달·1달 창(2026-10-27 · 사용자 "국면 탭은 QoQ 가 아니라 3달이랑 1달로 — 주마다 데이터 쌓아서") — 기준점 = 지금부터 14일 간격 7개(최근 12주 · 지도 꼬리),
     //   기준점마다 [0·30·60·90·120·150·365·395·425일 전] 배지 아랫값 합. 3달 = 0+30+60일 전(최근 90일) vs 90+120+150(직전 90일) · 작년 같은 90일 = 365+395+425 ·
     //   1달 = 0 vs 30 · 작년 365. 배지 = 그 시점까지 30일 합이라 30일 간격 세 개를 더하면 90일이 빈틈없이 덮인다. 달력과 무관해 매주 수집할 때마다 창이 일주일씩 밀린다.
     const RWO=[0,30,60,90,120,150,365,395,425], RWN=7, RWS=14, RW={};
-    rows.forEach(r=>{ const o=RW[r.b]=RW[r.b]||Array.from({length:RWN},()=>RWO.map(()=>0)); for(let a=0;a<RWN;a++) RWO.forEach((d,i)=>{ o[a][i]+=atK(r.msh,now-(a*RWS+d)*86400000); }); });
+    const rwAdd=(o,r)=>{ for(let a=0;a<RWN;a++) RWO.forEach((d,i)=>{ o[a][i]+=atK(r.msh,now-(a*RWS+d)*86400000); }); };
+    rows.forEach(r=>{ if(r.xo) return; rwAdd(RW[r.b]=RW[r.b]||Array.from({length:RWN},()=>RWO.map(()=>0)), r); });
+    const JW=Array.from({length:RWN},()=>RWO.map(()=>0)); JR.forEach(r=>rwAdd(JW,r));
     const out={asOf:new Date().toISOString().slice(0,10),months:ML,partial:ML[35],fit:K.fit||null,r30t:new Date(now).toISOString().slice(0,10),rws:RWS,b:{}};
     for(const k in B){ const o=B[k]; out.b[k]={u:o.u,uf:o.uf,...(o.ub.some(x=>x>0)?{ub:o.ub}:{}),v:o.v.map(x=>Math.round(x/100)),pc:o.u[34]?Math.round(o.up[34]/o.u[34]*1000)/1000:null,n1k:o.n1k,nw:o.nw,pi:o.pw[1]?Math.round(o.pw[0]/o.pw[1]*1000)/1000:null,nsku:o.nsku,top1:o.top?{asin:o.top.asin,t:o.top.t,u:o.top.u}:null,bx:BX[k]?{s:BX[k].s,o:BX[k].o,top:BX[k].top}:null,r30:RB[k]||[0,0,0,0],rw:RW[k]||null}; }
+    // 진코스텍(추정) — 브랜드 블록과 같은 칸 + SKU 목록(최근 3개 완결 월 합 순 · 40개까지)
+    if(JR.length){ const o=JA; out.sk={jincostech:{ko:'진코스텍(추정)',co:'진코스텍',def:'아마존 미국 Manufacturer 칸 = Jincostech',u:o.u,uf:o.uf,...(o.ub.some(x=>x>0)?{ub:o.ub}:{}),v:o.v.map(x=>Math.round(x/100)),pc:o.u[34]?Math.round(o.up[34]/o.u[34]*1000)/1000:null,nsku:o.nsku,
+      top1:o.top?{asin:o.top.asin,t:o.top.t,u:o.top.u}:null,r30:JB,rw:JW,
+      skus:JR.map(r=>({a:r.a,p:r.p,b:r.rb,t:r.t.slice(0,60),xo:r.xo,q:r.m[32]+r.m[33]+r.m[34],u:r.m.slice(24),b30:atK(r.msh,now)})).sort((x,y)=>y.q-x.q||y.b30-x.b30).slice(0,40)}}; }
     let el=document.getElementById('__dump'); if(!el){ el=document.createElement('article'); el.id='__dump'; el.style.cssText='position:fixed;top:0;left:0;width:10px;height:10px;overflow:hidden;opacity:0.01;z-index:-1'; document.body.appendChild(el); }
     el.textContent='DUMPSTART'+JSON.stringify(out)+'DUMPEND'; return el.textContent.length; };
 })(window.KBPH);

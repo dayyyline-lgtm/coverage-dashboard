@@ -188,6 +188,41 @@ def build(path):
         meta.update({k: TT_META[k] for k in t["b"] if k in TT_META and k not in d["b"]})
     if meta:
         out["meta"] = meta
+    sk = build_sk(d)
+    if sk:
+        out["sk"] = sk
+    return out
+
+
+# ── 진코스텍(추정) — 아마존 미국 Manufacturer 칸 = Jincostech 인 SKU 묶음(2026-12-04 · 사용자 "진코스텍 제품 SKU들만 쫙 모아서 브랜드처럼 · 국면 탭에도") ──
+#   재료 = 국면 덤프의 sk(phase_keepa.js · 주간 회차 질의 C) — 없으면 손으로 받은 data/phase/add/<날짜>-us-jc.txt 중 가장 최근(12/04 첫 회차).
+#   브랜드 바구니(b)와 따로 둔다: 메디힐·아비브·VT 상품이라 브랜드 합에 이미 들어 있다 → 화면은 별도 카드 · 비중 분모에서 뺀다(이중 계산 방지).
+#   달 축이 바구니와 다를 수 있어(손으로 받은 회차) 자기 months·partial·asOf 를 같이 싣는다 — 화면이 달 이름으로 맞춘다.
+def build_sk(d):
+    src, sk = d, d.get("sk")
+    if not sk:
+        add = sorted((SRC / "add").glob("20??-??-??-us-jc.txt"))
+        if not add:
+            return None
+        t = add[-1].read_text(encoding="utf-8")
+        a, b = t.find("DUMPSTART"), t.rfind("DUMPEND")
+        if a < 0 or b < 0:
+            raise SystemExit(f"{add[-1].name} — DUMPSTART…DUMPEND 가 없다")
+        src = json.loads(t[a + len("DUMPSTART"):b])
+        sk = src.get("sk")
+        if not sk:
+            return None
+        if src["asOf"] < d["asOf"]:   # 주간 회차가 더 새로우면(그 회차에 sk 가 없으면) 옛 손 회차는 쓰지 않는다 — 날짜가 어긋난 채 남지 않게
+            print(f"[KBPH] 진코스텍 손 회차 {add[-1].name} 가 국면 회차 {d['asOf']} 보다 옛것 — 싣지 않음")
+            return None
+    out = {}
+    n = len(src["months"])
+    for k, x in sk.items():
+        for f in ("u", "v"):
+            if len(x.get(f) or []) != n:
+                raise SystemExit(f"sk.{k}.{f} 길이 {len(x.get(f) or [])} ≠ 월 수 {n}")
+        out[k] = {**x, "months": src["months"], "partial": src.get("partial"), "asOf": src["asOf"], "r30t": src.get("r30t") or src["asOf"], "rws": src.get("rws") or 14}
+        print(f"[KBPH] 진코스텍(추정) {k} · {src['asOf']} · SKU {x.get('nsku')} · 최근 완결 월 {src['months'][-2]} {x['u'][-2]:,}개")
     return out
 
 

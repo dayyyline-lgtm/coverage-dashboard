@@ -12409,6 +12409,8 @@ const KBPH_Q={"성장 가속":"var(--good)","성장 둔화":"var(--accent)","반
 const KBPH_QD={"성장 가속":"3개월 비중도 늘고 최근 1개월도 늘었다","성장 둔화":"3개월 비중은 늘었지만 최근 1개월은 줄었다","반등 중":"3개월 비중은 줄었지만 최근 1개월은 늘었다","하락 지속":"3개월 비중도 줄고 최근 1개월도 줄었다"};
 const KBPH_QDA={"성장 가속":"작년보다 K뷰티 내 비중이 크고, 직전 기간보다도 늘었다","성장 둔화":"작년보다 K뷰티 내 비중은 크지만, 직전 기간보다 줄었다","반등 중":"작년보다 K뷰티 내 비중은 작지만, 직전 기간보다 늘었다","하락 지속":"작년보다 K뷰티 내 비중이 작고, 직전 기간보다도 줄었다"};
 const KBPH_ORD=["성장 가속","성장 둔화","반등 중","하락 지속"];
+// 겹침 행(2026-12-04 · 진코스텍(추정)) — 다른 브랜드 합에 이미 든 SKU 묶음이라 행으로는 계산하되 비중의 분모(바구니 합)에서는 뺀다
+const KB_OV=new Set(["jincostech"]);
 let kbPhW=(()=>{ try{ return +localStorage.getItem("kbPhW")||3; }catch(e){ return 3; } })();   // 아마존 × 틱톡샵 보기의 길이(3 · 1)
 const kbPhQn=(x,y)=>x>=100?(y>=100?"성장 가속":"성장 둔화"):(y>=100?"반등 중":"하락 지속");
 const kbPhSum=(a,s,e)=>{ let t=0; for(let j=s;j<=e;j++) t+=(a[j]||0); return t; };
@@ -12432,13 +12434,13 @@ function kbPhEnd(){
 //   3달 = 앞 셋(최근 90일) vs 다음 셋(직전 90일) · YoY = 작년 같은 90일 · 1달 = 0 vs 30일 전. 있으면 끝(L)의 비교와 꼬리를 전부 이걸로 낸다(R 30일 창은 그 일부라 안 쓴다).
 //   W.ok3·ok1 = 기준점마다 그 창을 쓸 수 있나(틱톡샵은 4/24~) · W.e3·e1 = 관측 전 채움값이 든 창. 없으면 예전처럼 달력 달(완결 3개월 · 1개월).
 function kbPhChan(M, U, est, yoy, R, W){
-  const keys=Object.keys(U), L=M.indexOf(kbPhEnd());
+  const keys=Object.keys(U), tk=keys.filter(k=>!KB_OV.has(k)), L=M.indexOf(kbPhEnd());   // tk = 분모에 드는 키(겹침 행 제외)
   if(W&&!(W.t&&keys.length&&keys.every(k=>W.b[k]&&W.b[k].length)&&keys.some(k=>(W.b[k][0]||[])[0]>0))) W=null;
   if(W) R=null;
   if(R&&!(keys.length&&keys.every(k=>R[k]&&R[k].length>=2)&&keys.some(k=>R[k][0]>0)&&keys.some(k=>R[k][1]>0))) R=null;
   const RI={c:{1:[0],3:[0,1,2]}, p:{1:[1],3:[3,4,5]}, y:{1:[6],3:[6,7,8]}}, nA=W?Math.min(...keys.map(k=>W.b[k].length)):0;
   const wv=(k,a,ix)=>{ const r=W.b[k][a]||[]; let t=0; ix.forEach(i=>{ t+=r[i]||0; }); return t; };
-  const wtC={}, wt=(a,ix)=>{ const q=a+":"+ix.join(","); if(wtC[q]==null) wtC[q]=keys.reduce((t,k)=>t+wv(k,a,ix),0); return wtC[q]; };
+  const wtC={}, wt=(a,ix)=>{ const q=a+":"+ix.join(","); if(wtC[q]==null) wtC[q]=tk.reduce((t,k)=>t+wv(k,a,ix),0); return wtC[q]; };
   const wok=(w,a,back)=>{ if(!W||a<0||a>=nA) return false; const o=w===3?W.ok3:W.ok1; if(o&&!o[a]) return false; return !(back===12&&!(wt(a,RI.y[w])>0)); };
   const rcmp=(k,w,a,back)=>{ if(!wok(w,a,back)) return {y:null,g:null,gb:null};
     const ci=RI.c[w], pi=back===12?RI.y[w]:RI.p[w], c=wv(k,a,ci), p=wv(k,a,pi), tc=wt(a,ci), tp=wt(a,pi), sc=tc?c/tc:0, sp=tp?p/tp:0, e=w===3?W.e3:W.e1;
@@ -12446,9 +12448,9 @@ function kbPhChan(M, U, est, yoy, R, W){
   const rd=a=>new Date(Date.parse(W.t+"T00:00:00Z")-a*(W.s||14)*864e5), md=d=>`${d.getUTCMonth()+1}/${d.getUTCDate()}`;
   const rlab=a=>md(rd(a)), rspan=(w,a)=>{ const e=rd(a||0); return `${md(new Date(e-(w*30-1)*864e5))}~${md(e)}`; };
   const NW=w=>w===3?"3달":"1달";
-  const rt=R?[0,1,2,3].map(i=>keys.reduce((t,k)=>t+(R[k][i]||0),0)):null;
+  const rt=R?[0,1,2,3].map(i=>tk.reduce((t,k)=>t+(R[k][i]||0),0)):null;
   const r30=(k,i)=>{ const c=R[k][0]||0, p=R[k][i]||0, sc=rt[0]?c/rt[0]:0, sp=rt[i]?p/rt[i]:0; return {sc, sp, y:sp>0&&sc>0?100*sc/sp:null, g:p>0?c/p-1:null, gb:rt[i]>0?rt[0]/rt[i]-1:null, r30:true}; };
-  const tot=M.map((_,j)=>keys.reduce((s,k)=>s+(U[k][j]||0),0));
+  const tot=M.map((_,j)=>tk.reduce((s,k)=>s+(U[k][j]||0),0));
   const sh={}; keys.forEach(k=>{ sh[k]=M.map((_,j)=>tot[j]?(U[k][j]||0)/tot[j]:0); });
   // cmp = 끝 달 e 의 최근 w개월 vs back 개월 앞의 w개월(back = w 이면 바로 앞 · 12 이면 작년 같은 때)
   const cmp=(k,w,e,back)=>{ if(W&&e===L&&(w===1||w===3)&&(back===w||back===12)) return rcmp(k,w,0,back);
@@ -12750,7 +12752,7 @@ function cosSetTab(t){
 }
 function cosRenderPane(t){
   const run=(f,n)=>{ try{ f(); }catch(err){ console.error(n,err); } };
-  if(t==="phase") run(renderCosPhase,"화장품 트렌드 국면");
+  if(t==="phase"){ run(renderCosPhase,"화장품 트렌드 국면"); run(renderCosJc,"진코스텍(추정)"); }
   if(t==="top"){ run(renderKmj,"한투 Top100"); run(renderAmzTrend,"브랜드별 추이"); }
   if(t==="brand") run(renderAmzBrand,"브랜드별 상세");
   if(t==="sub") run(renderAmzSub,"미국 세부 카테고리");
@@ -12785,6 +12787,50 @@ function cosPhaseData(){
   return {CA, CT, CS, B, D};
 }
 const cosXq=(x,y)=>x>=100?(y>=100?0:2):(y>=100?1:3);
+/* ══ 진코스텍(추정) 카드(2026-12-04 · 사용자 "진코스텍 SKU만 쫙 모아서 브랜드처럼 · 브랜드 이름은 진코스텍(추정) · 국면 탭에도") ══
+   KBPH.sk.jincostech — 아마존 미국 상품 상세 Manufacturer 칸 = Jincostech 인 SKU 합(phase_keepa.js · 일요일 회차 질의 C). 판매량 추정식은 브랜드와 같다.
+   메디힐·아비브·VT·믹순 상품이라 그 브랜드 합에 이미 들어 있다 → 국면 지도·표(브랜드 행)에는 안 넣고 이 카드로 따로 본다.
+   국면 판정·비중은 미국 바구니(KBPH.b 전부)를 분모로 같은 식(kbPhChan · 겹침 키 KB_OV 는 분모에서 빠진다). 미국 보기와 무관하게 늘 아마존 미국. */
+function cosJcData(){
+  if(typeof KBPH==="undefined"||!KBPH.b||!KBPH.sk||!KBPH.sk.jincostech) return null;
+  const J=KBPH.sk.jincostech, M=KBPH.months, at={}; (J.months||M).forEach((m,i)=>{ at[m]=i; });
+  const al=a=>M.map(m=>at[m]!=null?(a[at[m]]||0):0);
+  const U={}; Object.keys(KBPH.b).forEach(k=>{ U[k]=KBPH.b[k].u; }); U.jincostech=al(J.u);
+  let R={}; Object.keys(KBPH.b).forEach(k=>{ R[k]=KBPH.b[k].r30; }); R.jincostech=J.r30; if(!Object.values(R).every(x=>x&&x.length)) R=null;
+  let W=null; if(KBPH.rw&&J.rw){ const b={}; Object.keys(KBPH.b).forEach(k=>{ b[k]=KBPH.b[k].rw; }); b.jincostech=J.rw; W={b, t:KBPH.rw.t, s:KBPH.rw.s||14}; }
+  const C=kbPhChan(M, U, [], true, R, W), row=C.rows.find(r=>r.k==="jincostech");
+  return {J, C, row, M, uA:U.jincostech, vA:al(J.v||[])};
+}
+function renderCosJc(){
+  const box=document.getElementById("cosJc"); if(!box) return;
+  const D=cosJcData(); if(!D||!D.row){ box.innerHTML=""; return; }
+  const {J, C, row}=D, fmt=v=>v==null?"—":Math.round(v).toLocaleString("ko-KR"), pc=v=>v==null?"—":`${v>=0?"+":""}${Math.round(v*100)}%`;
+  const L3=C.labY(3), D3=C.labD(3), q=row.q, y3=row.m3, d3=row.d3;
+  const pill=q?`<span class="cos-q" style="background:color-mix(in srgb, ${KBPH_Q[q]} 24%, transparent)" title="${attr(q+" — "+KBPH_QDA[q])}">${q}</span>`:`<span class="g">—</span>`;
+  const lag=J.asOf!==KBPH.asOf?` · 진코스텍 묶음 ${J.asOf.slice(5).replace("-","/")} 받음(바구니 ${KBPH.asOf.slice(5).replace("-","/")} — 30일·3달 창이 ${Math.round((Date.parse(J.asOf)-Date.parse(KBPH.asOf))/864e5)}일 어긋남 · 다음 일요일 회차부터 같은 날)`:"";
+  const Jm=J.months||C.M, jL=Jm.indexOf(J.partial)>0?Jm.indexOf(J.partial)-1:Jm.length-1, lastM=Jm[jL];
+  const sk=(J.skus||[]), skm=Jm.slice(-12), tbl=`<div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">브랜드</th><th class="l">상품</th><th>최근 30일 배지</th>${skm.slice(-7,-1).map(m=>`<th>${+m.slice(5)}월</th>`).join("")}<th>3달 합</th></tr></thead><tbody>${
+    sk.filter(x=>x.q>=100||x.b30>0).map(x=>`<tr><td class="l">${attr(x.b)}</td><td class="l"><a href="https://www.amazon.com/dp/${attr(x.a)}" target="_blank" rel="noopener">${attr(x.t)}</a></td><td>${x.b30?fmt(x.b30)+"+":"—"}</td>${x.u.slice(-7,-1).map(v=>`<td>${fmt(v)}</td>`).join("")}<td>${fmt(x.q)}</td></tr>`).join("")
+  }</tbody></table></div><div class="note" style="margin-top:4px">3달 합 = 최근 세 완결 월 추정 판매량(배지 + 순위 보정 — 브랜드와 같은 식) · 월 100개 미만 SKU ${sk.filter(x=>!(x.q>=100||x.b30>0)).length}개는 숨김(합계에는 들어 있다)</div>`;
+  box.innerHTML=`<div class="chart-box" style="margin-top:14px">
+    <div class="asd-h">진코스텍(추정) · 고객사 SKU 묶음 · 아마존 미국<span class="sub">${attr(J.def)} · SKU ${J.nsku}개(메디힐·아비브·VT·믹순 …) · Keepa ${J.asOf}${lag}</span></div>
+    <div class="kv-row" style="display:flex;flex-wrap:wrap;gap:18px;margin:6px 0 8px;font-size:13px">
+      <div><span class="g">국면(${C.n3} YoY × ${C.n3} 직전)</span><br>${pill}</div>
+      <div><span class="g">K뷰티 내 비중 · ${attr(L3.cur)}</span><br><b>${(y3.sc*100).toFixed(2)}%</b> <span class="g">작년 ${(y3.sp*100).toFixed(2)}%</span></div>
+      <div><span class="g">판매량 YoY(${C.n3})</span><br><b>${pc(y3.g)}</b> <span class="g">바구니 ${pc(y3.gb)}</span></div>
+      <div><span class="g">판매량 직전比(${C.n3})</span><br><b>${pc(d3.g)}</b> <span class="g">바구니 ${pc(d3.gb)}</span></div>
+      <div><span class="g">${+lastM.slice(5)}월 판매량</span><br><b>${fmt(J.u[jL])}개</b></div>
+    </div>
+    <div class="asd-duo"><div class="chart-box"><div class="asd-h">판매량 · 같은 달 3개년<span class="sub">Keepa · % = YoY · 진행 달은 지금까지 30일</span></div><div id="cpJcU"></div></div>
+      <div class="chart-box"><div class="asd-h">아마존 미국 K뷰티 내 비중 · 월별<span class="sub">${Object.keys(KBPH.b).length}개 브랜드 판매량 중 · 점선 = ${attr(L3.prev)} · ${attr(L3.cur)} 평균</span></div><div id="cpJcS"></div></div></div>
+    <details class="fold" data-fold="cosJcTbl" style="margin-top:8px"><summary>SKU 표 <span class="g">${sk.length}개 · 상품을 누르면 아마존</span></summary>${tbl}</details>
+    <div class="note" style="margin-top:6px">정의 = 아마존 미국 상품 상세 Manufacturer 칸에 Jincostech 가 적힌 상품. '(추정)'인 이유: 판매량은 배지·순위로 추정한 값이고, 칸을 안 채운 고객사 SKU(예: 클레어스 블루 카페인 패치 — 국내 라벨만 진코스텍)는 빠진다. 이 SKU 들은 메디힐·아비브·VT 같은 브랜드 합에도 들어 있어 국면 지도·표에는 안 넣었고, 비중은 바구니 합(이 묶음 제외)을 분모로 잡았다. 매주 일요일 Keepa 회차가 같이 받는다(<code>kbeauty/phase_keepa.js</code> KBPH_QUERY_JC).</div></div>`;
+  const n0=Math.max(0,C.L-14), a3=y3, sg=C.ra?(()=>{ const mi=t=>C.M.indexOf(new Date(t).toISOString().slice(0,7)), Dd=864e5, e=C.rd(0).getTime(); return [[mi(e-454*Dd),mi(e-365*Dd)],[mi(e-89*Dd),mi(e)]]; })():[[C.L-14,C.L-12],[C.L-2,C.L]];
+  cosYoYBars(document.getElementById("cpJcU"),{months:Jm, u:J.u, partial:J.partial, asOf:J.asOf});
+  cosShareChart(document.getElementById("cpJcS"),{lab:C.M.map(m=>m.slice(2).replace("-",".")), s:C.sh.jincostech, n0, L:C.L, part:C.L<C.M.length-1, unit:"월",
+    segs:[{a:Math.max(0,sg[0][0]-n0),b:Math.max(0,sg[0][1]-n0),v:a3.sp,lab:L3.prev},{a:Math.max(0,sg[1][0]-n0),b:Math.max(0,sg[1][1]-n0),v:a3.sc,lab:L3.cur}]});
+}
+
 
 // 아마존 미국 바이박스 경고(2026-10-22 · KBPH.b[k].bx · phase_keepa.js) — 지금 바이박스가 없는 상품(억제 = 재고는 있는데 아마존이 '구매 옵션 보기'로 숨김 ·
 // 품절 = 신품 재고 0)이 브랜드 최근 30일 판매량의 10% 이상이면 한 줄. 바이박스가 없으면 '장바구니 담기'가 사라져 그 상품 판매가 다음 달에 꺾인다 —

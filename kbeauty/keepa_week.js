@@ -12,6 +12,10 @@
      3) __KW.build('full'|'recent') → KBCH(__KBK.L) · 국면 미국(KBPH dump) · 유럽·일본·캐나다(KBPHEU.save) 를 한 번에 짓는다
      4) __KW.bundle() → 길이·검산값 · __KW.show(i) 로 나눠 띄워 get_page_text(줄바꿈은 '~') → 파일 → python3 kbeauty/week_recv.py <파일>
         (이 PC 받기 서버가 있으면 __send('kw_'+날짜, __KW.text) 로 한 번에)
+   v7 (2026-12-04 · 사용자 "진코스텍 SKU만 모아서 진코스텍(추정)으로 · 국면 탭에도"):
+     - 미국 묶음이 끝나면 질의 C 하나 더 — 제조사 칸 = Jincostech(phase_keepa.js KBPH_QUERY_JC · 12/04 실측 46개 · 한도 0.2% 안팎).
+     - C 로만 받은 상품(바구니 밖 브랜드 · 배지·순위 조건 밖)은 국면 미국 계산(KBPH.fromObjs 셋째 인자)에만 넘긴다 — KBCH·브랜드 합에는 안 들어간다.
+     - slim 이 manufacturer 를 남긴다(바구니 안 상품도 진코스텍이면 표시).
    v6 (2026-12-01 · 11/30 밤 일본 회차가 1~3묶음 A 0·0·-1 로 망가짐 — 같은 질의가 다음 날 0시엔 2초에 1,587행):
      - 원인: Keepa 가 느린 시간대(한국 밤 = 미국 아침)엔 첫 쪽이 20초 넘게 빈 채로 있다 → v4 는 빈 표 20초에 0개로 적었다(거짓 0).
        앞 묶음 표가 그대로 남아 새 질의를 안 받은 경우는 2분 뒤 -1.
@@ -26,7 +30,7 @@
 */
 (function () {
   'use strict';
-  const W = window.__KW = {v: 6, state: 'idle', log: [], rows: {}, err: '', parts: {}};
+  const W = window.__KW = {v: 7, state: 'idle', log: [], rows: {}, err: '', parts: {}};
   // Finder 브랜드 필터는 앞 50개 표기만 먹는다(2026-11-09 실측 — 79개를 넣으니 주소·결과에 앞 50개만 남아 아누아·조선미녀·스킨1004·토리든·토니모리 등
   // 19개 브랜드가 통째로 빠졌다). 그래서 50개씩 나눠 묶음마다 A·B 를 부르고 상품을 합친다(같은 상품은 asin 으로 한 번).
   const MAXB = 50;
@@ -60,7 +64,7 @@
   const slim = o => { const s = o.stats || {}, k = {}; ['current', 'avg30', 'avg90', 'avg180', 'avg365'].forEach(x => { if (s[x]) k[x] = s[x]; });
     const bb = o.buyBoxSellerIdHistory || [];
     return {asin: o.asin, parentAsin: o.parentAsin, brand: o.brand, title: o.title, domainId: o.domainId, monthlySoldHistory: o.monthlySoldHistory || [],
-      historicalSalesRankAverages: o.historicalSalesRankAverages || [], stats: k, buyBoxSellerIdHistory: bb.slice(-2), COUNT_NEW_current: o.COUNT_NEW_current, salesRankReference: o.salesRankReference}; };
+      historicalSalesRankAverages: o.historicalSalesRankAverages || [], stats: k, buyBoxSellerIdHistory: bb.slice(-2), COUNT_NEW_current: o.COUNT_NEW_current, salesRankReference: o.salesRankReference, manufacturer: o.manufacturer || ''}; };
   const rankOf = o => { const c = o.stats && o.stats.current; return c && c[3] > 0 ? c[3] : 0; };
 
   // 한 질의 — 결과 표를 끝까지 넘기며 상품 객체를 모은다. stopRank 가 있으면(순위 오름차순) 그 순위를 넘는 쪽에서 멈춘다(필터 키가 안 먹을 때 대비).
@@ -145,8 +149,15 @@
           if (tg) W.log.push(MK[d] + ' 묶음 ' + tg + ' A ' + ra.n + ' B ' + rb.n + ' short ' + (ra.short || 0) + '/' + (rb.short || 0));
           await sleep(1500);
         }
+        // v7: 미국이면 진코스텍 질의 C(브랜드 조건 없음 · 첫 줄 브랜드 확인을 건너뛴다) — 실패해도 나라를 '불완전'으로 두지 않는다(국면 진코스텍 묶음만 지난 값)
+        if (d === 1 && window.KBPH_QUERY_JC) {
+          await sleep(1500);
+          let rc = await run1(d, window.KBPH_QUERY_JC, 'c', 0, {has: () => true});
+          if (rc.n <= 0) { await sleep(5000); rc = await run1(d, window.KBPH_QUERY_JC, 'c', 0, {has: () => true}); }
+          W.jc = rc.n; W.log.push('us 진코스텍 C ' + rc.n);
+        }
         const M = W.rows[d] || {}, all = Object.values(M), sec = Math.round((Date.now() - t0) / 1000);
-        W.spent += a.n + b.n;
+        W.spent += a.n + b.n + (d === 1 ? Math.max(0, W.jc || 0) : 0);
         const bad = fail || first.a <= 0 || first.b <= 0 || a.n <= 0 || b.n <= 0 || a.short || b.short;
         if (bad) W.bad[d] = 1;
         W.use[MK[d]] = {a: a.n, b: b.n, u: all.length, s: sec, bad: bad ? 1 : 0};
@@ -168,7 +179,7 @@
     const ok = d => W.rows[d] && !W.bad[d];   // 불완전한 나라는 뺀다 — 지난 회차 값이 남는다
     if (Object.keys(W.bad).length) out.push('불완전 ' + Object.keys(W.bad).map(d => MK[d]).join(','));
     if (window.__KBK && W.tasks) {
-      const byD = {}; for (const d in W.rows) if (ok(d)) byD[d] = Object.values(W.rows[d]).map(e => e.o);
+      const byD = {}; for (const d in W.rows) if (ok(d)) byD[d] = Object.values(W.rows[d]).filter(e => e.a || e.b).map(e => e.o);   // v7: 진코스텍 질의(C)로만 받은 상품은 뺀다
       out.push('KBCH ' + window.__KBK.fromRows(W.tasks, Object.assign({}, W.opt, {mode: mode || W.opt.mode || 'full'}), byD));
       W.parts.kbch = window.__KBK.L.join('\n');
     }
@@ -176,9 +187,10 @@
     if (window.KBPH && window.KBPH.fromObjs && ok(1)) {
       const L = low(US), es = Object.values(W.rows[1]).filter(e => L.has(String(e.o.brand || '').toLowerCase()));
       const A = es.filter(e => e.a).map(e => e.o), Bo = es.filter(e => !e.a && rankOf(e.o) > 0 && rankOf(e.o) <= RANK_NB).map(e => e.o);
-      window.KBPH.fromObjs(A, Bo); window.KBPH.dump();
+      const Cj = Object.values(W.rows[1]).filter(e => e.c).map(e => e.o);   // v7: 진코스텍(추정) — 제조사 칸 질의
+      window.KBPH.fromObjs(A, Bo, Cj); window.KBPH.dump();
       W.parts.us = document.getElementById('__dump').textContent;
-      out.push('US A ' + A.length + ' NB ' + Bo.length + ' fit ' + JSON.stringify(window.KBPH.fit || null));
+      out.push('US A ' + A.length + ' NB ' + Bo.length + ' JC ' + Cj.length + ' fit ' + JSON.stringify(window.KBPH.fit || null));
     }
     // ③ 국면 유럽 5개국 · 일본 · 캐나다 — A(그 나라 국면 브랜드 목록)만 · 옛 질의와 같다
     if (window.KBPHEU && window.KBPHEU.fromObjs) {
