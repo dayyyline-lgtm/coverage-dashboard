@@ -223,7 +223,53 @@ def build_sk(d):
                 raise SystemExit(f"sk.{k}.{f} 길이 {len(x.get(f) or [])} ≠ 월 수 {n}")
         out[k] = {**x, "months": src["months"], "partial": src.get("partial"), "asOf": src["asOf"], "r30t": src.get("r30t") or src["asOf"], "rws": src.get("rws") or 14}
         print(f"[KBPH] 진코스텍(추정) {k} · {src['asOf']} · SKU {x.get('nsku')} · 최근 완결 월 {src['months'][-2]} {x['u'][-2]:,}개")
+    if "jincostech" in out:
+        sk_extra(out["jincostech"])
     return out
+
+
+# 진코스텍(추정) 판매액 상세 · 틱톡샵 상품(2026-12-04 사용자 "판매액으로도 자세히 · 틱톡도 FastMoss 로")
+#   add/*-us-jc-x.json = 브랜드별 36개월 판매량·판매액(br) + SKU 월 판매액·가격·리뷰(skus) — 덤프와 같은 회차·같은 곡선이어야 붙인다(asOf 같음 · 다르면 건너뜀)
+#   add/*-tt-jc.txt    = FastMoss 상품 상세 '최근 90일' 일별(같은 상품 라인의 틱톡샵 미국 판매 · 상품 = 아마존 제조사 칸이 Jincostech 인 SKU 와 이름이 같은 것)
+#     줄: 상품ID|브랜드|이름|첫날|판매량 90개|판매액(USD) 90개 — 받은 날은 빼고 그 전날까지 90일. 스냅샷이라 손으로 받을 때만 바뀐다.
+def sk_extra(J):
+    xs = sorted((SRC / "add").glob("20??-??-??-us-jc-x.json"))
+    if xs:
+        X = json.loads(xs[-1].read_text(encoding="utf-8"))
+        if X.get("asOf") == J.get("asOf") and X.get("first") == (J.get("months") or [None])[0]:
+            br = {}
+            for b, o in X["br"].items():
+                if not any(o["u"][-13:]):
+                    continue
+                br[b] = {"n": o["n"], "u": o["u"], **({"v": o["v"]} if o.get("v") else {})}
+            J["br"] = br
+            ex = {s["a"]: s for s in X["skus"]}
+            for s in J.get("skus") or []:
+                e = ex.get(s["a"])
+                if e:
+                    s.update({"v": e.get("v"), "px": e.get("px"), "rv": e.get("rv"), "rt": e.get("rt")})
+            if X.get("es"):
+                J["es"] = X["es"]
+            print(f"[KBPH] 진코스텍(추정) 판매액 상세 {xs[-1].name} · 브랜드 {len(br)}개")
+        else:
+            print(f"[KBPH] {xs[-1].name} 은 덤프와 회차가 달라 안 붙임({X.get('asOf')} ≠ {J.get('asOf')})")
+    ts = sorted((SRC / "add").glob("20??-??-??-tt-jc.txt"))
+    if ts:
+        items, first, n = [], None, 0
+        for line in ts[-1].read_text(encoding="utf-8").splitlines():
+            q = line.strip().split("|")
+            if len(q) != 6:
+                continue
+            u = [int(x) for x in q[4].split(",")]
+            v = [int(x) for x in q[5].split(",")]
+            if len(u) != len(v):
+                raise SystemExit(f"{ts[-1].name} {q[0]} 판매량·판매액 길이가 다르다")
+            first = first or q[3]
+            n = max(n, len(u))
+            items.append({"id": q[0], "b": q[1], "t": q[2], "u": u, "v": v})
+        if items:
+            J["tt"] = {"src": f"FastMoss 상품 상세 최근 90일 · {ts[-1].name[:10]} 받음", "from": first, "n": n, "items": items}
+            print(f"[KBPH] 진코스텍(추정) 틱톡샵 상품 {len(items)}개 · 90일 {sum(sum(i['u']) for i in items):,}개")
 
 
 # ── 유럽 아마존(영·독·프·이·스) — Keepa Product Finder 를 나라마다 같은 조건으로(phase_keepa_eu.js 덤프 · data/phase/eu/<날짜>.txt · 2026-10-21) ──

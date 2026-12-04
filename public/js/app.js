@@ -12791,6 +12791,24 @@ const cosXq=(x,y)=>x>=100?(y>=100?0:2):(y>=100?1:3);
    KBPH.sk.jincostech — 아마존 미국 상품 상세 Manufacturer 칸 = Jincostech 인 SKU 합(phase_keepa.js · 일요일 회차 질의 C). 판매량 추정식은 브랜드와 같다.
    메디힐·아비브·VT·믹순 상품이라 그 브랜드 합에 이미 들어 있다 → 국면 지도·표(브랜드 행)에는 안 넣고 이 카드로 따로 본다.
    국면 판정·비중은 미국 바구니(KBPH.b 전부)를 분모로 같은 식(kbPhChan · 겹침 키 KB_OV 는 분모에서 빠진다). 미국 보기와 무관하게 늘 아마존 미국. */
+let cosJcV=(()=>{ try{ return localStorage.getItem("cosJcV")||"u"; }catch(e){ return "u"; } })();   // 진코스텍 카드 단위 — u 판매량 · krw 판매액(억원) · usd
+// 틱톡샵 같은 상품 라인(2026-12-04 · KBPH.sk.jincostech.tt · FastMoss 상품 상세 최근 90일 일별) → 주별·브랜드별·28일 합 + 상품 표
+function cosJcTT(J){
+  const T=J&&J.tt; if(!T||!T.items||!T.items.length) return null;
+  const n=T.n, d0=Date.parse(T.from), nw=Math.floor(n/7), off=n-nw*7, weeks=[], bw={};
+  for(let w=0;w<nw;w++) weeks.push(new Date(d0+(off+w*7)*864e5).toISOString().slice(0,10));
+  T.items.forEach(it=>{ const a=bw[it.b]=bw[it.b]||Array(nw).fill(0); for(let w=0;w<nw;w++) for(let k=0;k<7;k++) a[w]+=it.u[off+w*7+k]||0; });
+  const s=(a,k)=>a.slice(-k).reduce((x,y)=>x+y,0), u28=T.items.reduce((t,i)=>t+s(i.u,28),0), v28=T.items.reduce((t,i)=>t+s(i.v,28),0);
+  const KO={"abib":"아비브","mediheal":"메디힐","vt cosmetics":"VT","mixsoon":"믹순"}, br=J.br||{}, L=(J.u||[]).length-2;
+  const rows=T.items.map(i=>({...i, u90:s(i.u,n), v90:s(i.v,n), u28:s(i.u,28), v28:s(i.v,28)})).sort((a,b)=>b.u28-a.u28);
+  const byB={}; rows.forEach(r=>{ const o=byB[r.b]=byB[r.b]||{u:0}; o.u+=r.u28; });
+  const tbl=`<div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">고객사</th><th class="l">상품(틱톡샵)</th><th>90일 판매량</th><th>90일 판매액</th><th>최근 28일</th><th>28일 판매액</th></tr></thead><tbody>${
+    rows.map(r=>`<tr><td class="l">${attr(KO[r.b]||r.b)}</td><td class="l"><a href="https://www.fastmoss.com/e-commerce/detail/${attr(r.id)}" target="_blank" rel="noopener">${attr(r.t)}</a></td><td>${cosNum(r.u90)}</td><td>${cosUsd(r.v90)}</td><td>${cosNum(r.u28)}</td><td>${cosUsd(r.v28)}</td></tr>`).join("")
+  }</tbody></table></div><div class="note" style="margin-top:4px">고객사별 최근 28일 틱톡샵 ÷ 아마존 ${L>=0&&J.months?+J.months[L].slice(5)+"월":"직전 완결 월"} 같은 고객사 판매량: ${
+    Object.keys(byB).map(b=>{ const a=br[b]&&br[b].u[L]; return `${KO[b]||b} ${a?Math.round(byB[b].u/a*100)+"%":"—"}`; }).join(" · ")
+  } · 상품 이름이 같은 것만 묶었다(틱톡샵 상품은 제조사 칸이 없다 — 같은 라인을 다른 공장이 만들 수도 있다) · 세트(듀오·트리오)는 상품 하나로 센다 · FastMoss 이 요금제는 상품 상세 90일까지라 이력은 받을 때마다 붙여야 한다</div>`;
+  return {src:T.src, weeks, bw, u28, v28, items:rows, tbl};
+}
 function cosJcData(){
   if(typeof KBPH==="undefined"||!KBPH.b||!KBPH.sk||!KBPH.sk.jincostech) return null;
   const J=KBPH.sk.jincostech, M=KBPH.months, at={}; (J.months||M).forEach((m,i)=>{ at[m]=i; });
@@ -12806,12 +12824,14 @@ function renderCosJc(){
   const D=cosJcData(); if(!D||!D.row){ box.innerHTML=""; return; }
   const {J, C, row}=D, fmt=v=>v==null?"—":Math.round(v).toLocaleString("ko-KR"), pc=v=>v==null?"—":`${v>=0?"+":""}${Math.round(v*100)}%`;
   const L3=C.labY(3), D3=C.labD(3), q=row.q, y3=row.m3, d3=row.d3;
+  const JmX=J.months||C.M, jKrw=j=>(J.v[j]||0)*(kbFx("USD",JmX[j])||1400)/1e8;
+  const TT=cosJcTT(J);
   const pill=q?`<span class="cos-q" style="background:color-mix(in srgb, ${KBPH_Q[q]} 24%, transparent)" title="${attr(q+" — "+KBPH_QDA[q])}">${q}</span>`:`<span class="g">—</span>`;
   const lag=J.asOf!==KBPH.asOf?` · 진코스텍 묶음 ${J.asOf.slice(5).replace("-","/")} 받음(바구니 ${KBPH.asOf.slice(5).replace("-","/")} — 30일·3달 창이 ${Math.round((Date.parse(J.asOf)-Date.parse(KBPH.asOf))/864e5)}일 어긋남 · 다음 일요일 회차부터 같은 날)`:"";
   const Jm=J.months||C.M, jL=Jm.indexOf(J.partial)>0?Jm.indexOf(J.partial)-1:Jm.length-1, lastM=Jm[jL];
-  const sk=(J.skus||[]), skm=Jm.slice(-12), tbl=`<div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">브랜드</th><th class="l">상품</th><th>최근 30일 배지</th>${skm.slice(-7,-1).map(m=>`<th>${+m.slice(5)}월</th>`).join("")}<th>3달 합</th></tr></thead><tbody>${
-    sk.filter(x=>x.q>=100||x.b30>0).map(x=>`<tr><td class="l">${attr(x.b)}</td><td class="l"><a href="https://www.amazon.com/dp/${attr(x.a)}" target="_blank" rel="noopener">${attr(x.t)}</a></td><td>${x.b30?fmt(x.b30)+"+":"—"}</td>${x.u.slice(-7,-1).map(v=>`<td>${fmt(v)}</td>`).join("")}<td>${fmt(x.q)}</td></tr>`).join("")
-  }</tbody></table></div><div class="note" style="margin-top:4px">3달 합 = 최근 세 완결 월 추정 판매량(배지 + 순위 보정 — 브랜드와 같은 식) · 월 100개 미만 SKU ${sk.filter(x=>!(x.q>=100||x.b30>0)).length}개는 숨김(합계에는 들어 있다)</div>`;
+  const sk=(J.skus||[]), skm=Jm.slice(-12), tbl=`<div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">브랜드</th><th class="l">상품</th><th>최근 30일 배지</th>${skm.slice(-7,-1).map(m=>`<th>${+m.slice(5)}월</th>`).join("")}<th>3달 합</th><th>가격</th><th>3달 판매액</th><th>리뷰</th></tr></thead><tbody>${
+    sk.filter(x=>x.q>=100||x.b30>0).map(x=>{ const v3=x.v?x.v.slice(-4,-1).reduce((a,b)=>a+(b||0),0):null; return `<tr><td class="l">${attr(x.b)}</td><td class="l"><a href="https://www.amazon.com/dp/${attr(x.a)}" target="_blank" rel="noopener">${attr(x.t)}</a></td><td>${x.b30?fmt(x.b30)+"+":"—"}</td>${x.u.slice(-7,-1).map(v=>`<td>${fmt(v)}</td>`).join("")}<td>${fmt(x.q)}</td><td>${x.px?"$"+x.px.toFixed(2):"—"}</td><td>${v3?cosUsd(v3):"—"}</td><td>${x.rv>0?fmt(x.rv)+(x.rt>0?` <span class="g">★${(x.rt/10).toFixed(1)}</span>`:""):"—"}</td></tr>`; }).join("")
+  }</tbody></table></div><div class="note" style="margin-top:4px">3달 합 = 최근 세 완결 월 추정 판매량(배지 + 순위 보정 — 브랜드와 같은 식) · 3달 판매액 = 그달 판매량 × 그달 가격(바이박스 → 신품 최저가) · 월 100개 미만 SKU ${sk.filter(x=>!(x.q>=100||x.b30>0)).length}개는 숨김(합계에는 들어 있다)</div>`;
   box.innerHTML=`<div class="chart-box" style="margin-top:14px">
     <div class="asd-h">진코스텍(추정) · 고객사 SKU 묶음 · 아마존 미국<span class="sub">${attr(J.def)} · SKU ${J.nsku}개(메디힐·아비브·VT·믹순 …) · Keepa ${J.asOf}${lag}</span></div>
     <div class="kv-row" style="display:flex;flex-wrap:wrap;gap:18px;margin:6px 0 8px;font-size:13px">
@@ -12820,13 +12840,40 @@ function renderCosJc(){
       <div><span class="g">판매량 YoY(${C.n3})</span><br><b>${pc(y3.g)}</b> <span class="g">바구니 ${pc(y3.gb)}</span></div>
       <div><span class="g">판매량 직전比(${C.n3})</span><br><b>${pc(d3.g)}</b> <span class="g">바구니 ${pc(d3.gb)}</span></div>
       <div><span class="g">${+lastM.slice(5)}월 판매량</span><br><b>${fmt(J.u[jL])}개</b></div>
+      ${J.v?`<div><span class="g">${+lastM.slice(5)}월 판매액</span><br><b>${cosEok(jKrw(jL))}</b> <span class="g">${cosUsd(J.v[jL])} · YoY ${pc(J.v[jL-12]?J.v[jL]/J.v[jL-12]-1:null)}</span></div>
+      <div><span class="g">평균 단가 · ${+lastM.slice(5)}월</span><br><b>$${(J.v[jL]/Math.max(1,J.u[jL])).toFixed(2)}</b> <span class="g">작년 $${J.u[jL-12]?(J.v[jL-12]/J.u[jL-12]).toFixed(2):"—"}</span></div>`:""}
+      ${TT?`<div title="${attr(TT.src)}"><span class="g">틱톡샵 같은 상품 · 최근 28일</span><br><b>${fmt(TT.u28)}개</b> <span class="g">${cosUsd(TT.v28)} · 아마존 30일의 ${Math.round(TT.u28/Math.max(1,J.r30?J.r30[0]:J.u[jL])*100)}%</span></div>`:""}
     </div>
-    <div class="asd-duo"><div class="chart-box"><div class="asd-h">판매량 · 같은 달 3개년<span class="sub">Keepa · % = YoY · 진행 달은 지금까지 30일</span></div><div id="cpJcU"></div></div>
+    <div class="asd-duo"><div class="chart-box"><div class="asd-h">${cosJcV==="u"?"판매량":"판매액"} · 같은 달 3개년<span class="sub">Keepa · % = YoY · 진행 달은 지금까지 30일 · 아래 단위 버튼을 따른다</span></div><div id="cpJcU"></div></div>
       <div class="chart-box"><div class="asd-h">아마존 미국 K뷰티 내 비중 · 월별<span class="sub">${Object.keys(KBPH.b).length}개 브랜드 판매량 중 · 점선 = ${attr(L3.prev)} · ${attr(L3.cur)} 평균</span></div><div id="cpJcS"></div></div></div>
+    ${J.br?`<div class="chart-box" style="margin-top:10px"><div class="asd-h">고객사별 판매 · 월별 쌓기 · 아마존 미국<span class="sub">최근 13개월 · 진행 달은 지금까지 30일 배지 · 원화 = 그달 ECB 평균 원/달러</span>
+      </div><div class="cp-bar" style="margin:4px 0 6px"><div class="seg">${[["u","판매량"],["krw","판매액(억원)"],["usd","판매액($)"]].map(([k,l])=>`<button data-jcv="${k}" class="${cosJcV===k?"active":""}">${l}</button>`).join("")}</div></div><div id="cpJcB"></div></div>`:""}
+    ${TT?`<div class="chart-box" style="margin-top:10px"><div class="asd-h">틱톡샵 미국 · 같은 상품 라인 · 주별<span class="sub">${attr(TT.src)} · ${TT.items.length}개 상품(아마존 제조사 칸이 Jincostech 인 SKU 와 이름이 같은 것 · 공식 샵 + 재판매)</span></div><div id="cpJcT"></div>
+      <details class="fold" data-fold="cosJcTT" style="margin-top:6px"><summary>틱톡샵 상품 표 <span class="g">90일 · 28일 · 아마존 같은 고객사 대비</span></summary>${TT.tbl}</details></div>`:""}
     <details class="fold" data-fold="cosJcTbl" style="margin-top:8px"><summary>SKU 표 <span class="g">${sk.length}개 · 상품을 누르면 아마존</span></summary>${tbl}</details>
     <div class="note" style="margin-top:6px">정의 = 아마존 미국 상품 상세 Manufacturer 칸에 Jincostech 가 적힌 상품. '(추정)'인 이유: 판매량은 배지·순위로 추정한 값이고, 칸을 안 채운 고객사 SKU(예: 클레어스 블루 카페인 패치 — 국내 라벨만 진코스텍)는 빠진다. 이 SKU 들은 메디힐·아비브·VT 같은 브랜드 합에도 들어 있어 국면 지도·표에는 안 넣었고, 비중은 바구니 합(이 묶음 제외)을 분모로 잡았다. 매주 일요일 Keepa 회차가 같이 받는다(<code>kbeauty/phase_keepa.js</code> KBPH_QUERY_JC).</div></div>`;
   const n0=Math.max(0,C.L-14), a3=y3, sg=C.ra?(()=>{ const mi=t=>C.M.indexOf(new Date(t).toISOString().slice(0,7)), Dd=864e5, e=C.rd(0).getTime(); return [[mi(e-454*Dd),mi(e-365*Dd)],[mi(e-89*Dd),mi(e)]]; })():[[C.L-14,C.L-12],[C.L-2,C.L]];
-  cosYoYBars(document.getElementById("cpJcU"),{months:Jm, u:J.u, partial:J.partial, asOf:J.asOf});
+  cosYoYBars(document.getElementById("cpJcU"),cosJcV==="u"||!J.v?{months:Jm, u:J.u, partial:J.partial, asOf:J.asOf}
+    :{fmt:cosJcV==="usd"?(v=>"$"+(v>=1e6?(v/1e6).toFixed(2)+"M":Math.round(v/1e3)+"K")):cosEok, vlab:"판매액", months:Jm, u:cosJcV==="usd"?J.v:Jm.map((m,j)=>jKrw(j)), partial:J.partial, asOf:J.asOf});
+  box.querySelectorAll("[data-jcv]").forEach(b=>b.addEventListener("click",()=>{ cosJcV=b.dataset.jcv; try{ localStorage.setItem("cosJcV",cosJcV); }catch(e){} renderCosJc(); }));
+  if(J.br){ try{
+    const n=Jm.length, idx=Array.from({length:13},(_,i)=>n-13+i).filter(i=>i>=0), pi=Jm.indexOf(J.partial);
+    const val=(o,j)=>cosJcV==="u"?(o.u[j]||0):!o.v?0:cosJcV==="usd"?(o.v[j]||0):(o.v[j]||0)*(kbFx("USD",Jm[j])||1400)/1e8;
+    const KO={"abib":"아비브","mediheal":"메디힐","vt cosmetics":"VT","mixsoon":"믹순"}, COL={"abib":"#d8b46a","mediheal":"#6fa8dc","vt cosmetics":"#e07a5f","mixsoon":"#81b29a"};
+    const keys=Object.keys(KO).filter(k=>J.br[k]), rest=Object.keys(J.br).filter(k=>!KO[k]);
+    const rows=keys.map(k=>({name:KO[k],col:COL[k],v:idx.map(j=>val(J.br[k],j))}));
+    if(rest.length) rows.push({name:"그 밖 "+rest.length+"곳",col:"#9aa5b1",v:idx.map(j=>rest.reduce((t,k)=>t+val(J.br[k],j),0))});
+    const F=cosJcV==="u"?cosNum:cosJcV==="usd"?(v=>v>=1e6?"$"+(v/1e6).toFixed(1)+"M":"$"+Math.round(v/1e3)+"K"):(v=>(v>=10?v.toFixed(0):v.toFixed(1))+"억");
+    cosStackAbs(document.getElementById("cpJcB"),{labs:idx.map(j=>`${Jm[j].slice(2,4)}.${Jm[j].slice(5)}`), full:idx.map(j=>`${Jm[j].slice(0,4)}년 ${+Jm[j].slice(5)}월`), pi:idx.indexOf(pi),
+      legend:true, fmt:F, unit:cosJcV==="u"?"개":"", pctLab:"합계 MoM", rows,
+      note:`메디테라피 등 가격이 안 잡힌 SKU 는 판매액에서 빠진다(판매량에는 있다) · 그 밖 = ${rest.map(k=>attr(k)).slice(0,8).join("·")}${rest.length>8?" …":""}`});
+  }catch(e){ console.error("진코스텍 브랜드 쌓기", e); } }
+  if(TT){ try{
+    const KO={"abib":"아비브","mediheal":"메디힐","vt cosmetics":"VT","mixsoon":"믹순"}, COL={"abib":"#d8b46a","mediheal":"#6fa8dc","vt cosmetics":"#e07a5f","mixsoon":"#81b29a"};
+    const W=TT.weeks, rows=Object.keys(KO).filter(k=>TT.bw[k]).map(k=>({name:KO[k],col:COL[k],v:TT.bw[k]}));
+    cosStackAbs(document.getElementById("cpJcT"),{labs:W.map(w=>w.slice(5).replace("-","/")), full:W.map(w=>w+" 시작 7일"), pi:-1, legend:true, fmt:cosNum, unit:"개", pctLab:"합계 WoW", rows,
+      note:`월~일 아니라 받은 날 전날에서 거꾸로 7일씩(앞 자투리 버림) · 판매량 = FastMoss 주문 수량 · VT 아이패치는 11월 마지막 주에 하루 200~300개로 뛰었다(같은 달 아마존 월 1,160개)`});
+  }catch(e){ console.error("진코스텍 틱톡샵", e); } }
   cosShareChart(document.getElementById("cpJcS"),{lab:C.M.map(m=>m.slice(2).replace("-",".")), s:C.sh.jincostech, n0, L:C.L, part:C.L<C.M.length-1, unit:"월",
     segs:[{a:Math.max(0,sg[0][0]-n0),b:Math.max(0,sg[0][1]-n0),v:a3.sp,lab:L3.prev},{a:Math.max(0,sg[1][0]-n0),b:Math.max(0,sg[1][1]-n0),v:a3.sc,lab:L3.cur}]});
 }
