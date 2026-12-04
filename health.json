@@ -4,7 +4,7 @@
   "msg": "인증 실패(쇼핑인사이트 권한 없음) legacy 401 {\"errorMessage\":\"Scope Status Invalid : Authentication failed. (인증에 실"
  },
  "B/L 선적": {
-  "t": "2026-12-04 06:48",
+  "t": "2026-12-04 20:16",
   "msg": " · company/samyang-america: HTTPError HTTP Error 403: Forbidden; company/nongshim-america: HTTPError HTTP Error 403: Forbidden; supplier/nongshim: HTTPError HTTP Error 403: Forbidden (종료코드 1)"
  }
 }
