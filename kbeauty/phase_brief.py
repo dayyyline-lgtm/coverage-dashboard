@@ -749,6 +749,29 @@ def rich(d, R, prev, note=None):
         mkdep = ("전 지역 합산", "아마존 전 지역", "아마존 유럽5", "아마존 일본", "아마존 캐나다")
         PV = {**{k: v for k, v in PV.items() if k in ("b", "e0", "u1tt")},
               "a1": {n: v for n, v in (PV.get("a1") or {}).items() if n not in mkdep}}   # 미국·틱톡샵만 쓰는 칸은 그대로
+    # 틱톡샵 1주의 '지난주' = 지난 회차 아마존 수집일(e0)에 끝나는 30일을 지금 덤프로 다시 낸다(2026-12-06).
+    #   적어 둔 값을 쓰면 ① 같은 아마존 회차를 틱톡샵만 새로 받아 다시 보낸 날 그 값이 덮여(11-28 판 13:47 → 틱톡샵 12/5) 1주가 0% 로 나오고
+    #   ② 합산은 아마존 11/28 + 틱톡샵 11/21 로 짝지어져 날짜가 어긋났다. tt.d30 = 끝날(아마존 수집일)부터 하루씩 14개.
+    _tt = d.get("tt") or {}
+    try:
+        _pe = dt.date.fromisoformat(PV.get("e0") or "")
+        _i = (dt.date.fromisoformat(_tt.get("d30t") or "") - _pe).days
+    except Exception:
+        _i = -1
+    if PV and 0 <= _i < 14 and all(b_.get("d30") for b_ in (_tt.get("b") or {}).values()):
+        _pt = {k: b_["d30"][_i] for k, b_ in _tt["b"].items()}
+        PV = dict(PV)
+        if PV.get("u1tt"):
+            PV["u1tt"] = {k: _pt[k] for k in PV["u1tt"] if k in _pt}
+        a1_ = dict(PV.get("a1") or {})
+        if "틱톡샵 미국" in a1_:
+            a1_["틱톡샵 미국"] = sum(_pt.get(k, 0) for k in (PV.get("u1tt") or _pt))
+        if "전 지역 합산" in a1_ and "아마존 전 지역" in a1_:
+            a1_["전 지역 합산"] = a1_["아마존 전 지역"] + sum(_pt.get(k, 0) for k in (PV.get("u1tt") or _pt))
+        PV["a1"] = a1_
+        if PV.get("u1") and PV.get("u1amz"):
+            PV["u1"] = {k: (PV["u1amz"].get(k) or 0) + _pt.get(k, 0) for k in PV["u1"]}
+        print(f"[KBPH 브리핑] 1주 틱톡샵 기준 = {_pe.isoformat()} 에 끝나는 30일(지금 덤프로 다시 냄)")
 
     # 2026-11-23 10차(사용자 "지역으로 한 표에 1년·3달·1달·1주 다 · 그래프(네모 막대)는 빼고"):
     #   표 둘 — ① 지역 × [1년 · 3달 · 1달 · 1주] 판매 증감(나빠진 것도 다)  ② 브랜드 × [비중 · 1년 · 3달 · 1달 · 1주] 몫 변화

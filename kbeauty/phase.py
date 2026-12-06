@@ -170,7 +170,10 @@ def build(path):
         out["r30t"] = d["r30t"]
     if d.get("rws") and any(b.get("rw") for b in d["b"].values()):
         out["rw"] = {"t": d.get("r30t") or d["asOf"], "s": d["rws"]}   # 기준점 0 = 수집일 · s = 기준점 간격(일)
-    tt = build_tt(set(d["b"]) | set(MK_META) | set(TT_META))   # 미국 아마존에 없는 브랜드(MK_META)도 틱톡샵 공식 샵이 있으면 받는다
+    # 틱톡샵 30일·3달·1달 창의 끝날 = 아마존 수집일(틱톡샵이 더 최근이면) — 합산 창이 같은 날짜에 끝나게(2026-12-06 · 브리핑 1주 점검에서
+    #   아마존 11/28 + 틱톡샵 11/21 을 짝지은 합산이 아마존 12/03 + 틱톡샵 12/05 와 견줘져 1주가 부풀었다). 주별·월별은 그대로 틱톡샵 끝날까지.
+    _anc = d.get("r30t") or d.get("asOf")
+    tt = build_tt(set(d["b"]) | set(MK_META) | set(TT_META), anc=_anc)   # 미국 아마존에 없는 브랜드(MK_META)도 틱톡샵 공식 샵이 있으면 받는다
     if tt:
         build_fmx(tt)
         out["tt"] = tt
@@ -541,7 +544,7 @@ def _tk(fk, keys):
     return k if k else (fk if fk in keys else None)
 
 
-def build_tt(keys, region=None, src=None, fx=None):
+def build_tt(keys, region=None, src=None, fx=None, anc=None):
     """FastMoss 덤프를 **전부** 이어 붙인다(같은 샵·같은 날은 나중 덤프가 이긴다 · 덤프마다 받은 날과 그 뒤는 진행 중이라 버린다).
     FastMoss 는 180일만 주므로 매주 받은 덤프를 버리지 않고 이어야 '평소'·꼬리가 길어진다(2026-10-21).
     region(2026-11-27) = 그 나라 샵만(S 줄 둘째 칸) · src = 덤프 폴더(미국 밖 = data/fmi) · fx = 판매액을 달러로(나라 통화 → 그달 평균 환율)."""
@@ -621,6 +624,7 @@ def build_tt(keys, region=None, src=None, fx=None):
         months.append(m.isoformat()[:7])
         m = dt.date(m.year + (m.month == 12), m.month % 12 + 1, 1)
     nxt = end + dt.timedelta(days=1)
+    A = min(end, dt.date.fromisoformat(anc)) if anc else end   # 30일·3달·1달 창의 끝날(아마존 수집일에 맞춤)
     partial = months[-1] if months and nxt.month == end.month else None
     b, miss, late, est = {}, [], {}, {}
     # 늦게 들어온 샵 — 받기 시작한 날(fm_shops.csv w0)이 바구니 시작보다 30일 넘게 늦은 샵은 그 앞 판매를 모른다(FastMoss 180일 · EchoTik 90일).
@@ -742,8 +746,8 @@ def build_tt(keys, region=None, src=None, fx=None):
                 prev = o.get(nm_)
                 o[nm_] = arr if prev is None else [None if (x is None or y is None) else x + y for x, y in zip(prev, arr)]
         # 최근 30일 창(2026-10-24) — 끝날까지 30일 · 그 앞 30일(판매량)
-        c30 = sum(u for t, u in zip(ds, U) if end - dt.timedelta(days=29) <= t <= end)
-        p30 = sum(u for t, u in zip(ds, U) if end - dt.timedelta(days=59) <= t <= end - dt.timedelta(days=30))
+        c30 = sum(u for t, u in zip(ds, U) if A - dt.timedelta(days=29) <= t <= A)
+        p30 = sum(u for t, u in zip(ds, U) if A - dt.timedelta(days=59) <= t <= A - dt.timedelta(days=30))
         o["r30"] = [a + c for a, c in zip(o.get("r30", [0, 0]), [c30, p30])]
         # 3달·1달 창(2026-10-27 · 아마존 rw 와 같은 모양) — 기준점 = 끝날부터 14일 간격 7개 · 기준점마다 0·30·…·150일 전에 끝나는 30일 판매량 여섯 개
         #   (3달 = 앞 셋 vs 뒤 셋 · 1달 = 0 vs 1). 전년 칸은 없다(4/24~). 관측 전 날은 위 채움값 — 그 날이 든 창은 블록 rw.e3·e1 에 표시.
@@ -751,17 +755,20 @@ def build_tt(keys, region=None, src=None, fx=None):
         if fill:
             for i in range((ds[0] - m0).days):
                 daily.setdefault(m0 + dt.timedelta(days=i), fill)
-        rw = [[round(sum(daily.get(end - dt.timedelta(days=14 * a + 30 * j + q), 0) for q in range(30))) for j in range(6)] for a in range(RW_N)]
+        rw = [[round(sum(daily.get(A - dt.timedelta(days=14 * a + 30 * j + q), 0) for q in range(30))) for j in range(6)] for a in range(RW_N)]
         o["rw"] = [[x + y for x, y in zip(p_, q_)] for p_, q_ in zip(o.get("rw") or [[0] * 6] * RW_N, rw)]
+        # d30(2026-12-06) — A, A-1, …, A-13 에 끝나는 30일 판매량 · 브리핑 1주가 지난 회차 아마존 수집일의 틱톡샵 30일을 다시 낸다(지난번에 적어 둔 값 대신)
+        d30 = [round(sum(daily.get(A - dt.timedelta(days=i + q), 0) for q in range(30))) for i in range(14)]
+        o["d30"] = [x + y for x, y in zip(o.get("d30") or [0] * 14, d30)]
     weeks = [(first + dt.timedelta(days=7 * w + 6)).isoformat() for w in range(nw)]   # 주 끝날
     # 3달·1달 창의 기준점별 쓸 수 있나 — ok3 = 180일 전까지 자료(관측 전 채움 포함)가 있다 · ok1 = 60일 · e3·e1 = 그 창에 채움값이 든다
     floor = m0 if gap > 0 else start
-    anc = [end - dt.timedelta(days=14 * a) for a in range(RW_N)]
-    rwm = {"t": end.isoformat(), "s": 14,
+    anc = [A - dt.timedelta(days=14 * a) for a in range(RW_N)]
+    rwm = {"t": A.isoformat(), "s": 14,
            "ok3": [int(a - dt.timedelta(days=179) >= floor) for a in anc], "ok1": [int(a - dt.timedelta(days=59) >= floor) for a in anc],
            "e3": [int(gap > 0 and a - dt.timedelta(days=179) < start) for a in anc], "e1": [int(gap > 0 and a - dt.timedelta(days=59) < start) for a in anc]}
-    r30 = [(end - dt.timedelta(days=29)).isoformat(), end.isoformat(), (end - dt.timedelta(days=59)).isoformat(), (end - dt.timedelta(days=30)).isoformat()]
-    return {"asOf": fhs[-1], "end": end.isoformat(), "r30": r30 if (end - start).days >= 59 else None, "rw": rwm, "start": start.isoformat(), "weeks": weeks, "months": months, "partial": partial, "mest": mest,
+    r30 = [(A - dt.timedelta(days=29)).isoformat(), A.isoformat(), (A - dt.timedelta(days=59)).isoformat(), (A - dt.timedelta(days=30)).isoformat()]
+    return {"asOf": fhs[-1], "end": end.isoformat(), "d30t": A.isoformat(), "r30": r30 if (A - start).days >= 59 else None, "rw": rwm, "start": start.isoformat(), "weeks": weeks, "months": months, "partial": partial, "mest": mest,
             "nShop": len(day), "nDump": len(files), "miss": sorted(set(miss)), "late": late, "est": est,
             "src": (f"틱톡샵 {region} 공식 샵 {len(day)}곳 · 샵 상세 일별 판매량({start.isoformat()}~{end.isoformat()} · FastMoss · 판매액은 그달 평균 환율로 달러)" if region else
                     f"틱톡샵 미국 공식 샵 {len(day)}곳 · Kalodata 일별 판매량·판매액({start.isoformat()}~{end.isoformat()} · 뷰티 카테고리 · 한 출처)" if KL else
