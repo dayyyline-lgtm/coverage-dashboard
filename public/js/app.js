@@ -10564,6 +10564,7 @@ function gotoTrend(name){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function drawQuarter(qs){
+  qs=(qs||[]).filter(q=>q&&Number.isFinite(q.rev));   // 컨센이 BPS 만 준 분기(매출 없음)는 뺀다 — 녹십자웰빙 4Q26E 가 NaN 막대였다(2026-12-06)
   const box=document.getElementById("qChart"); if(!box||!qs.length) return;
   const W=box.clientWidth||520, H=220, pad={l:8,r:8,t:14,b:26};
   const maxRev=Math.max(...qs.map(q=>q.rev))||1;

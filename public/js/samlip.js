@@ -117,7 +117,7 @@ function renderSamlip(host){
   // ── 차트: 월별 수출(쌓은 막대) ─────────────────────────────
   // 확정치 뒤 달은 관세청 잠정치(TRADE_PRELIM '케이크' · 완월만)를 빗금·점선 막대로 잇는다(2026-12-01) — 확정치가 들어오면 저절로 실측으로 바뀐다.
   const TPk=(typeof TRADE_PRELIM!=="undefined"&&TRADE_PRELIM["케이크"])||{};
-  const PMs=Object.keys(TPk).filter(m=>m>MP[M.length-1]&&TPk[m]&&!TPk[m]._d).sort();
+  const PMs=Object.keys(TPk).filter(m=>m>M[M.length-1]&&TPk[m]&&!TPk[m]._d).sort();
   const MP=M.concat(PMs), isP=i=>i>=M.length;
   const exP=(c,i)=>{ if(!isP(i)) return ex(c,i); const r=TPk[MP[i]]; return c&&r&&r[c.code]!=null?r[c.code]*1e6:null; };
   const yoyP=(c,i)=>{ const a=exP(c,i), b=i>=12?exP(c,i-12):null; return a!=null&&b?(a/b-1)*100:null; };
