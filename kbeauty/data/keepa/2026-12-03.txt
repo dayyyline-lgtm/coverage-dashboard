@@ -1,0 +1,416 @@
+H|9|2026-12-03|24287|24323|230|recent|1cvs69g
+F|1|27034|30|12.1442|-0.3171|-0.9781|own|1nzezmh
+A|1|medicube|300|210|1rhpl,1uvzh,27i06|1137ow,z1g8y,16b5we|1|137dhie
+T|1|medicube|1|B0GCMKDSJB|7|medicube Toner Pads Zero Pore Pad 2.0 fo|1gi||2p6sq,2hkka,2ldxp,2ldxp,2t9c6,2hi3x,33ybo,2hq5f,2y7m0,2ntqu,3awnh,2ory8,2zabc|1fh257z
+T|1|medicube|2|B0H1V4P2XQ|2|medicube Booster Pro X2 - 7 in 1 Glow Be|i20||,,,,,,kdo,sv5l,sv5l,t6cx,2ropf,38h6q,4fydy|jqmlz1
+T|1|medicube|3|B0GK19HWFZ|3|medicube Jelly Gel Mask with Salmon DNA|1gs||1lxoh,n79d,r1z5,uwox,uwox,jcjm,13u10,23mvm,ve73,z22q,1zyxm,210ny,2bm82|1xhhuy5
+T|1|medicube|4|B0GWMM2QRN|4|medicube PDRN Pink Peptide Serum with Sa|1gi||1upqr,175y2,175y2,1ix8s,1juxd,ssbv,1sj7a,13m18,16qhk,18a86,1y5u8,1lwwt,1rxmc|18t4aut
+T|1|medicube|5|B0HTK3PRR2|2|medicube Multi Balm Stick PDRN Collagen|1ja||,,,,tt,aeao,1f67g,12w2s,1f67g,112om,1l3pk,1vk3k,2092w|1v2dgqq
+T|1|medicube|6|B0GF1RYJT6|6|medicube Capsule Cream with Salmon DNA P|1ja||1losk,16xek,15b8k,15hxn,1910r,rv2e,1dshl,rtrm,12phk,13tih,1nje8,1luai,1wx22|lbtb1b
+X|2|medicube|no-domain|1vt33hf
+X|3|medicube|no-domain|148kpid
+X|4|medicube|no-domain|v5avue
+X|5|medicube|no-domain|5va8ds
+X|6|medicube|no-domain|1frice2
+X|8|medicube|no-domain|19cud0d
+X|9|medicube|no-domain|1iyf5zv
+A|1|aprilskin|54|47|mk1,ph1,rr9|7dpe,8xzh,9se1|1|6auxs2
+T|1|aprilskin|1|B0H75NDZ18|3|APRILSKIN Hero All Day Plumping Lip Stai|zu||,cd,6z6,88u,4fu,as6,ei3,1j9,13v4,17u7,1giz,18pg,1djb|vikco2
+T|1|aprilskin|2|B0DZWGLV9G|1|APRILSKIN TXA Pink Capsule Gel Mask 4EA|rs||35c,y0,y0,y0,58wk,58wk,3dj0,3dj0,k96,i55,13ww,a69,a69|ik65er
+T|1|aprilskin|3|B0D8V6MZYB|1|APRILSKIN Pink Aloe Vita Toner|1dq||39b,1ye,1mnq,1ye,1ye,1ye,22l,22l,22l,11b,22l,1q5i,1q5i|s7wpeg
+T|1|aprilskin|4|B0CVQ2G1ML|1|APRILSKIN Carrotene IPMP Cleansing Balm|1ja||zt7,lhi,dlw,lhi,lhi,lhi,e1d,ck6,e1d,m9h,m9h,k3c,k3c|1q3i9th
+T|1|aprilskin|5|B09KRMB7RK|1|APRILSKIN Jelly Brush Applicator Tool|m7||eia,4xl,8pd,3rt,36w,1g8,2re,25b,25b,1ub,d5m,xwp,xwp|jjs3yi
+T|1|aprilskin|6|B0D8VLK4ZW|1|APRILSKIN Pink Aloe Facial Cleanser|1ja||caj,528,6ia,528,528,6ia,6n9,3ox,563,4op,7d3,wlm,wlm|koij84
+X|2|aprilskin|no-domain|y96n0g
+X|3|aprilskin|no-domain|1rga5y6
+X|4|aprilskin|no-domain|137853a
+X|5|aprilskin|no-domain|55iq1k
+X|6|aprilskin|no-domain|taaa4b
+X|8|aprilskin|no-domain|1fois5n
+X|9|aprilskin|no-domain|afkrrp
+A|1|forment|0|0|,,|,,|0|17bwdq7
+X|2|forment|no-domain|1unj24j
+X|5|forment|no-domain|1fm7iko
+A|1|dalba|120|72|5hte,4sce,536u|3cmlj,2q5h7,2xlcv|0|qioska
+T|1|dalba|1|B0GSW2DQ7P|9|d'alba Piedmont Italian White Truffle Fi|1dz||1ba10,w5zy,vida,olvk,rmew,j6ad,vwri,ktyo,mkag,lqxg,18w8k,xw0v,yn1y|48ki3o
+T|1|dalba|2|B0F131H7CL|5|d'alba Piedmont Waterfull Tone-Up Sunscr|1gr||a4et,61rw,8zst,9bsd,a6m6,a27g,be1j,aa7d,9w9z,9ctu,qttt,jo0c,niop|qjmub2
+T|1|dalba|3|B0GQ2BXKCM|1|d'alba Piedmont White Truffle Double Ser|1dz||3tf6,20r3,6qib,b86i,fpup,b86i,dusy,9wae,9wae,9v4q,dt6m,cv5m,cv5m|12c9n3n
+T|1|dalba|4|B0GQ2STYBG|1|d'alba Piedmont White Truffle Intensive|2gv||13xs,1ukb,42fv,3btc,3btc,3btc,3vu1,4l9b,5aol,6qo2,an5r,a820,a820|ars0xv
+T|1|dalba|5|B0G3477B9H|2|d'alba Piedmont White Truffle Double Ser|28j||3wyz,3d0e,4hri,3d0e,3d0e,2t1t,3lmo,2zu8,2e1s,2d0u,2ytf,2hl0,2hl0|fck82d
+T|1|dalba|6|B0F8VF7D33|2|d'alba Piedmont White Truffle Vita Tonin|1gr||2evm,2ds2,2ds2,2ds2,1y6l,1il4,2ca6,1wyi,1wyi,1w7n,2qj1,1up9,29iv|12iv7sl
+X|2|dalba|no-domain|7s5w3x
+X|3|dalba|no-domain|176wkni
+X|4|dalba|no-domain|1fy44p1
+X|5|dalba|no-domain|gthv9i
+X|6|dalba|no-domain|usx5he
+X|8|dalba|no-domain|csr3is
+X|9|dalba|no-domain|1b1c4bb
+A|1|missha|112|66|1xjc,248k,26t1|vuol,w45j,xbro|1|7k1jy8
+T|1|missha|1|B0D485MGGB|12|MISSHA M Perfect Cover BB Cream No.23 Na|15e||enlu,e1d6,k2yj,hmf9,hobe,dchm,fpup,dvrj,ciuf,c1qt,fhn8,hkhg,i638|ccimwi
+T|1|missha|2|B0DJDYYB5R|10|MISSHA M Perfect Cover Serum BB Cream No|1mc||7h9q,5uzi,5thl,5imv,4p3p,4he9,42tv,53hy,610b,4uz9,6rar,5aof,5aof|q73xfs
+T|1|missha|3|B0D17GR89C|6|MISSHA Magic Cushion Foundation No.21 Li|xm||qfa,100h,17em,18cq,19g7,yqf,uwa,jmv,vyu,127z,1mwq,1x5q,1yqw|o88gyz
+T|1|missha|4|B0CMYYDWXQ|3|MISSHA Time Revolution Night Repair Face|2ee||192x,pgv,pgv,rrr,16ql,pfg,1asl,nzw,sso,ssu,1d79,1a8i,1chp|u9bih
+T|1|missha|5|B002C5IUWQ|1|MISSHA M BB Boomer Face Primer Korean De|vy||8mh,5wf,g0,4zr,5wf,432,dbl,dbl,m7b,v1l,v1l,11ki,11ki|1g43ml1
+T|1|missha|6|B09646RFWJ|1|MISSHA Time Revolution The First Essence|2ee||uqb,765,32n,54e,54e,32n,cya,ali,hnu,k1g,zd5,xur,xur|xuyotz
+X|2|missha|no-domain|1g3ozhb
+X|3|missha|no-domain|ngvlha
+X|4|missha|no-domain|1ef9j4q
+X|5|missha|no-domain|p843jv
+X|6|missha|no-domain|1cycp09
+X|8|missha|no-domain|1ayoefk
+X|9|missha|no-domain|jfuub5
+A|1|apieu|45|18|2xx,2y5,363|1aya,1808,1axp|5|21423k
+T|1|apieu|1|B0HK135GMW|8|A'PIEU Raspberry Hair Vinegar Rinse for|14a||13cq,snn,mdd,tpn,smo,pcc,vbu,u97,rc3,pdx,uvg,sf0,t40|s6ddfn
+X|2|apieu|no-domain|19ezbm1
+X|3|apieu|no-domain|9zwoui
+X|4|apieu|no-domain|19zb7l
+X|5|apieu|no-domain|10ew4aq
+X|6|apieu|no-domain|1lw5y6e
+X|8|apieu|no-domain|14dfv80
+X|9|apieu|no-domain|656snn
+A|1|cosrx|191|133|appl,cn9y,eujt|5qwdq,5whos,6y6c3|2|bcjw94
+T|1|cosrx|1|B0D327SVBC|3|COSRX Snail Mucin 96% Repairing Face Ser|1fe||1oavu,n9jl,miv5,r777,tnhy,h3un,1414f,k2o9,gxal,jsw9,13iz3,116w0,14g0o|1h5ga9i
+T|1|cosrx|2|B0H6B99J7Q|2|COSRX Snail Mucin Moisturizer 92% All-in|1jj||j0ik,akab,akab,akab,akab,6c67,eyru,6vc2,bh7y,bavh,g6ds,hah1,lhmf|1kl7xfn
+T|1|cosrx|3|B0HN1VW4FP|3|COSRX Peptide Collagen Serum Toner for F|1mc||bjec,6x8l,6w2z,bhgy,77n8,72mu,b3oo,75wj,787s,bchk,g0qq,h3fu,kjo2|1lcxb1b
+T|1|cosrx|4|B0DWMLRFJ5|6|COSRX Peptide Collagen Hydrogel Korean U|1rw||s6nd,eaes,hryz,j55w,jet3,el6a,giw4,9671,a4mh,92yg,f9a9,e18p,iqvi|1n9bgr9
+T|1|cosrx|5|B0HRJ11GM4|1|COSRX PDRN Exosome Korean Face Mask for|1b8||ln,ieb,1j6x,1vgh,2w93,1vgh,56x6,2xx7,56x6,5019,8c23,g9nc,j84o|1fx2zcx
+T|1|cosrx|6|B0HMZKVGW6|2|COSRX The Blue Copper Peptide Bakuchiol|230||,,,,152,tjn,8ejo,5bm2,4rfy,7xzu,8vut,bm7k,gjdc|vdtj9l
+X|2|cosrx|no-domain|1qixai
+X|3|cosrx|no-domain|101gx1l
+X|4|cosrx|no-domain|18stfk2
+X|5|cosrx|no-domain|arosw1
+X|6|cosrx|no-domain|wjkvr9
+X|8|cosrx|no-domain|ejqbmb
+X|9|cosrx|no-domain|1dvssnk
+A|1|laneige|179|74|8j9e,69cg,99qe|5o2qf,3z1qw,5szmf|0|1qv00ei
+T|1|laneige|1|B0D98L6Q51|17|LANEIGE Midnight Minis Holiday Set Korea|1f4||2hedp,o1uk,p2ur,n065,g7cg,fwno,174bw,gnt0,mvr5,j5x0,1pymb,1ke80,2oews|k2g8r4
+T|1|laneige|2|B0HK5YGV4B|12|LANEIGE Lip Glowy Balm Hydrating Glossy|1gs||1mib0,dm9i,c928,bvqu,a036,8737,1hoid,8131,beu3,9z7j,t8nx,lgbw,texy|b1h71i
+T|1|laneige|3|B0F22GW72X|14|LANEIGE Glassy Lip Minis Set Hydrating L|1ls||op0t,5te5,6qb9,69uc,4spu,3nek,l9oi,3zym,90o5,565d,14ixc,d1v5,jyll|1b4yu84
+T|1|laneige|4|B0HGQZNJSK|9|LANEIGE Cream Skin Korean Milky Toner Mo|2fq||bcha,7qq6,6r5u,7imj,6wa6,4q0h,ahgh,5jkv,6455,7gzf,cpel,92fh,bpl1|4qdz63
+T|1|laneige|5|B0DQD7NZYF|8|LANEIGE Water Bank Blue Hyaluronic Cream|2xk||hoql,7swd,8apu,8ity,7nvu,5u4v,fj60,6aya,6rht,7eif,b9ws,92fx,amj6|t2zyt6
+T|1|laneige|6|B0H99ZH9CK|1|LANEIGE Water Sleeping Mask Hydrating Ko|2jo||6for,4eiu,31qw,3q4v,31qw,3q4v,5uq9,2err,33k9,36ln,am03,9qxc,9qxc|11rreu5
+X|2|laneige|no-domain|1f3wmml
+X|3|laneige|no-domain|v0vi6t
+X|4|laneige|no-domain|aiwcri
+X|5|laneige|no-domain|1v5qyme
+X|6|laneige|no-domain|mkmlwv
+X|8|laneige|no-domain|1ipby7t
+X|9|laneige|no-domain|57hv35
+A|1|sulwhasoo|84|42|fry,997,9i7|pljf,dhkg,dt80|5|167wh7c
+T|1|sulwhasoo|1|B0F22M4GHX|6|Sulwhasoo Concentrated Ginseng Rejuvenat|36l||2jtj,1lwt,1lwt,2jtj,284m,2023,48ac,21uz,1tlz,1zmg,40z6,28xk,28xk|zoc5x0
+T|1|sulwhasoo|2|B0F22LZWR9|7|Sulwhasoo First Care Activating Serum VI|1g3||2zdx,1mdi,1qqa,23il,1owy,1unq,3avw,1r44,1soa,1pgu,4bsf,1myp,1r6a|ib9k58
+T|1|sulwhasoo|3|B0GW87GSFM|4|Sulwhasoo Gentle Cleansing Foam Hydratin|276||1pr3,1j90,1et4,1j90,1j90,129h,2qzo,17em,1pnk,1kjf,3o4u,1lmf,1nqx|14xmzme
+T|1|sulwhasoo|4|B0GW7THQ5H|3|Sulwhasoo Gentle Cleansing Oil Korean Hy|r3||15qu,tga,wbd,12vr,100n,ooo,1yle,qxn,16rw,zja,23n6,16cb,15fg|1ecismi
+T|1|sulwhasoo|5|B0F22P1JXD|6|Sulwhasoo Concentrated Ginseng Rejuvenat|41u||18xf,rxt,ke1,13sj,13sj,ynn,1mof,1534,fsi,s87,1t05,v8o,v8o|1af2ndj
+T|1|sulwhasoo|6|B0GW864QJD|2|Sulwhasoo Essential Firming Face Cream E|76c||16g4,jhm,jhm,jhm,jhm,h7w,1578,jv7,jv7,giq,1mfl,12is,12is|1d4tlkf
+X|2|sulwhasoo|no-domain|19zkb93
+X|3|sulwhasoo|no-domain|g7a1yh
+X|4|sulwhasoo|no-domain|n66pm9
+X|5|sulwhasoo|no-domain|1kp7anj
+X|6|sulwhasoo|no-domain|1euptn0
+X|8|sulwhasoo|no-domain|rw6t4s
+X|9|sulwhasoo|no-domain|1xqed0i
+A|1|illiyoon|25|15|3cdl,55rr,6wnl|2aa0t,31dtp,42bef|0|1ir9d6w
+T|1|illiyoon|1|B0CDPGBR6P|10|Illiyoon Ceramide Ato Concentrate Cream|1xg||n8w9,jj17,m2dw,m6ce,16msi,rqe5,1a6vh,n5z2,k0s2,qvlw,1uxoc,2ikhn,3b2vn|alarhc
+T|1|illiyoon|2|B0FPGGKFCH|1|Illiyoon Ceramide ATO Moisturizing Milky|1xf||,,,x6,1b07,1b07,3xwc,sdo,sdo,1bkv,7xh3,75iu,bx7e|gdy6is
+T|1|illiyoon|3|B0FLPNFD5L|1|ILLIYOON Ceramide Ato Concentrate Lip Ma|yj||,,,,il,ft4,qky,fy6,fy6,qm0,27tz,3zv6,3zv6|1h0ghbh
+T|1|illiyoon|4|B0DSZZKTM5|1|Illiyoon Gentle Deep Facial Cleanser Low|1as||cav,cav,cav,lpj,1enl,106k,1t50,lpo,106s,10ng,2nak,32g4,5ewo|qlrbfy
+T|1|illiyoon|5|B07NBJCLSC|1|Illiyoon Ceramide Ato 6.0 Top to Toe Was|1xg||g35,aeq,e70,g35,se0,se0,sox,sox,sox,sx9,1vhl,1ndx,24cr|1rt3bnz
+T|1|illiyoon|6|B0CD9J9WCJ|1|ILLIYOON Ceramide Ato Concentrate Gel Ma|1xf||ew,g2,fh,ey,f8,ep,dq,dl,cu,cj,bv,2err,2y1x|tmfa35
+X|2|illiyoon|no-domain|th5idy
+X|5|illiyoon|no-domain|12p4ybp
+A|1|aestura|28|25|1vjo,22bp,26us|1m560,1la5g,1oxep|1|ogrkz5
+T|1|aestura|1|B0HR2WL1G1|3|AESTURA ATOBARRIER365 Cream with Ceramid|2gw||iur4,bb93,i68w,iur4,jj9c,bjsn,z8q6,jvvf,jybd,kktv,17wg9,14wsa,166a2|1irrmg8
+T|1|aestura|2|B09BHSJQHB|1|AESTURA ATOBARRIER365 Cream Mist 10 000|1uo||2n1s,2n1s,34bx,177d,2n1s,2n1s,4vxc,2bc0,2tuo,2u2b,4waj,6zmc,6zmc|18hl64k
+T|1|aestura|3|B0F1CQ7YKD|1|AESTURA ATOBARRIER365 Korean Body Lotion|2xk||177k,ohh,ohh,177k,177k,177k,215c,17w0,17w0,16u3,2ry7,2i5a,37wi|1kd8iw3
+T|1|aestura|4|B0DSDHY1MR|1|AESTURA ATOBARRIER365 Hydro CERA-HA Kore|2mg||13ce,13ce,13ce,13ce,13ce,13ce,1r1g,11to,11to,13ch,1tks,1n0b,2am1|9pz33i
+T|1|aestura|5|B098NP8314|1|AESTURA ATOBARRIER365 Hydro Soothing Gel|1xf||yzc,yzc,yzc,1maw,29mg,29mg,2s7i,1jo6,1jo6,1cby,1cby,se3,se3|8oc95m
+T|1|aestura|6|B0FGNGVRHQ|2|AESTURA ATOBARRIER365 Hydro Essence Milk|2jo||kcw,jal,opk,123t,11pr,lde,10u9,fyq,if5,l2z,117e,1lai,1lai|zmyzkj
+X|2|aestura|no-domain|fgebym
+X|5|aestura|no-domain|yu3w3p
+A|1|mamonde|18|16|yz,rx,wv|jpk,eeo,ha1|24|1gbc62o
+X|2|mamonde|no-domain|1wb8bd0
+X|5|mamonde|no-domain|1g6f8b3
+A|1|hanyul|29|19|2er,1xs,291|209n,1ikb,1s0o|12|1na8bwy
+T|1|hanyul|1|B0FKPJBYG1|1|HANYUL Red Rice Hydrating Serum|3h0||c5k,57j,57j,1p9,fml,57j,vce,i5a,88y,8dk,ifg,axh,e1w|1g1zqg4
+X|2|hanyul|no-domain|1g79dze
+X|5|hanyul|no-domain|pth3e6
+A|1|mise|52|26|1pj7,26nj,2t45|w91c,12dvj,1diex|1|1pujp6x
+T|1|mise|1|B0H7VNMPSM|11|Mise En Scene Perfect Serum Original - H|182||70uu,3mq3,4gs1,4h6z,8oe1,85bd,fxch,685j,5pp2,8bcz,jn2v,mkmb,rynl|1jmgkzm
+T|1|mise|2|B0FLHK35YR|1|Mise En Scene Argan Oil Repair Hair Mask|1jj||,qt,msm,msm,1h6r,11zo,36er,124x,1he3,2pjt,6946,9fba,d71e|cufz3l
+T|1|mise|3|B0GPVVWMHD|10|Mise En Scene Perfect Serum Original Sha|332||qhx,gj4,pq0,w2g,1b3n,q54,20iv,1geu,1meg,1v13,3x12,47e3,5kac|1325lyd
+T|1|mise|4|B0GSVT38GD|5|Mise En Scene Perfect Serum Original Hai|1dz||,ob,22d,4tj,96l,9mj,m1h,dce,mgq,g9v,1ef2,18ta,1ml3|1dhxjkw
+X|2|mise|no-domain|blq3e2
+X|5|mise|no-domain|1mv6cpr
+A|1|iope|33|30|4ug,2er,2u9|6vx2,3133,3mf4|8|uz79ws
+T|1|iope|1|B0GMRSG6YF|1|IOPE XMD Stem III Clinical Recovery Seru|4jw||,,,27s,bb0,ftt,1290,xr0,or0,khg,1wa5,r6t,zjz|1s7t2m2
+T|1|iope|2|B0GKCPDTRB|1|IOPE Expert Retinol RX 2% Reti-Jection S|4ec||,,,26l,fl9,6oj,nip,aov,aov,fe6,1tz0,fe6,fe6|1sganmt
+T|1|iope|3|B0GTX4MGJX|4|IOPE Expert Retinol RX 1% Super Bounce S|3s4||1699,s0c,s0c,1p7,xbi,ifu,10wd,f27,gcd,hjp,10up,o9b,rr0|cj761l
+T|1|iope|4|B0BJQ86VNH|1|IOPE Expert PDRN Caffeine Shot Serum 1.0|3bg||29l9,1cyc,l7p,bf8,eop,bf8,o45,b95,1c89,exi,ovu,kma,qyo|19zqcao
+T|1|iope|5|B0GN2FYYGS|1|IOPE XMD Stem III Clinical Recovery Crea|5bo||,,,2iv,3zm,7z9,d84,7xo,7xo,7zi,imu,7zi,7zi|rpnmeh
+T|1|iope|6|B0GMRSYQP9|1|IOPE Expert Vitamin C 25% Antioxidant Se|3s4||,,,1ud,5n6,5n6,965,5i3,cu7,9ga,h0i,5o6,5o6|1aho6ho
+X|2|iope|no-domain|1s3n3x8
+X|5|iope|no-domain|7holbd
+A|1|belif|76|51|nui,jkx,nrk|nl2k,igqb,n2ef|2|4o8z5r
+T|1|belif|1|B0D1W6FWMJ|5|belif Aqua Bomb - Lightweight Hydrating|2kh||8zo4,5uyp,52qx,5px5,5o8n,4763,8a5u,57qp,59bi,4l7d,5tfh,6yw8,88cm|ney183
+T|1|belif|2|B0D5DS3MKR|5|belif Moisturizing Bomb - Daily Ceramide|2gk||589p,44ox,44ox,3zqv,41e8,28qj,5lel,2bn2,2ie7,48h4,5vyk,4ir2,6ghc|mudzhx
+T|1|belif|3|B0D8NB84XK|1|belif Aqua Bomb Cooling Eye Gel with Cer|2gw||2yvh,2b4h,2b4h,2b4h,2b4h,zmi,1o3w,1o3w,1o3w,1osk,2d3z,1i3x,23r3|13fsxwo
+T|1|belif|4|B0D5DV2VJZ|2|belif Peptide Eye Bomb Anti-Aging Eye Cr|3h9||28ef,1c8n,rc4,1c8n,1c8n,o4c,1g53,x0u,x0u,1bvr,27sx,x1w,x1w|146dvhx
+T|1|belif|5|B0F9Z1GFQK|5|belif Aqua Bomb SPF 45 Hydrating Niacina|2xk||1193,lw1,qdb,v1k,vpq,r8g,22zp,qi4,kwk,gb5,12wk,ls3,s8v|1rbijdv
+T|1|belif|6|B085JZSBJR|1|belif Aqua Bomb Overnight Mask - Hydrati|2oc||14fs,k7w,c4q,c4q,c4q,ets,iru,77y,a3x,cap,14zn,k2i,k2i|qm2swh
+X|2|belif|no-domain|zi2nxl
+X|3|belif|no-domain|1wwj9wq
+X|4|belif|no-domain|1o5bxr5
+X|5|belif|no-domain|qgqwo2
+X|6|belif|no-domain|3lofae
+X|8|belif|no-domain|llunsg
+X|9|belif|no-domain|1k6gyb7
+A|1|tfs|198|143|1b8m,1b33,1dn5|ily9,h26i,i53s|3|uyh2z0
+T|1|tfs|1|B0FBX6JYXD|4|THE FACE SHOP Rice Water Bright Foaming|x0||5q4k,3mrc,436w,2h3u,34mi,20ob,40ag,2qjs,3462,418c,6bwt,652c,6hdo|cc6hvl
+T|1|tfs|2|B0FH5F5KD3|2|THE FACE SHOP Rice Water Bright Makeup R|rg||3b1s,1wqs,3dqy,3b1s,3dqy,1wqs,3grv,2660,3cls,3amt,3hkq,371o,38a4|mfiqks
+T|1|tfs|3|B0GYCKW38S|1|THE FACE SHOP Rice Ceramide Moisturizing|18g||1gwl,155d,1gwl,155d,155d,te4,178j,uvt,uvt,uus,1773,12s4,12s4|168oytt
+T|1|tfs|4|B0DB6D3L9N|1|THE FACE SHOP Rice Water Bright Double C|208||3wjh,s3w,s3w,s3w,s3w,hsv,tnx,tnx,tnx,u2x,u2x,rax,rax|175ch44
+T|1|tfs|5|B09TQJH34Q|2|THE FACE SHOP Rice Water Bright Light Cl|159||1n2s,quq,11lf,quq,quq,g41,sst,ha3,ha3,sp0,sp0,qgs,qgs|1uxwghv
+T|1|tfs|6|B0G4XP6M55|3|The Face Shop Original Collagen Mask Hyd|1gs||5lk4,1c0p,1qpe,myq,myg,91w,kts,a7s,1njh,dzr,tez,nk7,nk7|17benbz
+X|2|tfs|no-domain|1bf9va0
+X|3|tfs|no-domain|5af628
+X|4|tfs|no-domain|11r51ey
+X|5|tfs|no-domain|dulnya
+X|6|tfs|no-domain|91kge3
+X|8|tfs|no-domain|1l4mbny
+X|9|tfs|no-domain|w7wqxy
+A|1|cnp|38|23|5d7,5bw,7dq|2vzs,2grt,3byh|2|72q21p
+T|1|cnp|1|B0DGWQXB44|8|CNP Honey Lip Butter - Propolis Lipcerin|1dq||71kk,2490,1spx,1no3,23s7,sfv,1ju0,ozn,13xp,r5e,1aox,127a,1jgh|k2v5yr
+T|1|cnp|2|B0DW455CYN|5|CNP Propolis Jelly Lipcerin - 01 Honey C|18g||2hsy,1ezs,1ac4,wg7,xlu,hyl,smc,dzz,dqz,bf1,i7f,fct,ny2|oagqtx
+T|1|cnp|3|B0H8BH5R24|1|CNP Honey Glow Toner - Propolis Treatmen|1x6||fgu,6da,6da,6da,86t,a0b,a3b,6f7,4l5,4sx,chl,azf,co9|10zhvce
+X|2|cnp|no-domain|1y1klb9
+X|3|cnp|no-domain|jan765
+X|4|cnp|no-domain|1pqygbb
+X|5|cnp|no-domain|sp7rb3
+X|6|cnp|no-domain|wr6q2u
+X|8|cnp|no-domain|1756k8j
+X|9|cnp|no-domain|9ktr8b
+A|1|vdl|8|5|9e,6l,9d|58b,322,4la|21|16xoozz
+X|2|vdl|no-domain|7msegx
+X|5|vdl|no-domain|znorq3
+A|1|hince|151|21|2w8,23d,2px|1l85,12tr,1eyk|24|8xr8ej
+T|1|hince|1|B0C5WY3BKZ|13|hince True Dimension Radiance Balm Korea|1nj||sw5,ai6,67j,6g3,8sb,bvo,1d2a,ft7,d7m,gn7,115w,m7j,vvf|1f5x78y
+X|2|hince|no-domain|9an1dl
+X|3|hince|no-domain|1a3n116
+X|4|hince|no-domain|11dji5t
+X|5|hince|no-domain|aoxde
+X|6|hince|no-domain|mwe73q
+X|8|hince|no-domain|5gitwg
+X|9|hince|no-domain|152qher
+A|1|ohui|12|10|5g,4v,52|ai8,5lg,5yg|72|1ir7a9m
+X|2|ohui|no-domain|1ulvm3p
+X|5|ohui|no-domain|3vhplc
+A|1|whoo|9|8|3x,4d,4l|cgm,bam,brf|80|1l85ilf
+X|2|whoo|no-domain|1bl12ch
+X|5|whoo|no-domain|o0alhw
+A|1|sum37|12|7|bb,gr,jm|arj,h49,ixf|41|40tjkj
+X|2|sum37|no-domain|nx0ajy
+X|5|sum37|no-domain|wwxyqt
+A|1|cremeshop|481|420|jng,k5f,mbe|5oj1,5pz9,6e7r|33|g014b8
+T|1|cremeshop|1|B0FT6QQYSP|1|The Creme Shop Miffy Perfect Travel Make|15o||gzr,7d3,arg,gzr,gzr,68b,h3u,9oz,h3u,h49,h49,hd0,hd0|1tfp6qn
+X|2|cremeshop|no-domain|duas0f
+X|5|cremeshop|no-domain|of7rx3
+A|1|physiogel|27|22|505,4yz,60j|3cbt,30td,3oib|4|1ba8ljk
+T|1|physiogel|1|B0B9ZPD1J2|2|PHYSIOGEL Daily Moisture Therapy Hydrati|1un||xv6,xdz,11ff,yqg,yqg,k76,y0h,j7d,mfz,y0h,wmi,u40,1b52|9mv6ih
+T|1|physiogel|2|B0CX86YKWD|3|PHYSIOGEL Calming Relief Redness Relievi|1un||12ex,ibe,k42,h3x,h3x,cb4,l9f,eh6,d8q,gck,w30,u3h,u3h|1ojezd1
+T|1|physiogel|3|B0HMW4C4CD|1|PHYSIOGEL Daily Moisture Therapy Face Bo|1xf||clq,ax8,ea8,ax8,ax8,5vr,egf,8o9,8o9,8ny,efw,daz,gup|1mxqgnr
+X|2|physiogel|no-domain|16hqsnz
+X|5|physiogel|no-domain|1usvah3
+A|1|drgroot|45|41|2ebh,2k57,2lrx|26716,24ycn,26yar|4|1jlzr1w
+T|1|drgroot|1|B0H7Z5YN74|4|Dr. Groot Hair Thickening Shampoo Korean|2jo||atjw,aojz,am21,aw1u,bjsd,5r9p,hysg,axn4,av40,hs5w,p6xy,p0bp,qb1j|1nvalc4
+T|1|drgroot|2|B0HLN8HYZ5|2|Dr. Groot Miracle in Shower Moisturizing|2jo||aikq,aikq,aikq,aikq,3ut7,35km,a7xu,a7xu,a7xu,ak3c,hsnw,gd1k,gd1k|11g1m8z
+T|1|drgroot|3|B0DK263J67|1|Dr. Groot Hair Thickening Conditioner Fo|2fc||ah6e,ah6e,ah6e,ah6e,ah6e,4jfz,9wy0,9wy0,9wy0,ae6u,hbne,fes8,fes8|16qk47j
+T|1|drgroot|4|B0DK22L979|1|Dr. Groot Award-Winning Hair Thickening|208||8ao5,8ao5,8ao5,595p,45c3,31ig,8a9i,8a9i,8a9i,89su,4or5,7oyu,7oyu|i9z83p
+T|1|drgroot|5|B0DLCQZ85Y|1|Dr. Groot Thickening Shampoo Conditioner|4u6||,,,,,,5vg3,4nqm,569h,59k2,7fvi,6c8q,67ui|1ew6jg9
+T|1|drgroot|6|B0FY722KL2|1|Dr. Groot Scalp Exfoliating Detox Water|2jo||gg4,bdx,gg4,11ye,o1e,dx0,1266,lmp,1266,11iu,1qje,yvu,1m52|1vco2t9
+X|2|drgroot|no-domain|cknus4
+X|5|drgroot|no-domain|sp736n
+A|1|aromatica|62|43|mfm,m69,nrz|dp6n,bwki,dbbw|3|1xu9uf
+T|1|aromatica|1|B0GHR6KTSZ|2|AROMATICA Root Enhancer Rosemary Water f|10y||5niz,2x2o,3ksl,3cul,5sto,3abd,5zr9,657t,3mbd,3zgl,6qt9,5lbp,5zp0|1lwumjl
+T|1|aromatica|2|B0GYRQ4PQB|1|AROMATICA Overnight Rosemary PDRN Scalp|28k||,,,,,,15o,5wn,zfu,yl8,1lnd,1cxt,1cxt|6762pl
+T|1|aromatica|3|B0CNM5Z68Q|5|AROMATICA Rosemary Scalp Scaling Shampoo|1ek||14hk,10b5,14hk,14hk,zmh,12uc,14wf,136d,14wf,16j6,1dfj,19lt,1du5|jjeg29
+T|1|aromatica|4|B0BBLGTHPK|6|AROMATICA Rosemary Scalp Scaling Shampoo|3qq||ut0,pu3,xu7,hl0,qkf,huk,12rs,sgj,tam,vcr,1a9x,14tv,1pz0|11cf6t2
+T|1|aromatica|5|B0BYMXJJ75|2|AROMATICA Rosemary Scalp Scrub 5.82oz /|168||9sy,6bo,n5l,l2w,ffc,e0q,pq9,cv5,bet,puj,puj,mbz,omw|8uuvgf
+T|1|aromatica|6|B09B2599B7|2|AROMATICA Organic Aloe Vera Gel (10.14oz|pa||bm0,7sc,685,a1u,b6l,b6l,l0w,l0w,9c6,9v5,b1d,87y,96u|wy4lj
+X|2|aromatica|no-domain|d3bbrf
+X|3|aromatica|no-domain|1d3lrdh
+X|4|aromatica|no-domain|1o89jf1
+X|5|aromatica|no-domain|jn1kib
+X|6|aromatica|no-domain|h5o7ao
+X|8|aromatica|no-domain|1u2awxs
+X|9|aromatica|no-domain|vkd5ge
+A|1|ts|19|6|5k,56,53|1sl,1vt,1un|26|al3w7g
+A|1|rejuran|50|33|uyj,o6b,twt|10a32,qmol,xkxl|2|1o7b58j
+T|1|rejuran|1|B0HKNHZZYW|9|REJURAN Turnover Ampoule c-PDRN Face Ser|40g||m8nl,ae9s,c545,9i29,eogn,bq1l,jwts,agdu,9f28,9pog,lujw,f1an,jsbb|1eh51p1
+T|1|rejuran|2|B0GS97KS4P|6|REJURAN Turnover Mask c-PDRN Face Mask 5|1rw||1bhw,vll,ti3,1btk,1a8d,1fzr,17yn,14dy,26b2,22nc,4h2j,2vbs,3c6d|4vug9k
+T|1|rejuran|3|B09GW8TLWG|1|REJURAN Nutritive Cream c-PDRN Rich Hydr|460||12pi,qhg,qhg,uk5,uk5,ymu,1hti,uhx,uhx,w1w,1kk9,1j00,1j00|puss4e
+T|1|rejuran|4|B0F93NZBKD|1|REJURAN Recover Lifting Ampoule c-PDRN F|9yc||1h66,o63,o63,o63,o63,o63,18e0,ons,ons,nq5,1g73,13he,1c99|1ncay60
+T|1|rejuran|5|B0FPFYMMNT|4|REJURAN Active Cream Enhanced DOT c-PDRN|38o||u23,ede,4wu,d75,j5q,mm3,6at,rbg,o3q,leg,11fk,vq9,1e9l|1jqezqm
+T|1|rejuran|6|B0FSKSBRT2|1|REJURAN Pore Tightening Toner Pads PDRx|28k||,,,12n,7ny,7ny,kid,g6x,wdu,jq0,v52,tgf,tgf|2mhkus
+X|2|rejuran|no-domain|kdbzn7
+X|5|rejuran|no-domain|x8uig
+A|1|biodance|54|27|boma,c759,dgof|6x7do,6f326,70iaw|0|qevyj1
+T|1|biodance|1|B0FPMN9D69|7|BIODANCE Bio-Collagen Real Deep Mask for|18g||3cq7z,2kev2,2kev2,24s3y,2c22g,286x2,2r524,23cas,2br6a,2b0im,2ying,2jp2z,2qwcb|1vac5io
+T|1|biodance|2|B0H1RDP1NS|3|BIODANCE Hydrogel Eye Patches for Under|1gs||,a6,3td8,3td8,j2wx,j2wx,1mduo,15l8a,1gag2,1hfur,2deni,24aj0,28nh0|1t2tko2
+T|1|biodance|3|B0GVY1ZX7W|3|BIODANCE Collagen Peptides Jelly Serum M|144||,,,19h,ccpc,ccpc,lfrc,f6nv,etst,b3d6,j9wd,e79c,hvav|168ru3t
+T|1|biodance|4|B0FPBYW22N|4|BIODANCE Firming Collagen Peptide Face S|152||8d28,4enz,7v5o,4uu0,5e90,37ra,5bqx,3cgq,4un6,415i,78b9,6aya,6etk|lqnb5l
+T|1|biodance|5|B0HDCXLGKN|4|BIODANCE Caviar PDRN Eye Cream 1.01 fl.o|1b7||,,,,,,,2bx,19om,1dho,7rfg,87cn,9bmd|1b1cojr
+T|1|biodance|6|B0DDYSLHC1|5|Biodance Collagen Gel Toner Pads Pore Mi|1cr||9q8f,573n,4qhe,3xdx,5ay9,358d,4x3n,2sxn,4guf,3qfx,58ra,4q6b,5fxo|1m80h1f
+X|2|biodance|no-domain|6w1xsg
+X|3|biodance|no-domain|yvjtau
+X|4|biodance|no-domain|17jva85
+X|5|biodance|no-domain|1x8vz5v
+X|6|biodance|no-domain|nx8pvt
+X|8|biodance|no-domain|m4mzji
+X|9|biodance|no-domain|bu2l9k
+A|1|clio|225|52|19vw,14qh,1avq|la5v,g65l,jgmk|4|1qz254c
+T|1|clio|1|B0H5VQK7RH|12|CLIO Kill Lash Superproof Mascara Waterp|15e||4j2v,48ul,34bf,35v0,3nrk,4fdf,5thh,3gek,450q,4ck6,9ld4,7qw1,8foa|1ub7xjx
+T|1|clio|2|B0CYT4MH2V|15|CLIO Pro Eye Palette Air 12-Color All Ma|25r||vgm,ta1,p3q,ckc,hu3,s7w,1fef,p6a,i74,1e7u,1cih,1fs7,2a52|cwupch
+T|1|clio|3|B0C72LG95X|13|CLIO Kill Cover Mesh Glow Essential Cush|1xg||1s1c,1aue,13ap,124u,17ht,10tt,qtn,9ds,mxe,vtz,1viw,190b,206j|1nvec54
+T|1|clio|4|B0DL5PBZMQ|9|CLIO Sharp So Simple Waterproof Pencil L|ua||ivu,igt,g98,l4h,nje,tny,vby,k1k,nzx,qhg,1eg2,191j,1bo1|vxlqyi
+T|1|clio|5|B09SNSMC8W|8|CLIO Extreme Gelpresso Pencil Eyeliner G|15n||q5c,etd,goe,fre,hk9,7mx,kr0,cti,efi,oad,1ggm,10xa,11w6|bujikh
+T|1|clio|6|B0GRY3FJ82|5|CLIO Muse Master Eyeshadow Palette Korea|1xg||,,,f5,5l1,ck8,dtt,a0l,bx2,m74,1g46,ujf,16wq|1r9ev12
+X|2|clio|no-domain|1xw4d28
+X|3|clio|no-domain|nqkxwx
+X|4|clio|no-domain|1aqmric
+X|5|clio|no-domain|1p1q39
+X|6|clio|no-domain|d9qwfb
+X|8|clio|no-domain|497vnw
+X|9|clio|no-domain|18qm3dp
+A|1|peripera|293|59|lqb,jig,oqk|6g59,5b6g,6r0e|4|19vtiz5
+T|1|peripera|1|B0BSPDF7T4|96|Peripera Ink The Velvet Lip Tint Highly|ri||3hic,19ha,17a9,14yg,1lav,1ns6,1g64,19nb,18so,1iwd,2u2f,21gp,2nle|7gqjxd
+T|1|peripera|2|B0GN5XTWMN|33|Peripera Mood Glowy Tint Watery Glow Fin|pa||19vj,l0w,j4k,ius,tge,obz,t6p,ig6,z1v,116b,1h4r,1k4p,207s|kocsas
+T|1|peripera|3|B0F24797WY|11|PERIPERA Speedy Skinny Brow Mascara (02|zu||,xp,og,42t,2q6,b2c,d45,b6r,bei,d56,qyq,ogu,tlk|ri18sv
+T|1|peripera|4|B0DP6YFW51|8|PERIPERA Speedy Skinny Brow (09 Taupe Br|ru||aw6,9c4,9c4,7yy,9cq,9ri,b7e,9ha,9nw,b07,ldj,e2f,g5x|10ddm82
+T|1|peripera|5|B0BG1ZWDGG|22|Peripera Ink Peel Off Lip Stain - Long L|18f||157d,lsd,af4,6z3,d0v,p69,7ti,6d8,74j,5s7,ay6,70h,70h|1fuowyw
+X|2|peripera|no-domain|13m9p15
+X|3|peripera|no-domain|1te5prz
+X|4|peripera|no-domain|310u24
+X|5|peripera|no-domain|uy95ka
+X|6|peripera|no-domain|1hb92g0
+X|8|peripera|no-domain|1og51vr
+X|9|peripera|no-domain|1gd6j5t
+A|1|goodal|50|24|cma,bww,db5|83pf,6nut,7fu9|2|1sp0o67
+T|1|goodal|1|B0HDBF49VG|8|GOODAL Vitamin C Dark spot brightening S|1ou||4fdv,2t5x,1lv7,2bso,2iy2,2l4l,3tph,2q2z,1xfr,2ub6,4mho,3p02,48h6|op6doe
+T|1|goodal|2|B0GW8N7FGH|3|GOODAL Vitamin C Eye Patches - Hydrogel|1gi||15ax,hp9,mif,yy1,kyt,mif,11rp,lq3,lq3,1213,1213,woe,woe|wfy7tp
+T|1|goodal|3|B0GR96P5M8|4|GOODAL Green Tangerine Vitamin C Cream [|1uo||9r5,80z,70m,d9e,d9e,d9e,ic0,bac,bac,dd9,ucf,p46,p46|19ggx4q
+T|1|goodal|4|B0GW79KBDT|4|Goodal Green Tangerine Vita-C Dark Spot|1rw||axq,5w0,5w0,995,7kk,u4p,q0y,qe9,hho,jnp,jdp,goj,l2p|1ec2uur
+X|2|goodal|no-domain|1guvx90
+X|5|goodal|no-domain|qjr2wg
+A|1|atopalm|31|22|d4m,buh,g0b|82ht,6qxw,96dc|8|18j6pc5
+T|1|atopalm|1|B0HCYYRYN2|3|ATOPALM MLE Eczema Cream 2.2 fl oz (65ml|st||4byj,1aiz,1iru,15nr,1b5o,1o9q,3eux,1qn1,1nkq,18hp,2tyq,29ve,3jmv|bdhq5s
+T|1|atopalm|2|B0GS4RFFHC|4|ATOPALM MLE Lotion 300ml 10.1 Fl Oz for|2am||sbh,jv9,jq2,ec7,ch5,ch5,nyb,d4f,foe,g6l,w3m,10vy,1d9z|1b0hzeh
+T|1|atopalm|3|B0HDRQFHJL|3|ATOPALM Tok Tok Facial Sun Pact SPF43 PA|14t||caz,266,6ij,lpq,lpq,caz,1npc,ocz,efa,bxe,vfz,f61,kfu|d6e91t
+T|1|atopalm|4|B0GSWMVZH5|1|ATOPALM MLE Eczema Cream 65ml and 160ml|3kj||,,,,,,1any,nv5,r3q,jx6,jrm,hxk,gmu|bnrzkc
+T|1|atopalm|5|B09L4S4ZL3|1|ATOPALM Panthenol Cream Deep Hydration F|1un||320,320,53b,b7b,b7b,74n,cax,7tv,a2e,7wc,lfr,gbg,sso|1astpql
+T|1|atopalm|6|B01J3ETT0U|1|ATOPALM Top to Toe Baby Wash Shampoo Sul|16q||mz,mz,398,4k4,4k4,398,8iy,4la,5wi,63g,kbh,hp3,hp3|1b90xe7
+X|2|atopalm|no-domain|1y02g9k
+X|5|atopalm|no-domain|1emh7df
+A|1|zeroid|22|18|3kl,5z9,7td|2irb,3nng,4suu|11|11uyq07
+T|1|zeroid|1|B0C4FRSKYY|3|ZEROID Intensive Cream 2.7 fl oz (80ml)|1g2||h2d,4vu,glu,eni,glu,aqu,r3f,djq,fcr,fzj,s7n,1bov,1z7p|15r8adu
+T|1|zeroid|2|B0GRTXT92X|2|ZEROID Soothing Cream 2.7 fl oz (80ml)|19t||am3,4hr,am3,8te,8te,4hr,dbz,74d,8xw,986,fmv,kqo,uwn|129vfjh
+T|1|zeroid|3|B0793KTZS7|1|ZEROID Foaming Cleanser 8.1 fl oz (240ml|12v||26u,26u,3nf,3nf,3nf,26u,53a,53a,6jn,5bh,6u7,lqi,lqi|13xkxdd
+T|1|zeroid|4|B0D6QXVK3D|1|ZEROID Richenic Cream with Urea 10% 2.0|10x||dpo,6hu,c9p,9ds,atq,6hu,96s,6d0,6d0,51j,7x9,asc,c84|1pdsvun
+X|2|zeroid|no-domain|1gcm1nu
+X|5|zeroid|no-domain|py1l72
+A|1|realbarrier|28|22|228,26o,2gf|1cwu,1bij,1hmy|21|1p6uo35
+T|1|realbarrier|1|B0HD9VJFYL|2|Real Barrier Extreme Cream 1.7 fl oz (50|1kq||sqz,cgi,sqz,gai,i7h,aji,ii2,cnq,czu,emn,z2i,ven,y5e|1woray5
+X|2|realbarrier|no-domain|15qb66t
+X|5|realbarrier|no-domain|1qe6chn
+A|1|centellian24|111|67|3pck,39e8,43v0|36ue1,2aowl,2wc2m|2|mqe5hy
+T|1|centellian24|1|B0HG9V9YSD|3|CENTELLIAN 24 Madeca Cream Time Reverse|1b9||zv72,skkd,tl0q,j911,pj7d,axy1,itxk,cpum,hycw,vo36,1d0gy,13zh7,1bz5i|1tv6j4o
+T|1|centellian24|2|B0HKHR8LLK|2|CENTELLIAN 24 360 Shot PDRN Firming Eye|1fq||12b,5cv,kcw,i7r,1hko,1hko,8nt0,8nt0,8nt0,dzdj,jkq5,amhv,gll7|14e4d1p
+T|1|centellian24|3|B0HN6NPB3N|3|CENTELLIAN 24 Expert Madeca Cream Active|1og||9pr,1xe5,2p5e,48nx,50f6,48nx,bia6,61cl,4ku1,ci2i,j9mk,b364,gvhw|13swr97
+T|1|centellian24|4|B0HN6VBVXT|3|CENTELLIAN 24 Madeca Time Reverse + Acti|3ao||,,1xu,dut,1ndr,1ndr,3nya,1kju,38vx,6bvz,8ir5,81b5,81b5|1wptn6n
+T|1|centellian24|5|B0HBWPL9PQ|2|CENTELLIAN 24 Madeca Cream Time Reverse|1pg||,,1ej,35ut,2gjz,2gjz,3hqt,280p,45bf,1eru,62uz,3di6,3wuk|qsp618
+T|1|centellian24|6|B0GRTZ6F7X|7|CENTELLIAN 24 Madeca Vitamin 15+ Glowing|2p8||,,,5bi,7if,5mv,8d5,8d5,8d5,7mj,2dco,nue,q6v|ja1fd3
+X|2|centellian24|no-domain|zfklf5
+X|5|centellian24|no-domain|lttibq
+A|1|vt|117|78|2nu1,2q25,3ccm|1jcsu,1i43c,1uyxz|1|1rav671
+T|1|vt|1|B0GGQMYLXM|1|VT COSMETICS PDRN Reedle Shot Spicule Ha|1xg||,,x0,4of,aai,8f5,1aao,3cdc,2bc0,7o3l,cs5z,gbxa,kzwi|xftz1e
+T|1|vt|2|B0D7977KNQ|4|VT COSMETICS Reedle Shot 100 CICA Spicul|1ta||i4zl,bgsk,8ugu,8dbg,8dbg,5y7q,fj38,8knj,80q1,66qn,d9gp,6z4h,92dl|1mt5v26
+T|1|vt|3|B0H3KBZ3D5|2|VT COSMETICS PDRN Reedle Shot Eye Cream|1uo||,,2ai,m10,1i5u,1b59,5zg9,3sw7,3sk9,5dxy,6d5g,86y7,8nk9|p4as9e
+T|1|vt|4|B0CYZSN6DF|7|VT COSMETICS CICA Daily Soothing Mask 30|1mc||d4x7,2xz0,393i,5gup,4pc8,2kwx,50nr,3gkv,3uw0,42m7,5paf,5ewb,65u7|1l2kagg
+T|1|vt|5|B0CRKPZ9PQ|1|VT COSMETICS PDRN 100 Essence Intensive|208||89h4,3kwm,312o,3kwm,3kwm,2h8r,4uoh,3bin,3bin,33aj,4inp,3xzt,6yku|1l397ib
+T|1|vt|6|B0FCMH43M9|1|VT COSMETICS PDRN Capsule Cream 100 1.69|1e0||1w41,1gz5,1gz5,1gz5,1gz5,11u9,2vj3,2hq5,23x7,1i45,265z,24n6,24n6|1mer69s
+X|2|vt|no-domain|dxsd12
+X|3|vt|no-domain|1cm1hfk
+X|4|vt|no-domain|1kbmudc
+X|5|vt|no-domain|oegieu
+X|6|vt|no-domain|c35xbh
+X|8|vt|no-domain|1q5xdgt
+X|9|vt|no-domain|york0r
+A|1|eqqualberry|49|38|6w1h,6o3j,77bj|4lfsk,41ia7,4cem3|0|1ydcrsu
+T|1|eqqualberry|1|B0H5VCY63D|3|EQQUALBERRY NAD+ Peptide Boosting Facial|1xf||kmf1,3fqi,3w8g,3w8g,6vh0,3w8g,ln60,n8op,wuzd,w9qm,1iowz,1awzh,1ezo1|lnb8y
+T|1|eqqualberry|2|B0GVN7XK5F|2|EQQUALBERRY NAD+ Peptide Boosting Firmin|207||1is,a0r,hb4,hpp2,mrw8,iczj,ljb4,fmyo,kn7k,kg6q,119en,17iwc,1bqio|1urofk9
+T|1|eqqualberry|3|B0H2H3PJKZ|3|EQQUALBERRY Vitamin Illuminating Serum f|1cl||twvg,xwgg,1dusf,1dusf,1dusf,xwgg,1sc81,qyjl,r2ba,pxr5,pxr5,h81j,i4ln|vhgltm
+T|1|eqqualberry|4|B0HGQ4XLMG|2|EQQUALBERRY Bakuchiol Plumping Serum Por|1cl||6o2g,3c18,6o2g,6o2g,3c18,2g0w,3lz6,17bq,1onm,6voo,mjl1,hlei,hlei|1hgh5zx
+T|1|eqqualberry|5|B0H75B6Z8J|1|EQQUALBERRY NAD+ Peptide Boosting Serum|50k||,,,,,,,1te,3lrj,7r83,5orj,ah6,ah6|xyyemq
+T|1|eqqualberry|6|B0GVN8V6TL|2|EQQUALBERRY Vitamin Illuminating Cream f|1ej||c07b,77bl,gt31,llyr,77bl,8ius,5p92,3fy8,3poh,2upt,42te,52je,5i8y|ghyz9j
+X|2|eqqualberry|no-domain|1k2amoi
+X|5|eqqualberry|no-domain|1gd0ykc
+A|1|celimax|55|49|5p1m,5je6,68sn|384dd,2s6e0,38gg0|0|1ra1pvp
+T|1|celimax|1|B0HBW3N3S9|3|celimax The Vita A Retinal Shot Tighteni|1b8||vzc7,nm8k,17nkv,xjnn,tjlz,ohnd,1bovi,1uzq3,1bwp6,10xw4,1tkan,1mdt0,1rolc|1w3f97d
+T|1|celimax|2|B0HSX2VJYZ|1|CELIMAX PORE+DARK SPOT BRIGHTENING CREAM|1p3||6h48,43n3,6h48,asj2,asj2,asj2,60bi,a0j6,a0j6,8r3r,fr6r,en30,hw7o|11oqd0f
+T|1|celimax|3|B0GS97T2MV|1|celimax The Vita-A Retinal Shot Tighteni|1rw||,,,,,,13h,2sq9,9bri,8efi,e01u,7f0i,cd0u|1f0k3s8
+T|1|celimax|4|B0GZNCHQX3|1|celimax TXA Body Clarifying Pad Body Exf|1xg||,,,,,tx,16mq,73sc,73sc,33yx,76e3,3cff,48jj|1ttrnxq
+T|1|celimax|5|B0DK4WKPZW|1|celimax The Vita A Retinol Shot Tighteni|1dp||3jiy,16ib,1nig,2lip,32it,24ik,3rz5,3rz5,3dnv,2j13,3p1l,5esi,5esi|1qgig6x
+T|1|celimax|6|B0GY14XSSW|1|celimax Pore+Skin Clarifying Daily Sunsc|1mc||,,,,sl,2fh,nt3,13oh,13oh,11tt,1gyj,1brv,1pf9|3jj3yn
+X|2|celimax|no-domain|r7pg49
+X|5|celimax|no-domain|b5798y
+A|1|dralthea|75|58|75d5,71d9,8lc1|4umq3,45515,57x4l|1|1804q7d
+T|1|dralthea|1|B0FKSWWK4R|5|Dr.Althea 345 Relief Cream 1.69 Fl Oz (V|1rr||1bakh,109vh,11pew,15dlo,13lax,zez3,2302b,1hp9c,1gksm,196pa,2skhl,1zb4d,2no4l|1ngxqbx
+T|1|dralthea|2|B0GR4XCVQS|3|Dr.Althea 147 Barrier Cream 1.69 Fl Oz (|1rc||3kam,4416,30k2,25lv,3rnq,30ka,5p6g,5no7,8xux,8n1q,du2n,hx2x,i48f|197lvg8
+T|1|dralthea|3|B0G4W2FT6S|1|Dr.Althea 345 Relief Cream Mist Duo Kore|2j7||19e,253i,253i,253i,4pm3,1a9b,5f91,73bt,69af,c0t9,c0t9,7rq0,c9o0|1t60qnq
+T|1|dralthea|4|B0FMWQPD5H|2|Dr.Althea 345 Relief Cream Mist Korean V|1b0||2bf1,2bf1,34pn,4obn,4zzr,3v11,7mj2,7a8a,7a8a,7la5,bnxb,aty7,et75|1qk5dez
+T|1|dralthea|5|B0CY51CWSW|2|Dr.Althea Vitamin C Boosting Serum Korea|1kg||73bk,3lbz,4jdi,74zr,4696,3jns,7hga,4osr,7f86,45ol,6zo0,6orz,6orz|1d62lfy
+T|1|dralthea|6|B0GP6MHRGT|1|Dr.Althea Lash Boost Serum 0.30 Fl Oz Ko|1g8||,,,je,26t,26t,6i5,ca9,lof,1e9t,2ld2,5vt0,5vt0|13h9suq
+X|2|dralthea|no-domain|jjb480
+X|5|dralthea|no-domain|1adwd6b
+A|1|romand|294|98|gnh,e78,gqp|8567,78eb,8k6l|7|6qtnj2
+T|1|romand|1|B0GG7CKRPK|5|rom nd Volume Hack Trio 3 Step Plumping|2mg||3uy,19xq,1w98,2638,1xkk,1hu8,1grw,16m2,10js,17oy,1zm4,2d36,2k68|4il4lg
+T|1|romand|2|B0G6DGT3JZ|39|rom nd Juicy Lasting Tint Glossy Lip Tin|18f||e40,bv6,tbn,wne,wef,ty4,17ln,16z4,xlk,xlz,162w,pwq,vif|18247y4
+T|1|romand|3|B0CSNDMBKD|14|rom nd Glasting Color Gloss Plumping Lip|yf||39s,9ne,bud,bud,dca,dsi,qgq,pcw,kbj,udo,10kc,uhr,zqj|g0xopf
+T|1|romand|4|B0HLMZ9N6Y|15|rom nd Better Than Palette Eyeshadow Pal|1vv||b0b,5n9,85h,9k0,dr0,73p,cfj,7pi,cia,ihk,hlr,klf,zqi|nscv39
+T|1|romand|5|B0HQD25SZQ|15|rom nd Glasting Melting Balm Tinted Lip|12w||bxp,e5h,euy,i9e,jnu,fys,jpv,jx0,gx1,hgp,q13,cxt,iy2|o2zknu
+T|1|romand|6|B0GZ5B2NVZ|9|rom nd JUICY FLASH LIP OIL 08 RASPBERRY|15o||,,,,,2zc,8e3,ba9,cfx,bv3,e6f,fbo,ghc|43ox1g
+X|2|romand|no-domain|6csyl2
+X|3|romand|no-domain|1xah5o7
+X|4|romand|no-domain|6tj6vn
+X|5|romand|no-domain|1wqxvn6
+X|6|romand|no-domain|847aj4
+X|8|romand|no-domain|188kux
+X|9|romand|no-domain|1t9tp4o
+A|1|manyo|43|33|15mk,11f5,13me|ipog,frd4,gknt|1|1wafewp
+T|1|manyo|1|B0CJBY28XJ|6|MANYO Pure Cleansing Oil Makeup Remover|1ay||799j,2ldd,3i7d,394d,5mh7,3lr5,58ji,58ji,58ji,59zl,9ew4,8gmo,8gmo|12gtnqp
+T|1|manyo|2|B0HTJ72P31|2|MANYO Galactomy Enzyme Peeling Gel Gentl|12w||17nm,17nm,17nm,xyd,1hcv,17nm,y10,y10,17r0,1v21,2qsn,1zeu,2j1s|5rt1au
+T|1|manyo|3|B0GGH9DCKK|1|MANYO Glutathione 7 Dark Spot Serum Radi|1ja||,,,kl,li4,li4,yu6,1cru,1cru,1b8x,1oqw,1o69,1o69|1drwjqd
+T|1|manyo|4|B0GGGJJQZX|1|MANYO Glutathione 7 Dark Spot Serum Patc|16s||,,,hs,cp6,mes,1vqr,1got,1got,1qy9,1cyn,z37,z37|13mtx41
+T|1|manyo|5|B0CTQJGRBG|3|MANYO Pure Deep Cleansing Foam Blackhead|zu||x76,jx3,gou,gou,rtf,gou,s6y,hxh,hxh,qc7,vq3,ml7,ml7|1h328ey
+T|1|manyo|6|B08DTTL17D|1|MANYO Bifida Night Serum Barrier Care Hy|1gi||cfo,fr2,e3d,ovd,ovd,fr2,mlr,ebe,mlr,cmj,ma3,ktl,ktl|107o2vq
+X|2|manyo|no-domain|ai9kbh
+X|3|manyo|no-domain|192v59a
+X|4|manyo|no-domain|10bo8wl
+X|5|manyo|no-domain|1gy2ja
+X|6|manyo|no-domain|o3emz6
+X|8|manyo|no-domain|6n729w
+X|9|manyo|no-domain|141odtz
+A|1|tonymoly|318|120|1c4x,1hv8,1nnk|gyq6,hgw5,k1pn|5|15ii3ey
+T|1|tonymoly|1|B0HBQPRC9J|47|TONYMOLY Midnight Meows Halloween Fall S|b4||40t5,1fwv,1wxm,1n39,1nw1,16gs,1je2,1m86,20b4,27c8,5f8j,2q98,382s|qkevau
+T|1|tonymoly|2|B0FRG6YB4F|3|TONYMOLY Korean Blackhead Sebum Remover|yq||7uhu,2b5i,2fxw,2o1r,2l9v,1lwl,2i8c,1txc,23qy,1m4f,2obp,4338,4chy|uihiu4
+T|1|tonymoly|3|B0H1DVKCHC|4|TONYMOLY Plump-kin Pumpkin Retinol Under|1jv||f60,dzh,eb6,d51,eu9,9ot,bnp,9xh,f9h,ttb,1uan,r4d,12qr|e3cct5
+T|1|tonymoly|4|B0FFNBZXHW|5|TONYMOLY Wonder Ceramide Mochi Milky Ton|1ko||12cq,j9q,qml,wxf,10r1,y3z,155i,kkn,yrm,o1x,1675,15ko,18gb|rtdq0l
+T|1|tonymoly|5|B0F6SZ8268|21|TONYMOLY x Squishmallows Korean Sheet Fa|xc||29al,afg,azu,z7q,y21,d6a,b75,8et,8by,c2n,mbo,1mtf,1xiq|1tjus4h
+T|1|tonymoly|6|B0FRGFSXFP|2|TONYMOLY I'm Rice Enzyme Cleanser - Rice|15o||grr,fcm,fcm,fcm,fcm,fcm,f73,f73,pbt,nws,xh3,naw,wmg|jvhakz
+X|2|tonymoly|no-domain|1anfh6q
+X|3|tonymoly|no-domain|1kyg6tg
+X|4|tonymoly|no-domain|c7ljpz
+X|5|tonymoly|no-domain|kd4p5d
+X|6|tonymoly|no-domain|1s1daqj
+X|8|tonymoly|no-domain|1yt5ypo
+X|9|tonymoly|no-domain|16timre
