@@ -1,10 +1,14 @@
 {
  "네이버 쇼핑인사이트": {
-  "t": "2026-12-06 05:59",
+  "t": "2026-12-07 05:34",
   "msg": "인증 실패(쇼핑인사이트 권한 없음) legacy 401 {\"errorMessage\":\"Scope Status Invalid : Authentication failed. (인증에 실"
  },
  "B/L 선적": {
   "t": "2026-12-06 12:29",
   "msg": " · company/samyang-america: HTTPError HTTP Error 403: Forbidden; company/nongshim-america: HTTPError HTTP Error 403: Forbidden; supplier/nongshim: HTTPError HTTP Error 403: Forbidden (종료코드 1)"
+ },
+ "디시 글수": {
+  "t": "2026-12-07 05:20",
+  "msg": "전부 실패: 제우스 글 없음(id 확인); 컴프야 글 없음(id 확인); 아이온2 글 없음(id 확인); 리니지클래식 글 없음(id 확인); 아스트라에 오라티오 글 없음(id 확인); 도깨비의세계 글 없음(id 확인); 탑툰 글 (종료코드 1)"
  }
 }
