@@ -347,7 +347,7 @@ GOOD = {"성장 가속": 3, "반등 중": 2, "성장 둔화": 1, "하락 지속"
 
 
 # 브리핑 글에 쓰는 말 — 가속·둔화·반등은 헷갈린다(2026-11-23 사용자) · 3달은 앞 숫자(%p)가 말하고 이건 최근 1달 방향만
-QP = {"성장 가속": "1달 비중도 ↑", "성장 둔화": "1달 비중은 ↓", "반등 중": "1달 비중은 ↑", "하락 지속": "1달 비중도 ↓"}
+QP = {"성장 가속": "MoM 비중도 ↑", "성장 둔화": "MoM 비중은 ↓", "반등 중": "MoM 비중은 ↑", "하락 지속": "MoM 비중도 ↓"}
 QI = {"성장 가속": "🟢 가속", "성장 둔화": "🟡 둔화", "반등 중": "🔵 반등", "하락 지속": "🔴 하락"}
 
 
@@ -655,7 +655,7 @@ def concl_html(d, R, S, pick, GV, prev_all, notes, names, hit=None, ko=None):
     넘으면 제품을 하나로, 그래도 넘으면 제품을 뺀다 · 이유가 넘으면 뺀다. 고친 것은 [검토] 로그."""
     SA = R.get("all") or R.get("sum")
     m3 = gbase(SA)
-    L = ["<p><b>#결론</b>" + (f" · 시장 3달 {pctg(m3)}" if m3 is not None else "")]
+    L = ["<p><b>#결론</b>" + (f" · 시장 QoQ {pctg(m3)}" if m3 is not None else "")]
     REGL = (("미국", "us"), ("유럽", "eu"), ("일본", "jp"), ("캐나다", "ca"), ("틱톡샵", "tt"))
     for i, k in enumerate(pick[:3], 1):
         r = S[k]
@@ -663,8 +663,8 @@ def concl_html(d, R, S, pick, GV, prev_all, notes, names, hit=None, ko=None):
         q0, q1 = (prev_all or {}).get(k), r["q"]
         ph = QP[q1]
         dp = (r["s"] - r["sp"]) * 100
-        l1 = (f"{i}. <b>{nmc(d, k)}</b> 판매 {pctg(g[1])}"
-              f" · 비중 {shp(r['s'])}({dp:+.1f}%p) · {ph}")
+        l1 = (f"{i}. <b>{nmc(d, k)}</b> 판매 QoQ {pctg(g[1])}"
+              f" · 비중 {shp(r['s'])}(QoQ {dp:+.1f}%p) · {ph}")
         # 끈 곳 — 3달 판매가 시장보다 빨리 큰 지역(그 지역 안 비중 1% 이상) 상위 둘
         rg = []
         for lab, key in REGL:
@@ -715,13 +715,23 @@ def rich(d, R, prev, note=None):
     SA = R.get("all") or R.get("sum")
     rw = (SA if has_t else R["us"]).W
     n3, n1 = ("3달", "1달") if rw else ("3개월", "1개월")
+    LQ, LM = "QoQ", "MoM"   # 표·문장에 쓰는 비교 이름(2026-12-06)
     if rw:
         t0 = R.get("rwT") or d["asOf"]
         if has_t and SA.W and R.get("ttRw"):
             t0 = min(t0, R["ttRw"])
         e0 = dt.date.fromisoformat(t0)
         sp = lambda n: f"{md((e0 - dt.timedelta(days=n - 1)).isoformat())}~{md(e0.isoformat())}"
-        win = f"3달 {sp(90)} · 1달 {sp(30)}"
+        # 비교 기준을 한눈에(2026-12-06 사용자 "yoy 인지 직전 3달인지 mom 인지 알아볼 수 있게") — 칸 이름 = YoY·QoQ·MoM·WoW + 날짜
+        sp2 = lambda n, back: f"{md((e0 - dt.timedelta(days=back + n - 1)).isoformat())}~{md((e0 - dt.timedelta(days=back)).isoformat())}"
+        try:
+            _pw = dt.date.fromisoformat(((prev or {}).get("v") or {}).get("e0") or "")
+        except Exception:
+            _pw = None
+        win = (f"QoQ = 최근 90일 {sp(90)} vs 직전 90일 {sp2(90, 90)}<br>"
+               f"MoM = 최근 30일 {sp(30)} vs 직전 30일 {sp2(30, 30)}<br>"
+               f"YoY = 최근 90일 vs 작년 같은 90일(아마존만)<br>"
+               f"WoW = 최근 30일 vs 지난 회차 30일" + (f"({md((_pw - dt.timedelta(days=29)).isoformat())}~{md(_pw.isoformat())})" if _pw else ""))
     else:
         c3, p3 = mlab(M, e, 3)
         win = f"{c3} vs {p3}"
@@ -905,7 +915,7 @@ def rich(d, R, prev, note=None):
         return "이" if 0 <= o <= 11171 and o % 28 else "가"
 
     # ① 지역 표
-    t = ("<table bordered><caption>지역별 판매 증감</caption><tr>" + _th("지역·채널", "left") + _th("1년") + _th(n3) + _th(n1) + _th("1주") + "</tr>")
+    t = ("<table bordered><caption>지역별 판매 증감</caption><tr>" + _th("지역·채널", "left") + _th("YoY") + _th(LQ) + _th(LM) + _th("WoW") + "</tr>")
     RV = {}
     for n, C, Y in REG:
         w1 = (A1L[n] / pa[n] - 1) if pa.get(n) else None
@@ -922,16 +932,16 @@ def rich(d, R, prev, note=None):
         t += ("<tr>" + _td(BU(nl) if hot else nl, "left") + "".join(_td(c) for c in cs) + "</tr>")
     H.append(t + "</table>")
     evn = sorted({x for v in notes for x in re.findall(r"빅딜데이|일본 감사제|블프", v)}, key=["빅딜데이", "일본 감사제", "블프"].index)
-    H.append("<p><i>1년은 아마존만" + (f" · † {'·'.join(evn)} 기간이 섞임" if evn else "") + "</i></p>")
+    H.append("<p><i>YoY는 아마존만" + (f" · † {'·'.join(evn)} 기간이 섞임" if evn else "") + "</i></p>")
     sh = lambda n: REGLAB.get(n, n).replace("아마존 ", "").replace("틱톡샵 미국", "틱톡샵")
     r3 = [(n, v[1]) for n, v in RV.items() if n not in ("전 지역 합산", "아마존 전 지역") and v[1] is not None]
     au = []
     if len(r3) >= 2:
         hi, lo = max(r3, key=lambda x: x[1]), min(r3, key=lambda x: x[1])
-        au.append(f"3달은 {sh(hi[0])}({pctg(hi[1])}){ig(sh(hi[0]))} 가장 빠르고 {sh(lo[0])}({pctg(lo[1])}){ig(sh(lo[0]))} 가장 느리다")
+        au.append(f"{LQ}는 {sh(hi[0])}({pctg(hi[1])}){ig(sh(hi[0]))} 가장 빠르고 {sh(lo[0])}({pctg(lo[1])}){ig(sh(lo[0]))} 가장 느리다")
     tv, av = (RV.get("틱톡샵 미국") or [None] * 4)[2], (RV.get("아마존 전 지역") or [None] * 4)[2]
     if tv is not None and av is not None and (tv > 0) != (av > 0):
-        au.append(f"1달은 틱톡샵({pctg(tv)})과 아마존({pctg(av)})이 반대로 갔다")
+        au.append(f"{LM}은 틱톡샵({pctg(tv)})과 아마존({pctg(av)})이 반대로 갔다")
     say(au, "region")
 
     # 2026-11-23 16차(사용자 "종목은 5개씩 순위 · 좋아지는 브랜드 판매 증감·비중 변화도 각각 · 아마존·틱톡은 한 표로") —
@@ -972,7 +982,7 @@ def rich(d, R, prev, note=None):
     if pick:
         # ② 판매 증감 — 1년 = 아마존 전 지역 3달 YoY · 3달·1달 = 전 지역 합산 직전比 · 1주 = 지난주 수집 30일 판매 대비
         t = ("<table bordered><caption>비중을 가장 많이 가져온 브랜드 — 판매 증감</caption><tr>" + _th("#") + _th("브랜드", "left")
-             + _th("1년") + _th(n3) + _th(n1) + _th("1주") + "</tr>")
+             + _th("YoY") + _th(LQ) + _th(LM) + _th("WoW") + "</tr>")
         GV = {}
         evb = [False, False, HIT.get(("전 지역 합산", "1달"), False), HIT.get(("전 지역 합산", "1주"), False)]   # 지역 표 전 지역 합산과 같은 행사 표시
         for i_, k in enumerate(pick, 1):
@@ -987,17 +997,17 @@ def rich(d, R, prev, note=None):
         au = []
         if m3 is not None:
             fx = [k for k in pick if GV[k][1] is not None and GV[k][1] > m3]
-            au.append((f"{len(pick)}개 모두" if len(fx) == len(pick) else f"{len(pick)}개 중 {len(fx)}개가") + f" 3달 시장({pctg(m3)})보다 빨리 컸다"
+            au.append((f"{len(pick)}개 모두" if len(fx) == len(pick) else f"{len(pick)}개 중 {len(fx)}개가") + f" {LQ} 시장({pctg(m3)})보다 빨리 컸다"
                       + (f" · 가장 빠른 곳은 {nm(d, max(fx, key=lambda k: GV[k][1]))}({pctg(max(GV[k][1] for k in fx))})" if fx else ""))
         ww = [(k, GV[k][3]) for k in pick if GV[k][3] is not None]
         if ww:
             k_, v_ = max(ww, key=lambda x: x[1])
-            au.append(f"1주는 {nm(d, k_)}({pctg(v_)}){ig(nm(d, k_))} 가장 빨랐다")
+            au.append(f"WoW는 {nm(d, k_)}({pctg(v_)}){ig(nm(d, k_))} 가장 빨랐다")
         say(au, "sales", {nm(d, k) for k in pick})
 
         # ③ 비중 변화율 — 시장 대비 몫이 늘었나(국면 칸 이름은 뺐다 — 3달·1달 칸이 같은 말이다 · 11/23 사용자 "가속·둔화·반등 헷갈린다")
         t = ("<table bordered><caption>같은 브랜드 — K뷰티 안 비중 변화율</caption><tr>" + _th("#") + _th("브랜드", "left")
-             + _th("비중") + _th("1년") + _th(n3) + _th(n1) + _th("1주") + "</tr>")
+             + _th("비중") + _th("YoY") + _th(LQ) + _th(LM) + _th("WoW") + "</tr>")
         for i_, k in enumerate(pick, 1):
             c = col[k]
             co = bool(d["b"].get(k, {}).get("co"))
@@ -1015,7 +1025,7 @@ def rich(d, R, prev, note=None):
                 if a and b and a.get("g") is not None and b.get("g") is not None and a["g"] > 0 and a["g"] - b["g"] >= 0.5:
                     dr.append(nm(d, k))
             if dr:
-                au.append(f"1달 비중은 틱톡샵이 끌어올렸다({'·'.join(dr)})")
+                au.append(f"{LM} 비중은 틱톡샵이 끌어올렸다({'·'.join(dr)})")
         say(au, "share", {nm(d, k) for k in pick})
 
     # ④ 채널별 순위 — 아마존 · 틱톡샵 나란히 한 표(그 채널 안 비중 변화로 골라 순위 · 칸 숫자 = 그 채널 판매 증감)
@@ -1056,8 +1066,8 @@ def rich(d, R, prev, note=None):
             g = P_["gv"][k]
             return (_td(nmk(k), "left") + _td(f"{P_['dp'][k]:+.1f}")
                     + "".join(_td((pctg(g[c]) + "†") if (EV[key][c] and g[c] is not None) else cell(g[c], 0.30, 1.0)) for c in cl))
-        LB = ["1년", n3, n1, "1주"]
-        t = ("<table bordered><caption>채널별 순위 — 채널 안 비중 1% 이상 · 3달 비중 증가(%p) 순 · 오른쪽은 판매 증감</caption><tr>" + _th("#")
+        LB = ["YoY", LQ, LM, "WoW"]
+        t = (f"<table bordered><caption>채널별 순위 — 채널 안 비중 1% 이상 · {LQ} 비중 증가(%p) 순 · 오른쪽은 판매 증감</caption><tr>" + _th("#")
              + _th("아마존", "left") + _th("%p") + "".join(_th(LB[c]) for c in CL["amz"])
              + _th("틱톡샵", "left") + _th("%p") + "".join(_th(LB[c]) for c in CL["tt"]) + "</tr>")
         for i_ in range(TOPN):
@@ -1070,14 +1080,14 @@ def rich(d, R, prev, note=None):
             if P_ and P_["m3"] is not None:
                 fx = [k for k in P_["pk"] if P_["gv"][k][1] is not None and P_["gv"][k][1] > P_["m3"]]
                 au.append(f"{lab} {len(fx)}개")
-        au = [f"3달 시장보다 빨리 큰 브랜드 — {' · '.join(au)}"] if au else []
+        au = [f"{LQ} 시장보다 빨리 큰 브랜드 — {' · '.join(au)}"] if au else []
         names = {nm(d, k) for P_ in (CA, CT) if P_ for k in P_["pk"]}
         say(au, "ch", names)
     bx = bx_lines(d)
     if bx:
         H.append("<p><b>⚠ 아마존 미국 바이박스 없음</b> <i>(수요 아님 · 다음 달 판매가 꺾임)</i><br>" + "<br>".join(x.lstrip("• ") for x in bx) + "</p>")
 
-    H.append(f"<p><i>순위 = 3달 동안 가져온 비중(%p) · 브랜드는 상장사 + ODM 고객사(엔에프씨·제닉)만 · 괄호 = 모회사 · 굵게 = 크게 움직임</i><br>"
+    H.append(f"<p><i>순위 = 최근 90일 동안 가져온 비중(%p · QoQ) · 브랜드는 상장사 + ODM 고객사(엔에프씨·제닉)만 · 괄호 = 모회사 · 굵게 = 크게 움직임</i><br>"
              f"<a href=\"{SITE}\">대시보드 · 화장품 트렌드</a></p>")
     global LAST_V
     LAST_V = V
