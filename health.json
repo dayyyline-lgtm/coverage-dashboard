@@ -7,10 +7,6 @@
   "t": "2026-12-07 12:47",
   "msg": " · company/samyang-america: HTTPError HTTP Error 403: Forbidden; company/nongshim-america: HTTPError HTTP Error 403: Forbidden; supplier/nongshim: HTTPError HTTP Error 403: Forbidden (종료코드 1)"
  },
- "게임머니": {
-  "t": "2026-12-08 05:25",
-  "msg": "전부 실패: 제우스:오만의신/아테나1 HTTPError HTTP Error 404: Not Found; 제우스:오만의신/아테나2 HTTPError HTTP Error 404: Not Found; 제우스:오만의신/아테나3 HTTP (종료코드 1)"
- },
  "대원미디어 모델": {
   "t": "2026-12-08 05:37",
   "msg": "손익 재수집 실패 2023Q1,2023Q2,2023Q3,2023Q4,2024Q1,2024Q2,2024Q3,2024Q4,2025Q1,2025Q2,2025Q3,2025Q4,2026Q1,2026Q2,2026Q3 — 이전 값 유지 · DART 목록: <urlopen error timed out"
