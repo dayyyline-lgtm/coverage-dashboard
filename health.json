@@ -1,34 +1,14 @@
 {
  "네이버 쇼핑인사이트": {
-  "t": "2026-12-08 05:57",
+  "t": "2026-12-09 05:23",
   "msg": "인증 실패(쇼핑인사이트 권한 없음) legacy 401 {\"errorMessage\":\"Scope Status Invalid : Authentication failed. (인증에 실"
  },
  "B/L 선적": {
   "t": "2026-12-08 16:53",
   "msg": " · company/samyang-america: HTTPError HTTP Error 403: Forbidden; company/nongshim-america: HTTPError HTTP Error 403: Forbidden; supplier/nongshim: HTTPError HTTP Error 403: Forbidden (종료코드 1)"
  },
- "대원미디어 모델": {
-  "t": "2026-12-08 05:37",
-  "msg": "손익 재수집 실패 2023Q1,2023Q2,2023Q3,2023Q4,2024Q1,2024Q2,2024Q3,2024Q4,2025Q1,2025Q2,2025Q3,2025Q4,2026Q1,2026Q2,2026Q3 — 이전 값 유지 · DART 목록: <urlopen error timed out"
- },
- "카카오게임즈 모델": {
-  "t": "2026-12-08 05:42",
-  "msg": "재료 수집 실패: 보고서 목록: <urlopen error timed out> (종료코드 1)"
- },
- "컴투스 모델": {
-  "t": "2026-12-08 05:44",
-  "msg": "재료 수집 실패:  (종료코드 1)"
- },
- "디어유 모델": {
-  "t": "2026-12-08 05:52",
-  "msg": "재료 수집 실패: 보고서 목록: <urlopen error timed out> (종료코드 1)"
- },
- "에이피알 모델": {
-  "t": "2026-12-08 05:52",
-  "msg": "DART 손익을 못 받음 (종료코드 1)"
- },
- "호텔 ADR 공시": {
-  "t": "2026-12-08 06:15",
-  "msg": "File \"/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/urllib/request.py\", line 1364, in do_open / raise URLError(err) / urllib.error.URLError:  (종료코드 1)"
+ "K뷰티 환율": {
+  "t": "2026-12-09 05:26",
+  "msg": "[FX] 실패: HTTP Error 503: Service Temporarily Unavailable (종료코드 1)"
  }
 }
