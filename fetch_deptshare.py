@@ -12,7 +12,9 @@
   월별   I = k · F ÷ D
   3개월  J = k · ΣF(3) ÷ ΣD(3)
   매출액 기준 상단 Q = J · P   (P = 매출액÷카드 배율 · 2025 1.0986 → 1H26 1.2006 → 3Q26 1.1200 직선 보간 · 끝값 유지)
-  k = 0.003731419104 (공시치 7점 P05·P06·P07·P11·P12·P13·P14 원점 통과 최소제곱) — 새 공시치가 나오면 손으로 다시 맞춘다.
+  k = 0.003731419104 (공시치 7점 P05·P06·P07·P11·P12·P13·P14 원점 통과 최소제곱 · 워크북 값).
+  새 공시치(회사 전사 외국인 매출 비중)가 기사에 뜨면 deptshare_pub.py 가 잡아 조건이 맞을 때만 더하고 k 를 다시 맞춘다
+  (기록 deptshare/pub_auto.json · 블록 kHist · 조건 밖은 '확인 필요' 후보로만). 2026-12-11~.
 
   python fetch_deptshare.py            # 새 달 + 최근 2개월(수정 반영) 받기 → 계산 → DEPTSHR 블록 교체(바뀐 게 없으면 손대지 않음)
   python fetch_deptshare.py --check    # seed(워크북 원값) 전 구간을 다시 받아 대조 → deptshare/check.json
@@ -119,7 +121,7 @@ def mult(ym):
     return y2
 
 
-def compute(months, R, S, D):
+def compute(months, R, S, D, K=K):
     """원값(천원) R·S, 지수 D → 화면용 시리즈(%) · 억원."""
     out = {"T": [], "F": [], "I": [], "J": [], "Q": [], "P": []}
     F = {}
@@ -148,6 +150,25 @@ def compute(months, R, S, D):
         else:
             out["J"].append(None); out["P"].append(None); out["Q"].append(None)
     return out
+
+
+def _tell(adopt, cand, st):
+    """텔레그램 한 통 — 자동 반영했거나 확인할 후보가 새로 생겼을 때만."""
+    try:
+        import telegram_send as TG
+        if not TG.configured():
+            return
+        L = ["🏬 백화점 외국인 비중 — 공시치"]
+        h = (st.get("kHist") or [{}])[-1]
+        for a in adopt:
+            L.append(f"• 반영: {a['who']} {a['what']} {a['v']}% ({a['d']})")
+        if adopt:
+            L.append(f"  k {h['k_old']:.6f} → {h['k_new']:.6f} · {h['last'][:4]}.{h['last'][4:]} 3개월 {h['J_old']:.2f}% → {h['J_new']:.2f}%")
+        for c in cand[:5]:
+            L.append(f"• 확인 필요: {c['who']} {c['v']}% ({c['d']}) — {c['why']}")
+        TG.send("\n".join(L), parse_mode=None)
+    except Exception as e:
+        print(f"  텔레그램 생략: {e}")
 
 
 def ecos_dept(html):
@@ -217,7 +238,54 @@ def main():
 
     lastR = max(k for k in R if R[k] is not None)
     months = _months(min(R), lastR)
-    ser = compute(months, R, S, D)
+
+    # ── 공시치 자동 감지 → k 다시 맞추기 ─────────────────────────────
+    import deptshare_pub as DP
+    st = DP._load()
+    base = compute(months, R, S, D, K=1.0)                        # k 를 뺀 3개월 값 x(ym)
+    X = {m: (v / 100 if v is not None else None) for m, v in zip(months, base["J"])}
+    k_now = (st.get("kHist") or [{}])[-1].get("k_new", K)
+    have = {(p["who"], p["ym"]): p["v"] for p in PUB}
+    have.update({(p["who"], p["ym"]): p["v"] for p in st.get("adopted") or []})
+    found = []
+    if not offline and "--no-pub" not in sys.argv:
+        try:
+            found = DP.collect(st)
+        except Exception as e:
+            note_health("백화점 공시치 감지", f"{type(e).__name__}: {str(e)[:80]}")
+            print(f"[공시치 감지] 실패 — 이번엔 건너뜀: {e}")
+    redo = [c for c in st.get("cand") or [] if c.get("why", "").startswith("그 달 모델값이 아직 없음")]
+    keep = [c for c in st.get("cand") or [] if c not in redo]
+    Jat = lambda ym: (X[ym] * k_now * 100) if X.get(ym) else None
+    adopt, cand = DP.judge(found + [dict(c, why="") for c in redo], have, Jat)
+    at = now.strftime("%Y-%m-%d %H:%M KST")
+    if adopt:
+        st.setdefault("adopted", []).extend(dict(a, at=at) for a in adopt)
+        pts = [(p["ym"], p["v"]) for p in PUB if p.get("fit", True)] + [(p["ym"], p["v"]) for p in st["adopted"]]
+        pts = [(m, v) for m, v in pts if X.get(m)]
+        k_new = sum(X[m] * v / 100 for m, v in pts) / sum(X[m] ** 2 for m, v in pts)
+        lm = max(m for m in months if X.get(m))
+        st.setdefault("kHist", []).append({
+            "at": at, "k_old": round(k_now, 12), "k_new": round(k_new, 12), "n": len(pts),
+            "added": [{k2: a[k2] for k2 in ("who", "what", "ym", "v", "d", "u")} for a in adopt],
+            "last": lm, "J_old": round(X[lm] * k_now * 100, 4), "J_new": round(X[lm] * k_new * 100, 4)})
+        print(f"[공시치] 새로 반영 {len(adopt)}개 → k {k_now:.9f} → {k_new:.9f}")
+        k_now = k_new
+    seenc = set()
+    allc = []
+    for c in cand + keep:
+        key = (c["u"], c["sent"])
+        if key not in seenc:
+            seenc.add(key); allc.append(c)
+    new_c = [c for c in cand if (c["u"], c["sent"]) not in {(x["u"], x["sent"]) for x in keep}]
+    st["cand"] = sorted(allc, key=lambda c: c["d"], reverse=True)[:30]
+    if not offline:
+        os.makedirs("deptshare", exist_ok=True)
+        json.dump(st, open(DP.STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if (adopt or new_c) and not offline and "--dry-run" not in sys.argv:
+        _tell(adopt, new_c, st)
+
+    ser = compute(months, R, S, D, K=k_now)
     i0 = months.index(SHOW_FROM)
     show = months[i0:]
     cut = {k: v[i0:] for k, v in ser.items()}
@@ -235,12 +303,15 @@ def main():
     out = {
         "asOf": old.get("asOf"),
         "src": "한국관광 데이터랩 외국인 카드 결제액(업종 '대형쇼핑몰' · 전국) ÷ 백화점 판매액지수(KOSIS·ECOS 경상) × k",
-        "k": K, "pPts": [[x, y, n] for x, y, n in P_PTS],
+        "k": round(k_now, 12), "kBase": K, "kHist": st.get("kHist") or [],
+        "pubCand": [{k2: c[k2] for k2 in ("who", "v", "ym", "what", "sent", "why", "d", "u")} for c in st["cand"][:12]],
+        "pPts": [[x, y, n] for x, y, n in P_PTS],
         "months": show,
         "I": cut["I"], "J": cut["J"], "Q": cut["Q"], "P": cut["P"], "F": cut["F"], "T": cut["T"],
         "D": [D.get(m) for m in show],
         "yoy": yoy,
-        "pub": PUB,
+        "pub": PUB + [{"ym": a["ym"], "v": a["v"], "who": a["who"], "what": a["what"], "auto": 1, "d": a["d"], "u": a["u"]}
+                      for a in st.get("adopted") or []],
         "lastCard": lastR, "lastIdx": lastD,
         "revised": rev,
         "raw": {"R": {m: R[m] for m in months if m not in seed["R98"] or seed["R98"][m] != R[m]},

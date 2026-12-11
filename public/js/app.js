@@ -16011,9 +16011,18 @@ function renderDeptShr(host){
     +`</tbody></table></div>`;
   h+=`<div class="sub-h" style="margin-top:14px">공시치(사실) <span class="th-sub" style="display:inline">회사가 밝힌 전사 외국인 매출 비중 · 추정 k 를 맞춘 점</span></div>
     <div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">회사</th><th class="l">시점</th><th>비중</th><th>같은 달 추정(3개월)</th><th class="l">k 에 씀</th></tr></thead><tbody>`
-    +pubs.map(p=>{ const j=M.indexOf(p.ym); return `<tr><td class="l">${attr(p.who)}</td><td class="l">${attr(p.what)} <span class="g" style="font-size:10.5px">(${ym(p.ym)}에 맞춤)</span></td><td>${p.v}%</td><td>${j>=0?f2(D.J[j]):"—"}</td><td class="l">${p.fit===false?"아니오":"예"}</td></tr>`; }).join("")
+    +pubs.map(p=>{ const j=M.indexOf(p.ym); return `<tr><td class="l">${attr(p.who)}</td><td class="l">${attr(p.what)} <span class="g" style="font-size:10.5px">(${ym(p.ym)}에 맞춤)</span></td><td>${p.v}%</td><td>${j>=0?f2(D.J[j]):"—"}</td><td class="l">${p.fit===false?"아니오":"예"}${p.auto?` · <a href="${attr(p.u)}" target="_blank" rel="noopener">기사 자동 반영 ${attr(p.d)}</a>`:""}</td></tr>`; }).join("")
     +`</tbody></table></div>`;
-  h+=`<p class="note">추정 산식: 비중 = k × 외국인 카드결제 ÷ 백화점 판매액지수 · k = ${(+D.k).toFixed(6)}(공시치 7점에 원점 통과 최소제곱으로 맞춤 · 새 공시치가 나오면 다시 맞춰야 함). 카드결제는 데이터랩 외국인 카드의 '대형쇼핑몰'(백화점·쇼핑몰·대형마트·아울렛) 전국 합이라 간편결제·현금은 안 잡힌다. 우2동(신세계 센텀시티)은 2026-01 부터 집계가 사실상 끊겨 전년 비중으로 채웠다(그중 보완). 매출액 기준 상단 = 3개월 합산 × 배율(매출액÷카드결제 · 2025 1.099 → 1H26 1.201 → 3Q26 1.120 직선 보간)${M[li]>"202609"?" · * 는 3Q26 뒤라 마지막 배율 1.120 을 그대로 쓴 값":""}. 2022 이전은 업종 구성이 달라 쓰지 않는다. 카드는 ${ym(D.lastCard)}·지수는 ${ym(D.lastIdx)}까지 나와 있다 — 지수가 한 달 늦게 나와 마지막 달은 지수가 나온 뒤 채워진다.${(D.revised||[]).length?` 데이터랩이 사후 수정한 달: ${D.revised.map(ym).join(", ")}.`:""}</p>`;
+  const KH=D.kHist||[], PC=D.pubCand||[];
+  h+=`<div class="sub-h" style="margin-top:14px">k 보정 기록 <span class="th-sub" style="display:inline">평일 05시 수집 때 세 회사 기사를 읽어 새 공시치를 찾는다 · 조건이 다 맞을 때만 k 에 더하고 다시 맞춘다</span></div>`
+    +(KH.length?`<div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">언제</th><th class="l">더한 공시치</th><th>k 전 → 후</th><th>${ym(KH[KH.length-1].last)} 3개월 전 → 후</th><th>점 수</th></tr></thead><tbody>`
+      +KH.slice().reverse().map(x=>`<tr><td class="l">${attr(x.at)}</td><td class="l">${x.added.map(a=>`<a href="${attr(a.u)}" target="_blank" rel="noopener">${attr(a.who)} ${attr(a.what)} ${a.v}%</a>`).join(" · ")}</td><td>${(+x.k_old).toFixed(6)} → ${(+x.k_new).toFixed(6)}</td><td>${(+x.J_old).toFixed(2)}% → ${(+x.J_new).toFixed(2)}%</td><td>${x.n}</td></tr>`).join("")
+      +`</tbody></table></div>`
+      :`<p class="note" style="margin:4px 0">아직 바뀐 적 없다 — k ${(+D.kBase).toFixed(6)}(워크북 값) 그대로.</p>`)
+    +(PC.length?`<details class="fold"><summary>확인 필요 — k 에 안 쓴 기사 문장 ${PC.length}개</summary><div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">기사일</th><th class="l">회사</th><th>숫자</th><th class="l">안 쓴 이유</th><th class="l">문장</th></tr></thead><tbody>`
+      +PC.map(c=>`<tr><td class="l">${attr(c.d)}</td><td class="l">${attr(c.who)}</td><td>${c.v}%</td><td class="l">${attr(c.why)}</td><td class="l" style="max-width:420px;white-space:normal"><a href="${attr(c.u)}" target="_blank" rel="noopener">${attr(c.sent)}</a></td></tr>`).join("")
+      +`</tbody></table></div></details>`:"");
+  h+=`<p class="note">추정 산식: 비중 = k × 외국인 카드결제 ÷ 백화점 판매액지수 · k = ${(+D.k).toFixed(6)}(공시치에 원점 통과 최소제곱으로 맞춤 · 새 공시치가 기사에 뜨면 자동으로 다시 맞춘다 — 위 'k 보정 기록'). 카드결제는 데이터랩 외국인 카드의 '대형쇼핑몰'(백화점·쇼핑몰·대형마트·아울렛) 전국 합이라 간편결제·현금은 안 잡힌다. 우2동(신세계 센텀시티)은 2026-01 부터 집계가 사실상 끊겨 전년 비중으로 채웠다(그중 보완). 매출액 기준 상단 = 3개월 합산 × 배율(매출액÷카드결제 · 2025 1.099 → 1H26 1.201 → 3Q26 1.120 직선 보간)${M[li]>"202609"?" · * 는 3Q26 뒤라 마지막 배율 1.120 을 그대로 쓴 값":""}. 2022 이전은 업종 구성이 달라 쓰지 않는다. 카드는 ${ym(D.lastCard)}·지수는 ${ym(D.lastIdx)}까지 나와 있다 — 지수가 한 달 늦게 나와 마지막 달은 지수가 나온 뒤 채워진다.${(D.revised||[]).length?` 데이터랩이 사후 수정한 달: ${D.revised.map(ym).join(", ")}.`:""}</p>`;
   host.innerHTML=h;
   const C=host.querySelector("#dsChart");
   if(C) dsCombo(C,{labels:lab, bars, line, lineC, h:240, hi:i=>i===lab.length-1, aria:`백화점 업계 외국인 매출 비중 추정 ${ML[mode]}`,

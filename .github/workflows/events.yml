@@ -284,7 +284,14 @@ jobs:
       #   ECOS 다음에 돈다(분모가 ECOS 블록). 새 달이 없으면 요청 2~6건 · 바뀐 게 없으면 파일을 안 건드린다. 워크북(2026-11-10) 산식 그대로.
       - name: 백화점 외국인 매출 비중
         continue-on-error: true
-        timeout-minutes: 3
+        timeout-minutes: 4
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        # 공시치 자동 감지(deptshare_pub.py) — 세 회사 기사에서 '전사 외국인 매출 비중' 문장을 찾아 조건이 맞으면 k 를 다시 맞춘다.
+        #   상태(읽은 기사·반영·후보·k 기록) = deptshare/pub_auto.json — 위 커밋 줄의 deptshare 가 싣는다.
         run: python runstep.py "백화점 외국인 비중" fetch_deptshare.py
 
       # 유럽 운송비(fetch_freight.py → FREIGHT · 2026-11-24) — EU 주간 경유가(Oil Bulletin xlsx · 마지막 값이 9일 안쪽이면 안 받는다) + Drewry WCI 주간 평가.
@@ -435,7 +442,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # health.json 을 빼면 runstep 이 남긴 실패 기록이 원격에 안 올라간다.
-          git add public/index.html spotify_debug.json archive health.json watchdog_state.json kbeauty/data hotel_adr/dart hotel_adr/data/reit_monthly.json tourism_regind.csv tourism_mcst.json spop 2>/dev/null || true
+          git add public/index.html spotify_debug.json archive health.json watchdog_state.json kbeauty/data hotel_adr/dart hotel_adr/data/reit_monthly.json tourism_regind.csv tourism_mcst.json spop deptshare 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "변경 없음 - 커밋 생략"
           else
