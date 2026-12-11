@@ -106,6 +106,10 @@ def _hdr(g):
     return n, cols
 
 
+def tag_raw(r):
+    return "".join(c for c, _ in r[:3]).replace(" ", "")
+
+
 def holder_table(doc):
     """주주별 유통제한 표 → [{gubun,name,rel,post,lock,per,raw_per}], 합계행, 표 위치 설명."""
     cands = []
@@ -114,17 +118,30 @@ def holder_table(doc):
             continue
         n, cols = _hdr(g)
         joined = "|".join(cols)
-        if "기간" not in joined or ("매각제한" not in joined and "의무보유" not in joined):
+        if ("기간" not in joined and "매도제한" not in joined) or \
+                ("매각제한" not in joined and "의무보유" not in joined and "가능여부" not in joined):
             continue
         ci = lambda pred: next((i for i, h in enumerate(cols) if pred(h)), None)
         c_per = ci(lambda h: "기간" in h and ("제한" in h or "보유" in h))
+        if c_per is None:
+            c_per = ci(lambda h: "매도제한" in h or h == "기간")
         c_lock = ci(lambda h: ("매각제한물량" in h or "매각제한주식" in h or "의무보유" in h and "주식수" in h or "제한물량" in h) and "주식수" in h and "기간" not in h)
         if c_lock is None:
             c_lock = ci(lambda h: ("매각제한물량" in h or "(B)" in h) and "지분율" not in h and "기간" not in h)
         c_post = ci(lambda h: "공모후" in h and "주식수" in h and "제한" not in h and "유통" not in h)
+        if c_post is None:
+            c_post = ci(lambda h: ("총주식수" in h or "소유주식" in h or "보유주식" in h) and "주식수" in h and "제한" not in h and "유통" not in h)
+        # 2024년 무렵 양식: 매각제한 수량 칸 없이 '유통가능여부' 칸(유통제한물량/유통가능물량)만 있고, 증여가 있으면 '증여후' 칸이 최종
+        c_flag = ci(lambda h: "가능여부" in h) if c_lock is None else None
+        if c_flag is not None:
+            c_gift = ci(lambda h: "증여후" in h and "주식수" in h)
+            c_post = c_gift if c_gift is not None else c_post
+            c_lock = c_post
         c_g = ci(lambda h: h.startswith("구분"))
         c_nm = ci(lambda h: "주주명" in h or "성명" in h or h == "주주")
         c_rel = ci(lambda h: "관계" in h)
+        if c_g is None and c_nm is not None and c_nm + 1 < len(cols) and cols[c_nm + 1] == cols[c_nm]:
+            c_g, c_nm = c_nm, c_nm + 1      # '주주명' 머리칸이 두 칸(묶음 · 이름)으로 합쳐진 양식
         if c_per is None or c_lock is None:
             continue
         rows, tot = [], None
@@ -132,16 +149,25 @@ def holder_table(doc):
             get = lambda i: r[i][0] if i is not None and i < len(r) else ""
             gub, nm = get(c_g), get(c_nm)
             lock = num(get(c_lock))
+            if c_flag is not None and "제한" not in get(c_flag) and "합계" not in tag_raw(r):
+                lock = None
             tag = (gub + nm).replace(" ", "")
             if "합계" in tag or "총계" in tag:
-                tot = {"post": num(get(c_post)), "lock": lock}
+                tot = {"post": num(get(c_post)), "lock": None if c_flag is not None else lock}
                 continue
             if "소계" in tag:
                 continue
             if lock is None:
                 continue
+            rp = get(c_per)
+            parts = re.findall(r"(\d+\s*년(?:\s*\d+\s*개월)?|\d+\s*개월|\d+\s*일)\s*\(\s*([\d,]+)\s*주\s*\)", rp)
+            if len(parts) >= 2 and sum(num(q) or 0 for _, q in parts) == lock:   # 한 칸에 '1년(561,800주) 2년(2,247,200주)'
+                for k, (pp, q) in enumerate(parts):
+                    rows.append({"gubun": gub, "name": nm, "rel": get(c_rel), "post": num(get(c_post)) if k == 0 else 0,
+                                 "lock": num(q), "raw_per": pp, "per": period(pp)})
+                continue
             rows.append({"gubun": gub, "name": nm, "rel": get(c_rel), "post": num(get(c_post)), "lock": lock,
-                         "raw_per": get(c_per), "per": period(get(c_per))})
+                         "raw_per": rp, "per": period(rp)})
         if rows:
             cands.append({"rows": rows, "total": tot, "before": before[-80:]})
     return cands

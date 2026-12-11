@@ -149,7 +149,8 @@ def holder_cat(r):
         return "최대주주 등"
     if "우리사주" in s:
         return "우리사주"
-    if re.search(r"의무인수|의무취득|추가인수|상장주선인|주관사의무|주관회사", s):
+    if re.search(r"의무인수|의무취득|추가인수|주관사의무", s) or \
+            (re.search(r"상장주선인|주관회사", s) and "투자자" not in r["rel"]):   # 상장 전부터 주주인 주관사(전문투자자)는 재무적투자자
         return "상장주선인"
     if re.search(r"임원|직원|이사|임직원|등기", r["rel"].replace(" ", "")):
         return "임직원"
@@ -218,7 +219,8 @@ def choose(pros, rep_text):
         note = ("누적 표와 어긋남: " + ", ".join(f"{a} 표 {q:,} · 계산 {e:,}" for a, q, e in s["cum"][:3])) if s["cum"] else "누적 표 없음 · 합계 행 대조"
     else:
         lvl = "C"
-        note = "기간 못 읽은 행 " + str(len(s["bad"])) if s["bad"] else "합계 행과 안 맞음"
+        note = "기간 못 읽은 행 " + str(len(s["bad"])) if s["bad"] else (
+            "합계 행과 안 맞음" if (s["h"]["total"] or {}).get("lock") is not None else "제한 물량 합계 행 없음 · 누적 표와도 못 맞춤")
     if multi:
         lvl = "C" if lvl == "A" else lvl
         note = (note + " · " if note else "") + "표 판본 여럿(추가 의무인수 여부 불확실)"
@@ -331,7 +333,6 @@ def refresh(idx, items, cover, t0):
         co = build_company(meta, pros, r)
         if not co:
             idx["skip"][cc] = {"name": meta["name"], "rep": rep, "why": "표·상장일 못 읽음 — 원문 확인"}
-            note_health(LABEL, f"{meta['name']} 표를 못 읽음(DART {pros_rcp})")
             continue
         idx["cos"][cc] = co
         idx["skip"].pop(cc, None)
