@@ -1358,7 +1358,7 @@ const CTYPE_LABEL={earn:"실적발표",ir:"IR·컨퍼런스",reg:"규제·승인
   const m=document.getElementById("lockMore");
   if(m){ m.innerHTML=head+"<tbody>"+rest.map(tr).join("")+"</tbody>"; if(!rest.length) document.getElementById("lockMoreWrap").style.display="none"; }
   const nt=document.getElementById("lockNote");
-  if(nt) nt.innerHTML=`${LOCKUP.src} 실수집 · ${LOCKUP.asOf} · 소비재 ${LOCKUP.cos.length}종목(${(LOCKUP.since||"").slice(0,4)}년 이후 상장).
+  if(nt) nt.innerHTML=`${LOCKUP.src} 실수집 · ${LOCKUP.asOf} · 소비재 ${LOCKUP.cos.filter(c=>c.sec!=="광고").length}종목(${(LOCKUP.since||"").slice(0,4)}년 이후 상장)${LOCKUP.cos.some(c=>c.sec==="광고")?" + "+LOCKUP.cos.filter(c=>c.sec==="광고").map(c=>c.co).join("·")+"(광고, 따로 추가)":""}.
     해제일 = 상장일 + 의무보유 기간(휴장이면 다음 거래일). 물량에 공모 기관 확약분 포함 · 비율은 상장주식수 대비.
     해제 7일·3일 전 텔레그램 알림. '검증'을 누르면 DART 원문.`;
 })();
