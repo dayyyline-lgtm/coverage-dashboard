@@ -3745,3 +3745,12 @@ isDiscounted: true · selectableDepths: ["daily","thrill"]
   여섯 종목이 이름 하나를 같이 쓴다 · **비용 지표라 신호 안 씀**(sigIdx 빈 배열 · TREND_OWNER 비움 — 시험: trendCands 0건).
 - 신선도 240시간(watchdog `FREIGHT` · FRESH_LIMITS). WCI 파서가 값을 못 찾거나 로테르담이 한 주에 45% 넘게 움직이면 health 에 남기고 그 주는 안 넣는다.
 - 손으로 넣을 때: 새 분기 Upply 발표(2월·5월·8월·11월 초) → `road.q` 한 줄 + `lanes`·`dom`·`senti` · 프랑스 바로미터(다음 달 하순) → `fr.m` · KCCI 기사 → `kcci.w`.
+
+## 락업 해제 일정 — 소비재 신규상장주 (2026-12-11 · `LOCKUP` · `fetch_lockup.py` · `lockup_parse.py` · `renderLockup`)
+- 출처: DART 투자설명서(주주별 매각제한 표 + "상장 후 (시점별) 유통가능 주식수" 누적표) + 증권발행실적보고서(상장일 · 공모 기관 확약 표 · 의무인수/추가인수 주식수). 38·KIND·Seibro 는 안 씀.
+- 대상: KSIC 로 소비재(화장품·음식료·유통·의류·게임·엔터·호텔레저·미용의료기기) + 커버리지(`DATA`) 종목. 204·27 업종은 투자설명서 본문 키워드 수로 가름(`AMBIG`), 예외는 `MANUAL`. 스팩·공모 없는 이전상장은 뺌.
+- 해제일 = 상장일 + N개월 같은 날(없으면 다음 달 1일) → 휴장일이면 다음 영업일. 휴장일 목록 `lockup_parse.HOLI` 는 2027·2028 이 계산값 — **매년 12월 KRX 공지로 다음 해를 맞출 것**.
+- 검증 등급: A = 주주별 표 합이 누적표와 정확히 같음 · B = 합계 행만 맞고 누적표가 없거나 어긋남(차이는 note) · C = 그 밖(원문 확인). 표의 '검증' 칸이 DART 원문으로 이어진다.
+- 상태 파일: `lockup/ipos.json`(회사별 결과 · 건너뛴 회사와 이유 `skip`) · `lockup/sent.json`(텔레그램 보낸 기록, 60일 뒤 지움). 둘 다 events.yml 커밋 줄의 `lockup` 으로 올라간다.
+- 알림: 해제 7일 안·3일 안 각 한 번, `telegram_send.py`(시크릿 TELEGRAM_BOT_TOKEN/CHAT_ID). `--no-alert` / `--dry-run` 이면 안 보냄.
+- 다시 채우기: `python fetch_lockup.py --backfill 20230701` (DART 요청 수백 건 — Actions 에서만, 키·요청 URL 을 로그에 남기지 말 것). 로컬 확인: `--offline`(DART 안 부르고 ipos.json 으로 블록만 다시 씀).

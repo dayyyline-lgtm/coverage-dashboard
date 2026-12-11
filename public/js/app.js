@@ -1324,6 +1324,45 @@ const CTYPE_LABEL={earn:"실적발표",ir:"IR·컨퍼런스",reg:"규제·승인
   host.innerHTML=html;
 })();
 
+/* ==== 락업 해제 일정(2026-12-11 · LOCKUP ← fetch_lockup.py) — 이벤트 캘린더 탭 '락업 해제 일정' 표 ====
+   회차 = 상장일 + 기간(휴장이면 다음 거래일). 물량 = 그 날 새로 풀리는 주식(주주별 표 + 공모 기관 확약). 비율 = 상장주식수 대비.
+   검증 A = 투자설명서 누적 표와 주 단위 일치 · B = 합계 행만 대조 · C = 원문 확인 필요. 120일 안쪽은 위 표, 나머지는 접힘. */
+(function renderLockup(){
+  const t=document.getElementById("lockTable"); if(!t) return;
+  if(typeof LOCKUP==="undefined"||!LOCKUP.cos){ t.closest(".tbl-wrap").style.display="none"; return; }
+  const today=new Date(TODAY+"T00:00:00");
+  const dn=d=>Math.round((new Date(d+"T00:00:00")-today)/86400000);
+  const dow="일월화수목금토";
+  const LV={A:["누적표 일치","var(--good)"],B:["합계 대조","var(--muted)"],C:["원문 확인","var(--warn)"]};
+  const rows=[];
+  LOCKUP.cos.forEach(c=>c.rounds.forEach(r=>rows.push({c,r,n:dn(r.d)})));
+  rows.sort((a,b)=>a.r.d.localeCompare(b.r.d)||b.r.qty-a.r.qty);
+  const head=`<thead><tr><th class="l">해제일</th><th class="l">종목</th><th class="l">구분</th><th>해제 물량<span class="th-sub">주</span></th>
+    <th>상장주식 대비</th><th class="l">주체</th><th class="l">검증</th></tr></thead>`;
+  const tr=({c,r,n})=>{
+    const d=new Date(r.d+"T00:00:00");
+    const dc=n<0?"far":n<=3?"soon":n<=7?"near":"far";
+    const dt=n===0?"D-DAY":n>0?"D-"+n:"D+"+(-n);
+    const by=Object.entries(r.by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v.toLocaleString()}`).join(" · ");
+    const lv=LV[c.lvl]||LV.C;
+    const u=`https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${c.pros}`;
+    const big=r.pct>=10?' style="font-weight:800"':'';
+    return `<tr${n<0?' style="opacity:.55"':''}><td class="l">${d.getMonth()+1}/${d.getDate()}(${dow[d.getDay()]}) <span class="dcount ${dc}" style="font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px">${dt}</span></td>
+      <td class="l"><span data-stock="${c.co}" style="font-weight:700">${c.co}</span> <span class="th-sub" style="display:inline">${c.sec} · ${c.mkt} · 상장 ${c.listing.slice(2).replace(/-/g,".")}</span></td>
+      <td class="l">${r.per}</td><td${big}>${r.qty.toLocaleString()}</td><td${big}>${r.pct.toFixed(1)}%</td>
+      <td class="l" style="white-space:normal;min-width:220px;font-size:12px">${by}</td>
+      <td class="l"><a href="${u}" target="_blank" rel="noopener" style="color:${lv[1]};text-decoration:none;font-weight:700" title="${(c.note||"투자설명서 누적 표와 주 단위까지 일치")} · DART 투자설명서 ↗">${lv[0]}</a></td></tr>`;
+  };
+  const near=rows.filter(x=>x.n>=0&&x.n<=120), rest=rows.filter(x=>x.n>120||(x.n<0&&x.n>=-45)).sort((a,b)=>(a.n<0)-(b.n<0)||(a.n<0?b.r.d.localeCompare(a.r.d):a.r.d.localeCompare(b.r.d)));
+  t.innerHTML=head+"<tbody>"+(near.length?near.map(tr).join(""):`<tr><td class="l" colspan="7">120일 안에 해제 일정이 없습니다.</td></tr>`)+"</tbody>";
+  const m=document.getElementById("lockMore");
+  if(m){ m.innerHTML=head+"<tbody>"+rest.map(tr).join("")+"</tbody>"; if(!rest.length) document.getElementById("lockMoreWrap").style.display="none"; }
+  const nt=document.getElementById("lockNote");
+  if(nt) nt.innerHTML=`${LOCKUP.src} 실수집 · ${LOCKUP.asOf} · 소비재 ${LOCKUP.cos.length}종목(${(LOCKUP.since||"").slice(0,4)}년 이후 상장).
+    해제일 = 상장일 + 의무보유 기간(휴장이면 다음 거래일). 물량에 공모 기관 확약분 포함 · 비율은 상장주식수 대비.
+    해제 7일·3일 전 텔레그램 알림. '검증'을 누르면 DART 원문.`;
+})();
+
 /* ==== 개요 "한눈에 보기" 패널 — 상승여력 / 낙폭 / 다가오는 일정 ====
    CAL 이 위에서 정의된 뒤에 실행되어야 하므로 캘린더 다음에 둔다. */
 (function(){
