@@ -30,6 +30,11 @@
 
   python fetch_appstore.py            # 수집·기록
   python fetch_appstore.py --dry-run  # 출력만
+  python fetch_appstore.py --dry-run --dump  # + 한국 매출 100 전부(개발사·매칭 결과) — 매칭 검증용
+  python fetch_appstore.py --peers-only      # 비커버 상장사 앱만 오늘 점 추가(커버 종목 05시 스냅샷은 그대로)
+
+**커버리지 밖 국내 상장 게임사도 받는다**(2026-12-11 · `PEER_PUB`·`PEER_TITLE`·`PRE_PUB`). 넷마블·위메이드·넥슨게임즈…
+화면은 이들로 종목 그룹을 만들지 않고 '국내 상장 게임사 매출순위(한국)' 비교 그룹에만 넣는다.
 """
 import urllib.request, urllib.parse, json, re, sys, datetime
 
@@ -133,13 +138,52 @@ def google(chart_id, n=100, gl="KR", hl="ko"):
     return out
 
 
+# (3) 커버리지 밖 국내 상장 게임사 — 2026-12-11 '국내 상장사 게임 매출순위' 비교용(사용자 요청 · 아이온2 동접 보완).
+#     대시보드 종목이 아니므로 화면(app.js)은 이 종목들로 종목 그룹을 만들지 않고, 게임 종목 공용 비교 그룹
+#     '국내 상장 게임사 매출순위(한국 · 마켓)' 에만 계열로 넣는다. 저장 방식은 커버 종목과 같다(stock = 회사 이름).
+#     ⚠ 짧은 이름은 단어 경계로만 잡는다(PEER_PUB 은 정규식 \b) — 'mgame' 이 다른 회사 이름 속에 걸리지 않게.
+#     ⚠ 먼저 보는 것(PRE): 이름이 겹치는 상장 자회사 — 'Com2uS Holdings'·'Wemade Play'·'WEMADE MAX' 는 각각 다른 상장사다.
+#     넷마블은 해외 자회사(Kabam · SpinX) 이름으로 내는 게임이 있다(미국 차트). 그라비티는 나스닥 상장이라 뺐다.
+PRE_PUB = [("컴투스홀딩스", ["com2us holdings"]),
+           ("위메이드플레이", ["wemade play", "wemadeplay"]),
+           ("위메이드맥스", ["wemade max", "wemademax"])]
+PEER_PUB = {
+    "넷마블":     [r"netmarble", r"kabam", r"spinx"],
+    "위메이드":   [r"wemade"],
+    "네오위즈":   [r"neowiz"],
+    "웹젠":      [r"webzen"],
+    "조이시티":   [r"joycity"],
+    "엠게임":     [r"mgame"],
+    "한빛소프트":  [r"hanbit ?soft"],
+    "모비릭스":   [r"mobirix"],
+    "더블유게임즈": [r"doubleu", r"doubledown"],
+    "미투온":     [r"me2on"],
+}
+# 퍼블리셔가 남인 비커버 상장사 게임 — 블루 아카이브·히트2 는 넥슨게임즈 개발 · 넥슨(일본 상장) 퍼블리싱
+PEER_TITLE = {
+    "넥슨게임즈": ["블루 아카이브", "blue archive", "ブルーアーカイブ", "蔚藍檔案", "히트2", "hit2"],
+}
+PEERS = set(PEER_PUB) | set(PEER_TITLE) | {s for s, _ in PRE_PUB}
+
+
 def owner(title, artist):
-    """이 앱이 어느 커버 종목 것인가. 개발사 우선, 없으면 제목 키워드."""
+    """이 앱이 어느 상장 종목 것인가. 개발사(커버 → 비커버) 우선, 없으면 제목 키워드(커버 → 비커버)."""
     a, t = (artist or "").lower(), (title or "").lower()
+    for st, pubs in PRE_PUB:
+        if any(p in a for p in pubs):
+            return st
     for st, pubs in PUB.items():
         if any(p in a for p in pubs) and not any(x in a for x in PUB_NOT.get(st, [])):
             return st
+    # 개발사가 비커버 상장사면 제목보다 먼저 — '리니지2 레볼루션'은 리니지 IP 지만 넷마블 게임이다
+    #   (2026-12-11 전엔 제목 키워드 '리니지'로 NC 에 걸려 있었다)
+    for st, pats in PEER_PUB.items():
+        if any(re.search(r"\b" + p + r"\b", a) for p in pats):
+            return st
     for st, kws in TITLE.items():
+        if any(k in t for k in kws):
+            return st
+    for st, kws in PEER_TITLE.items():
         if any(k in t for k in kws):
             return st
     return None
@@ -226,6 +270,11 @@ def main():
                     k: v for k, v in p.items() if k in ("gr", "fr")}
 
     out_apps = []
+    # --peers-only: 커버리지 밖 상장사(PEERS) 앱만 오늘 점을 찍고 나머지는 옛 기록 그대로 둔다.
+    #   한낮에 비교 그룹을 바로 채울 때 쓴다 — 커버 종목의 05시 스냅샷(컴투스·카카오 모델이 쓴다)을 덮지 않게.
+    peers_only = "--peers-only" in sys.argv
+    if peers_only:
+        apps = {k: v for k, v in apps.items() if v["stock"] in PEERS}
     keys = list(prev.keys()) + [k for k in apps if k not in prev]
     for k in keys:
         cur = apps.get(k)
@@ -255,6 +304,12 @@ def main():
                 print("    %-6s %-28s 매출 %s위 · 무료 %s위"
                       % (a["stock"], a["nm"][:26], p.get("gr") or "—", p.get("fr") or "—"))
 
+    if "--dump" in sys.argv:
+        # 검증용 — 한국 매출 100 전부를 개발사와 매칭 결과까지 찍는다(놓친 상장사 게임·잘못 걸린 게임을 눈으로 본다)
+        for mk in ("and", "ios"):
+            print("\n=== KR %s 매출 Top100 ===" % mk)
+            for rank, title, artist, ident in charts.get(("KR", mk, "gr"), []):
+                print("  %3d  %-30s | %-28s | %s" % (rank, (title or "")[:30], (artist or "")[:28], owner(title, artist) or ""))
     if "--dry-run" in sys.argv:
         return
     old_h = {(a.get("cc", "KR"), a.get("mk"), a.get("id")): a.get("hist") for a in old.get("apps", [])}

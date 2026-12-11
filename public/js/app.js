@@ -2181,8 +2181,11 @@ function injectCompanyStack(items, opt){
   const CC={KR:"한국",US:"미국",JP:"일본",TW:"대만"}, CCORD=["KR","US","JP","TW"];
   const md=d=>{const p=(d||"").slice(5).split("-"); return p.length===2?`${+p[0]}/${+p[1]}`:d;};
   const last=a=>[...a].reverse().find(v=>v!=null);
+  // 2026-12-11 커버리지 밖 국내 상장 게임사(넷마블·위메이드·넥슨게임즈…)도 APPRANK 에 쌓인다(fetch_appstore PEER_PUB).
+  //   그들로는 종목 그룹을 만들지 않는다(대시보드 종목이 아니다) — 맨 아래 '국내 상장 게임사 매출순위' 비교 그룹에만 넣는다.
+  const COVER=st=>typeof LIVE!=="undefined"&&LIVE.stocks&&!!LIVE.stocks[st];
   const by={};
-  APPRANK.apps.forEach(a=>{ if(!a.stock||!MK[a.mk]) return; (by[a.stock+"|"+a.mk]=by[a.stock+"|"+a.mk]||[]).push(a); });
+  APPRANK.apps.forEach(a=>{ if(!a.stock||!MK[a.mk]||!COVER(a.stock)) return; (by[a.stock+"|"+a.mk]=by[a.stock+"|"+a.mk]||[]).push(a); });
   Object.keys(by).forEach(k=>{
     const [stock,mk]=k.split("|"), list=by[k];
     const days=[...new Set(list.flatMap(a=>(a.hist||[]).map(h=>h.d)))].sort();
@@ -2207,12 +2210,45 @@ function injectCompanyStack(items, opt){
       naver:rows.map(r=>r.raw.map(v=>v==null?null:101-v)),
       google:rows.map(r=>r.raw.map(v=>v==null?null:101-v)),
       rawSer:rows.map(r=>r.raw), only:"naver", freq:"date",
-      unitShort:"위", rankN:100, fmt:v=>(v==null?"—":(101-v)+"위"),
-      srcName:MK[mk][1]+" · 나라별 100위 · 위로 갈수록 상위 · 100위 밖은 끊김 · "
+      unitShort:"위", rankN:100, fmt:v=>(v==null?"—":(101-v)+"위"), peakDot:true,
+      srcName:MK[mk][1]+" · 나라별 100위 · 위로 갈수록 상위 · 100위 밖은 끊김 · 점 = 구간 최고 순위 · "
         +"⚠ 나라끼리 순위를 직접 비교하지 말 것(시장 크기가 다르다)",
       reviewNote:free.length?("무료순위 "+free.slice(0,4).join(" · ")):""
     };
     (TREND_STOCK[stock]=TREND_STOCK[stock]||[]).push(name);
+  });
+  /* ② 국내 상장 게임사 매출순위 비교(한국 차트 · 마켓별 · 2026-12-11) — 커버 종목 게임 + 커버리지 밖 상장사 게임을 한 판에.
+     계열 = 오늘(마지막 수집일) 순위가 높은 게임 10개, 라벨 = 게임(회사). 커버 종목 계열은 TREND_OWNER 로 그 종목이 주인,
+     비커버 계열은 주인 없음(남의 계열이 우리 종목 신호로 안 뜨게 · sigIdx 빈 배열 — 신호는 종목별 그룹이 낸다).
+     최근 120일만 그린다 · 비커버 상장사는 12/11 부터 쌓여 그 앞이 비어 있는 게 정상(수집 시작 전). */
+  const gstocks=[...new Set(APPRANK.apps.filter(a=>a.stock&&COVER(a.stock)).map(a=>a.stock))];
+  if(!gstocks.length) return;
+  Object.keys(MK).forEach(mk=>{
+    const list=APPRANK.apps.filter(a=>a.stock&&a.mk===mk&&(a.cc||"KR")==="KR");
+    const allDays=[...new Set(list.flatMap(a=>(a.hist||[]).map(h=>h.d)))].sort();
+    if(!allDays.length) return;
+    const lastD=allDays[allDays.length-1], days=allDays.slice(-120);
+    const rows=list.map(a=>{ const m={}; (a.hist||[]).forEach(h=>{ if(h.gr!=null) m[h.d]=h.gr; });
+        return {a, raw:days.map(d=>m[d]==null?null:m[d]), now:m[lastD]}; })
+      .filter(r=>r.now!=null).sort((x,y)=>x.now-y.now).slice(0,10);
+    if(rows.length<2) return;
+    // 괄호는 남긴다 — '리니지M(12)' 는 '리니지M' 과 다른 앱(12세 판)이다. 같은 라벨이 나오면 순번을 붙인다.
+    const lab=r=>`${r.a.nm.replace(/\s*([:：]|\s[-–]\s).*$/,"").slice(0,14)}(${r.a.stock})`;
+    const seen={}, labels=rows.map(r=>{ const b=lab(r); seen[b]=(seen[b]||0)+1; return seen[b]>1?`${b}#${seen[b]}`:b; }), own={};
+    rows.forEach((r,i)=>{ if(COVER(r.a.stock)) own[labels[i]]=r.a.stock; });
+    const peers=[...new Set(rows.filter(r=>!COVER(r.a.stock)).map(r=>r.a.stock))];
+    const name=`국내 상장 게임사 매출순위(${MK[mk][0]} · 한국)`;
+    TREND.groups[name]={
+      products:labels, productsGoogle:labels, months:days.map(md),
+      naver:rows.map(r=>r.raw.map(v=>v==null?null:101-v)), google:rows.map(r=>r.raw.map(v=>v==null?null:101-v)),
+      rawSer:rows.map(r=>r.raw), only:"naver", freq:"date", unitShort:"위", rankN:100,
+      fmt:v=>(v==null?"—":(101-v)+"위"), peakDot:true, sigIdx:[],
+      srcName:MK[mk][1].replace("게임 매출 Top100","한국 게임 매출 Top100")+" · 국내 상장사 게임 중 "+md(lastD)+" 순위 상위 10개 · 위로 갈수록 상위 · 100위 밖은 끊김 · 점 = 구간 최고 순위"
+        +" · 커버리지 밖 상장사(넷마블·위메이드·넥슨게임즈 등)는 12/11 부터 수집",
+      reviewNote:peers.length?("커버리지 밖: "+peers.join(" · ")):""
+    };
+    gstocks.forEach(st=>{ (TREND_STOCK[st]=TREND_STOCK[st]||[]).push(name); });
+    TREND_OWNER[name]=own;
   });
 })();
 /* 디어유 버블 앱 매출순위 점수(DYMODEL.rk · fetch_dymodel.py · 2026-10-20) — 나라별 '소셜 네트워킹' 매출 100 안의

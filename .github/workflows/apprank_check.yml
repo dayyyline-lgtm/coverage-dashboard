@@ -1,0 +1,43 @@
+name: 앱 매출순위 매칭 점검(수동)
+# 2026-12-11. fetch_appstore.py 의 상장사 매칭을 러너에서 실제 차트로 확인한다(작업 PC·Claude 세션은 스토어 주소가 막혀 있다).
+#   mode=dump  : 한국 매출 Top100 전부를 개발사·매칭 결과와 함께 로그에 찍는다. 아무것도 안 쓴다.
+#   mode=peers : 커버리지 밖 상장사 앱만 오늘 점을 추가해 커밋한다(커버 종목 05시 스냅샷은 그대로).
+# 정기 수집은 events.yml(아침 05시)이 한다 — 이건 점검·보충용.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dump(로그만) 또는 peers(비커버 상장사 오늘 점 추가·커밋)"
+        required: false
+        default: "dump"
+concurrency:
+  group: repo-write
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 매칭 덤프
+        if: ${{ github.event.inputs.mode != 'peers' }}
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python fetch_appstore.py --dry-run --dump
+      - name: 비커버 상장사 오늘 점 추가
+        if: ${{ github.event.inputs.mode == 'peers' }}
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          python fetch_appstore.py --peers-only
+          git checkout -- health.json 2>/dev/null || true
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/index.html
+          git commit -m "앱 매출순위 비커버 상장사 보충 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M KST')" || exit 0
+          for i in 1 2 3; do git push && exit 0; git fetch origin main; git rebase origin/main || { git rebase --abort; exit 1; }; done
