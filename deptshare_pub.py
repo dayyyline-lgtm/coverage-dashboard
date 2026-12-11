@@ -5,9 +5,9 @@
 사용자(진): "이거 늘 뭔가 자동으로 해줄수있나" — 새 공시치가 나오면 k 를 손으로 다시 맞추던 일을 자동으로.
 공시치는 DART 숫자 칸에 없다(실적 발표·IR 자료를 인용한 기사 문장에만 있다). 그래서 기사를 읽는다.
 
-  어디서: ① 네이버 증권 종목 뉴스(현대백화점·신세계·롯데쇼핑 · 키 없음 · 최근 40묶음)
-          ② 네이버 검색 API 뉴스(키 = NAVER_CLIENT_ID/SECRET · '검색' 권한이 없으면 조용히 건너뜀)
-          제목·요약에 '외국인'이 든 기사만 본문(n.news.naver.com)을 연다. 한 번 연 기사는 다시 안 연다(seen).
+  어디서: ① 네이버 증권 종목 뉴스(현대백화점·신세계·롯데쇼핑 · 키 없음 · 1쪽 40묶음) — 새 기사는 본문(n.news.naver.com)을 다 연다
+          ② 네이버 검색 API 뉴스(키 = NAVER_CLIENT_ID/SECRET · '검색' 권한이 없으면 401 → 건너뜀 · 2026-12-11 지금 401)
+             — 제목·요약에 '외국인'이 든 것만 본문을 연다. 한 번 본 기사는 다시 안 연다(seen).
   무엇을: 한 문장 안에 [회사 이름 하나] + '외국인 (고객) 매출 비중' + 그 뒤 25자 안 숫자% + 기간(N분기 · N월 · 지난달).
           점포 단위(본점·더현대·무역센터 …)·VIP·명품·면세·포인트(%p) 문장은 버린다.
   자동 반영(adopt) 조건 — 전부 만족할 때만: 회사 하나 · 기간 확실 · 2~20% · 그 달 모델값(J, 3개월)이 있고
@@ -68,9 +68,9 @@ def body(url):
     return _clean(m.group(1)) if m else ""
 
 
-def stock_news(co):
-    """증권 종목 뉴스 — 묶음의 기사 전부. [{t, u, d}]"""
-    url = f"https://api.stock.naver.com/news/stock/{CODES[co]}?pageSize=40&page=1"
+def stock_news(co, page=1):
+    """증권 종목 뉴스 — 묶음의 기사 전부. [{t, u, d, all=1}] (all = 제목에 '외국인'이 없어도 본문을 연다)"""
+    url = f"https://api.stock.naver.com/news/stock/{CODES[co]}?pageSize=40&page={page}"
     data = json.loads(_get(url, headers=ua()))
     out = []
     for blk in data or []:
@@ -81,7 +81,7 @@ def stock_news(co):
             if not u or len(dt) < 8:
                 continue
             out.append({"t": _clean(it.get("title")), "s": _clean(it.get("body") or ""), "u": u,
-                        "d": f"{dt[0:4]}-{dt[4:6]}-{dt[6:8]}"})
+                        "d": f"{dt[0:4]}-{dt[4:6]}-{dt[6:8]}", "all": page == 1})
     return out
 
 
@@ -195,10 +195,11 @@ def collect(state, wide=False):
     arts, got = [], 0
     for co in CODES:
         lists = []
-        try:
-            lists.append(stock_news(co))
-        except Exception as e:
-            print(f"  종목 뉴스({co}) 실패: {type(e).__name__}")
+        for pg in (range(1, 11) if wide else (1,)):
+            try:
+                lists.append(stock_news(co, pg))
+            except Exception as e:
+                print(f"  종목 뉴스({co} {pg}쪽) 실패: {type(e).__name__}"); break
         if wide:
             for st in (1, 101, 201):
                 r = search_news(co, display=100, sort="sim", start=st)
@@ -208,11 +209,14 @@ def collect(state, wide=False):
             if r: lists.append(r)
         for lst in lists:
             for a in lst:
-                if a["u"] in seen or "외국인" not in (a["t"] + " " + a["s"]):
+                if a["u"] in seen or not (a.get("all") or "외국인" in (a["t"] + " " + a["s"])):
                     continue
                 seen.add(a["u"]); arts.append(a)
     found = []
-    for a in arts[:80]:
+    arts.sort(key=lambda a: ("외국인" not in a["t"] + a["s"], a["d"]), reverse=False)   # 제목에 '외국인' 먼저
+    if len(arts) > 120:
+        print(f"  새 기사 {len(arts)}건 중 120건만 연다(나머지는 다음 회차에 읽은 것으로 처리)")
+    for a in arts[:120]:
         a["b"] = body(a["u"])
         got += 1 if a["b"] else 0
         found += extract(a)
