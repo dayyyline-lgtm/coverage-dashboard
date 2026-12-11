@@ -1,0 +1,56 @@
+# 백화점 업계 외국인 매출 비중 추정(fetch_deptshare.py → const DEPTSHR · 2026-12-11 신설)
+#
+# 평소 수집은 events.yml(평일 05시 · ECOS 다음)이 한다. 이 워크플로는 수집기·seed 를 고쳐 push 했을 때(+ 수동 실행)
+# --check 로 한 번 돌린다: 워크북에서 옮긴 원값(deptshare/seed.json) 전 구간을 데이터랩에서 다시 받아 대조 → deptshare/check.json.
+name: deptshare
+
+on:
+  push:
+    paths: ["fetch_deptshare.py", "deptshare/seed.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-write
+  cancel-in-progress: false
+
+jobs:
+  deptshare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 백화점 외국인 매출 비중(대조 포함)
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python runstep.py "백화점 외국인 비중" fetch_deptshare.py --check
+
+      - name: 변경분 커밋
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- public/index.html health.json deptshare/check.json && [ -z "$(git ls-files --others --exclude-standard deptshare)" ]; then
+            echo "변경 없음 - 커밋 생략"; exit 0
+          fi
+          git add public/index.html health.json deptshare/check.json 2>/dev/null || true
+          git commit -m "백화점 외국인 비중 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M KST') [CI Skip]"
+          for i in 1 2 3 4 5; do
+            if git push; then exit 0; fi
+            echo "푸시 밀림 - 재시도 $i"
+            git fetch origin main
+            if ! git rebase origin/main; then
+              if python merge_blocks.py && GIT_EDITOR=true git rebase --continue; then
+                sleep $((i * 3)); continue
+              fi
+              git rebase --abort || true
+              echo "리베이스 충돌 - 이번 회차 커밋 포기(다음 실행이 재수집)"; exit 0
+            fi
+            sleep $((i * 3))
+          done
+          echo "푸시 5회 실패"; exit 1

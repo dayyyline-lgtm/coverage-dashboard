@@ -280,6 +280,13 @@ jobs:
         timeout-minutes: 3
         run: python runstep.py "ECOS 소매판매" fetch_ecos.py
 
+      # 백화점 업계 외국인 매출 비중 추정(2026-12-11 · DEPTSHR · fetch_deptshare.py) — 데이터랩 외국인 카드결제(대형쇼핑몰·전국) ÷ 위 ECOS 백화점 지수 × k.
+      #   ECOS 다음에 돈다(분모가 ECOS 블록). 새 달이 없으면 요청 2~6건 · 바뀐 게 없으면 파일을 안 건드린다. 워크북(2026-11-10) 산식 그대로.
+      - name: 백화점 외국인 매출 비중
+        continue-on-error: true
+        timeout-minutes: 3
+        run: python runstep.py "백화점 외국인 비중" fetch_deptshare.py
+
       # 유럽 운송비(fetch_freight.py → FREIGHT · 2026-11-24) — EU 주간 경유가(Oil Bulletin xlsx · 마지막 값이 9일 안쪽이면 안 받는다) + Drewry WCI 주간 평가.
       #   유럽 매출 소비재 6종목 손익 탭 '유럽 운송비'·트렌드 탭. 경유가는 목요일, WCI 는 목요일(영국) 공개 → 금요일 05시 회차가 잡는다.
       - name: 유럽 운송비(경유가·해상운임)
