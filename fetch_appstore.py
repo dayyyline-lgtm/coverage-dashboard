@@ -143,7 +143,7 @@ def google(chart_id, n=100, gl="KR", hl="ko"):
 #     '국내 상장 게임사 매출순위(한국 · 마켓)' 에만 계열로 넣는다. 저장 방식은 커버 종목과 같다(stock = 회사 이름).
 #     ⚠ 짧은 이름은 단어 경계로만 잡는다(PEER_PUB 은 정규식 \b) — 'mgame' 이 다른 회사 이름 속에 걸리지 않게.
 #     ⚠ 먼저 보는 것(PRE): 이름이 겹치는 상장 자회사 — 'Com2uS Holdings'·'Wemade Play'·'WEMADE MAX' 는 각각 다른 상장사다.
-#     넷마블은 해외 자회사(Kabam · SpinX) 이름으로 내는 게임이 있다(미국 차트). 그라비티는 나스닥 상장이라 뺐다.
+#     비커버 상장사는 **한국 차트만** 저장한다(아래 main). 그라비티는 나스닥 상장이라 뺐다.
 PRE_PUB = [("컴투스홀딩스", ["com2us holdings"]),
            ("위메이드플레이", ["wemade play", "wemadeplay"]),
            ("위메이드맥스", ["wemade max", "wemademax"])]
@@ -158,6 +158,8 @@ PEER_PUB = {
     "모비릭스":   [r"mobirix"],
     "더블유게임즈": [r"doubleu", r"doubledown"],
     "미투온":     [r"me2on"],
+    "NHN":       [r"nhn"],                 # 한게임 포커·섯다&맞고 등(웹보드) — 2026-12-11 러너 덤프에서 4~5개가 한국 100 안
+    "넵튠":       [r"neptune"],             # 'NEPTUNE(TREEPLLA)' · 'Neptune Company' (총잡이 고양이)
 }
 # 퍼블리셔가 남인 비커버 상장사 게임 — 블루 아카이브·히트2 는 넥슨게임즈 개발 · 넥슨(일본 상장) 퍼블리싱
 PEER_TITLE = {
@@ -248,6 +250,9 @@ def main():
         for rank, title, artist, ident in rows:
             st = owner(title, artist)
             if not st or not ident:
+                continue
+            # 비커버 상장사는 한국 차트만 — 화면 비교 그룹이 한국만 쓰고, 해외는 현지 퍼블리셔 이름을 확인하지 못했다
+            if st in PEERS and cc != "KR":
                 continue
             a = apps.setdefault((cc, mk, ident),
                                 {"stock": st, "cc": cc, "mk": mk, "nm": title, "id": ident, "pt": {}})
