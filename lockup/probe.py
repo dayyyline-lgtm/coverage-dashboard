@@ -60,39 +60,40 @@ def log(*a):
     open(f"{OUT}/log.txt", "a", encoding="utf-8").write(_safe(" ".join(map(str, a))) + "\n")
 
 def main():
-    today = datetime.date.today()
-    d = datetime.date(2024, 7, 1); items = []
-    while d <= today:
-        e = min(d + datetime.timedelta(days=89), today)
-        got = lst(bgn_de=d.strftime("%Y%m%d"), end_de=e.strftime("%Y%m%d"), pblntf_ty="C", pblntf_detail_type="C001")
-        log(d, e, len(got)); items += got
-        d = e + datetime.timedelta(days=1)
-    json.dump(items, open(f"{OUT}/list_c001.json", "w", encoding="utf-8"), ensure_ascii=False)
-    cnt = collections.Counter(re.sub(r"\[.*?\]", "", i["report_nm"]).strip() for i in items)
-    log(cnt.most_common(40))
+    items = json.load(open(f"{OUT}/list_c001.json", encoding="utf-8"))
     by = collections.defaultdict(list)
     for i in items: by[i["corp_code"]].append(i)
+    clean = lambda n: re.sub(r"\[.*?\]", "", n).strip()
     corps = {}
     for cc, its in by.items():
-        if not any("증권발행실적보고서" in i["report_nm"] for i in its): continue
-        if not any(i["report_nm"].startswith("투자설명서") or "]투자설명서" in i["report_nm"] for i in its): continue
-        if "스팩" in its[0]["corp_name"] or "기업인수목적" in its[0]["corp_name"]: continue
-        if time.time() - T0 > 600: log("company.json 시간 예산 초과 — 중단"); break
+        nms = [clean(i["report_nm"]) for i in its]
+        nm = its[0]["corp_name"]
+        if not ("증권신고서(지분증권)" in nms and "증권발행실적보고서" in nms and "투자설명서" in nms): continue
+        if "스팩" in nm or "기업인수목적" in nm: continue
+        sd = min(i["rcept_dt"] for i in its if clean(i["report_nm"]) == "증권신고서(지분증권)")
         try:
             c = json.loads(get(f"company.json?corp_code={cc}"))
         except Exception as ex:
             c = {"err": _safe(ex)}
-        corps[cc] = {"name": its[0]["corp_name"], "cls": c.get("corp_cls"), "stock": c.get("stock_code"), "ind": c.get("induty_code"),
+        b = (datetime.datetime.strptime(sd, "%Y%m%d") - datetime.timedelta(days=400)).strftime("%Y%m%d")
+        try:
+            a = json.loads(get(f"list.json?corp_code={cc}&bgn_de={b}&end_de={sd}&pblntf_ty=A&page_count=10"))
+            na = int(a.get("total_count", 0)) if a.get("status") == "000" else 0
+        except Exception:
+            na = -1
+        corps[cc] = {"name": nm, "cls": c.get("corp_cls"), "stock": c.get("stock_code"), "ind": c.get("induty_code"),
+                     "est": c.get("est_dt"), "first_sr": sd, "periodic_before": na,
                      "filings": [[i["rcept_dt"], i["report_nm"], i["rcept_no"]] for i in sorted(its, key=lambda x: x["rcept_no"])]}
-        time.sleep(0.12)
+        time.sleep(0.1)
     json.dump(corps, open(f"{OUT}/corps.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    log("corps with 실적보고서+투자설명서", len(corps))
+    log("corps", len(corps), "정기공시 없음(IPO 후보)", sum(1 for c in corps.values() if c["periodic_before"] == 0))
     want = [w for w in os.environ.get("PROBE_NAMES", "").split(",") if w]
-    picks = [cc for cc, c in corps.items() if any(w in c["name"] for w in want)]
-    for cc in picks[:6]:
+    for w in want:
+        cc = next((k for k, c in corps.items() if c["name"] == w), None)
+        if not cc: log("없음", w); continue
         c = corps[cc]
-        pros = [f for f in c["filings"] if "투자설명서" in f[1] and "일괄" not in f[1]]
-        rep = [f for f in c["filings"] if "증권발행실적보고서" in f[1]]
+        pros = [f for f in c["filings"] if clean(f[1]) == "투자설명서"]
+        rep = [f for f in c["filings"] if clean(f[1]) == "증권발행실적보고서"]
         for tag, f in (("pros", pros[-1] if pros else None), ("rep", rep[-1] if rep else None)):
             if not f: continue
             t = text(f[2])

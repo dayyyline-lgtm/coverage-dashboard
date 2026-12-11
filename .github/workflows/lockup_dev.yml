@@ -19,13 +19,13 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
-          PROBE_NAMES: "달바글로벌,씨엠티엑스,삼양컴텍"
+          PROBE_NAMES: "달바글로벌,아로마티카,삼진식품,더핑크퐁컴퍼니,매드업,딜리셔스,피스피스스튜디오,리센스메디컬"
         run: timeout 1200 python -u lockup/probe.py || true
       - name: 결과 커밋
         run: |
           if grep -rl "crtfc_key=[0-9a-f]" lockup/probe; then echo "키 흔적 — 커밋 안 함"; exit 1; fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lockup/probe
+          rm -f lockup/probe/log.txt.bak; git add lockup/probe
           git commit -m "락업 탐침 결과 [CF-Pages-Skip]" || exit 0
           git push origin HEAD:lockup-dev
