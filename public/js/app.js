@@ -271,7 +271,7 @@ const FRESH_LIMITS = [
   ["QOO10","Qoo10 JP 뷰티",40],["DAISO","다이소몰",40],["BOXOFFICE","극장가(KOBIS)",30],["KMJAMZ","한투 아마존 Top100",120],
   ["BL","미국 B/L 선적",72],["AMZSUB","아마존 세부 카테고리",48],["AMZL","아마존 7개국 Top100",48],["KBCH","K뷰티 채널(Keepa 주 1회)",192],["KBPH","K뷰티 국면 지도(Keepa 주 1회 · 월요일)",216],["ADR","호텔 ADR(Google 호텔 아침 크롬)",168],
   ["FREIGHT","유럽 운송비(경유가·해상운임)",240],
-  ["DEPTFRN","백화점 외국인 노출도(데이터랩 월간)",1080],
+  ["DEPTFRN","백화점 외국인 노출도(데이터랩 월간)",1080],["DEPTSHR","백화점 외국인 매출 비중 추정(데이터랩 월간)",1080],
   ["SPOP","서울 생활인구(단기체류 외국인 · 월간)",1440],
 ];
 
@@ -1324,6 +1324,45 @@ const CTYPE_LABEL={earn:"실적발표",ir:"IR·컨퍼런스",reg:"규제·승인
   host.innerHTML=html;
 })();
 
+/* ==== 락업 해제 일정(2026-12-11 · LOCKUP ← fetch_lockup.py) — 이벤트 캘린더 탭 '락업 해제 일정' 표 ====
+   회차 = 상장일 + 기간(휴장이면 다음 거래일). 물량 = 그 날 새로 풀리는 주식(주주별 표 + 공모 기관 확약). 비율 = 상장주식수 대비.
+   검증 A = 투자설명서 누적 표와 주 단위 일치 · B = 합계 행만 대조 · C = 원문 확인 필요. 120일 안쪽은 위 표, 나머지는 접힘. */
+(function renderLockup(){
+  const t=document.getElementById("lockTable"); if(!t) return;
+  if(typeof LOCKUP==="undefined"||!LOCKUP.cos){ t.closest(".tbl-wrap").style.display="none"; return; }
+  const today=new Date(TODAY+"T00:00:00");
+  const dn=d=>Math.round((new Date(d+"T00:00:00")-today)/86400000);
+  const dow="일월화수목금토";
+  const LV={A:["누적표 일치","var(--good)"],B:["합계 대조","var(--muted)"],C:["원문 확인","var(--warn)"]};
+  const rows=[];
+  LOCKUP.cos.forEach(c=>c.rounds.forEach(r=>rows.push({c,r,n:dn(r.d)})));
+  rows.sort((a,b)=>a.r.d.localeCompare(b.r.d)||b.r.qty-a.r.qty);
+  const head=`<thead><tr><th class="l">해제일</th><th class="l">종목</th><th class="l">구분</th><th>해제 물량<span class="th-sub">주</span></th>
+    <th>상장주식 대비</th><th class="l">주체</th><th class="l">검증</th></tr></thead>`;
+  const tr=({c,r,n})=>{
+    const d=new Date(r.d+"T00:00:00");
+    const dc=n<0?"far":n<=3?"soon":n<=7?"near":"far";
+    const dt=n===0?"D-DAY":n>0?"D-"+n:"D+"+(-n);
+    const by=Object.entries(r.by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${k} ${v.toLocaleString()}`).join(" · ");
+    const lv=LV[c.lvl]||LV.C;
+    const u=`https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${c.pros}`;
+    const big=r.pct>=10?' style="font-weight:800"':'';
+    return `<tr${n<0?' style="opacity:.55"':''}><td class="l">${d.getMonth()+1}/${d.getDate()}(${dow[d.getDay()]}) <span class="dcount ${dc}" style="font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px">${dt}</span></td>
+      <td class="l"><span data-stock="${c.co}" style="font-weight:700">${c.co}</span> <span class="th-sub" style="display:inline">${c.sec} · ${c.mkt} · 상장 ${c.listing.slice(2).replace(/-/g,".")}</span></td>
+      <td class="l">${r.per}</td><td${big}>${r.qty.toLocaleString()}</td><td${big}>${r.pct.toFixed(1)}%</td>
+      <td class="l" style="white-space:normal;min-width:220px;font-size:12px">${by}</td>
+      <td class="l"><a href="${u}" target="_blank" rel="noopener" style="color:${lv[1]};text-decoration:none;font-weight:700" title="${(c.note||"투자설명서 누적 표와 주 단위까지 일치")} · DART 투자설명서 ↗">${lv[0]}</a></td></tr>`;
+  };
+  const near=rows.filter(x=>x.n>=0&&x.n<=120), rest=rows.filter(x=>!(x.n>=0&&x.n<=120)).sort((a,b)=>(a.n<0)-(b.n<0)||(a.n<0?b.r.d.localeCompare(a.r.d):a.r.d.localeCompare(b.r.d)));
+  t.innerHTML=head+"<tbody>"+(near.length?near.map(tr).join(""):`<tr><td class="l" colspan="7">120일 안에 해제 일정이 없습니다.</td></tr>`)+"</tbody>";
+  const m=document.getElementById("lockMore");
+  if(m){ m.innerHTML=head+"<tbody>"+rest.map(tr).join("")+"</tbody>"; if(!rest.length) document.getElementById("lockMoreWrap").style.display="none"; }
+  const nt=document.getElementById("lockNote");
+  if(nt) nt.innerHTML=`${LOCKUP.src} 실수집 · ${LOCKUP.asOf} · 소비재 ${LOCKUP.cos.length}종목(${(LOCKUP.since||"").slice(0,4)}년 이후 상장).
+    해제일 = 상장일 + 의무보유 기간(휴장이면 다음 거래일). 물량에 공모 기관 확약분 포함 · 비율은 상장주식수 대비.
+    해제 7일·3일 전 텔레그램 알림. '검증'을 누르면 DART 원문.`;
+})();
+
 /* ==== 개요 "한눈에 보기" 패널 — 상승여력 / 낙폭 / 다가오는 일정 ====
    CAL 이 위에서 정의된 뒤에 실행되어야 하므로 캘린더 다음에 둔다. */
 (function(){
@@ -2181,8 +2220,11 @@ function injectCompanyStack(items, opt){
   const CC={KR:"한국",US:"미국",JP:"일본",TW:"대만"}, CCORD=["KR","US","JP","TW"];
   const md=d=>{const p=(d||"").slice(5).split("-"); return p.length===2?`${+p[0]}/${+p[1]}`:d;};
   const last=a=>[...a].reverse().find(v=>v!=null);
+  // 2026-12-11 커버리지 밖 국내 상장 게임사(넷마블·위메이드·넥슨게임즈…)도 APPRANK 에 쌓인다(fetch_appstore PEER_PUB).
+  //   그들로는 종목 그룹을 만들지 않는다(대시보드 종목이 아니다) — 맨 아래 '국내 상장 게임사 매출순위' 비교 그룹에만 넣는다.
+  const COVER=st=>typeof LIVE!=="undefined"&&LIVE.stocks&&!!LIVE.stocks[st];
   const by={};
-  APPRANK.apps.forEach(a=>{ if(!a.stock||!MK[a.mk]) return; (by[a.stock+"|"+a.mk]=by[a.stock+"|"+a.mk]||[]).push(a); });
+  APPRANK.apps.forEach(a=>{ if(!a.stock||!MK[a.mk]||!COVER(a.stock)) return; (by[a.stock+"|"+a.mk]=by[a.stock+"|"+a.mk]||[]).push(a); });
   Object.keys(by).forEach(k=>{
     const [stock,mk]=k.split("|"), list=by[k];
     const days=[...new Set(list.flatMap(a=>(a.hist||[]).map(h=>h.d)))].sort();
@@ -2207,12 +2249,45 @@ function injectCompanyStack(items, opt){
       naver:rows.map(r=>r.raw.map(v=>v==null?null:101-v)),
       google:rows.map(r=>r.raw.map(v=>v==null?null:101-v)),
       rawSer:rows.map(r=>r.raw), only:"naver", freq:"date",
-      unitShort:"위", rankN:100, fmt:v=>(v==null?"—":(101-v)+"위"),
-      srcName:MK[mk][1]+" · 나라별 100위 · 위로 갈수록 상위 · 100위 밖은 끊김 · "
+      unitShort:"위", rankN:100, fmt:v=>(v==null?"—":(101-v)+"위"), peakDot:true,
+      srcName:MK[mk][1]+" · 나라별 100위 · 위로 갈수록 상위 · 100위 밖은 끊김 · 점 = 구간 최고 순위 · "
         +"⚠ 나라끼리 순위를 직접 비교하지 말 것(시장 크기가 다르다)",
       reviewNote:free.length?("무료순위 "+free.slice(0,4).join(" · ")):""
     };
     (TREND_STOCK[stock]=TREND_STOCK[stock]||[]).push(name);
+  });
+  /* ② 국내 상장 게임사 매출순위 비교(한국 차트 · 마켓별 · 2026-12-11) — 커버 종목 게임 + 커버리지 밖 상장사 게임을 한 판에.
+     계열 = 오늘(마지막 수집일) 순위가 높은 게임 10개, 라벨 = 게임(회사). 커버 종목 계열은 TREND_OWNER 로 그 종목이 주인,
+     비커버 계열은 주인 없음(남의 계열이 우리 종목 신호로 안 뜨게 · sigIdx 빈 배열 — 신호는 종목별 그룹이 낸다).
+     최근 120일만 그린다 · 비커버 상장사는 12/11 부터 쌓여 그 앞이 비어 있는 게 정상(수집 시작 전). */
+  const gstocks=[...new Set(APPRANK.apps.filter(a=>a.stock&&COVER(a.stock)).map(a=>a.stock))];
+  if(!gstocks.length) return;
+  Object.keys(MK).forEach(mk=>{
+    const list=APPRANK.apps.filter(a=>a.stock&&a.mk===mk&&(a.cc||"KR")==="KR");
+    const allDays=[...new Set(list.flatMap(a=>(a.hist||[]).map(h=>h.d)))].sort();
+    if(!allDays.length) return;
+    const lastD=allDays[allDays.length-1], days=allDays.slice(-120);
+    const rows=list.map(a=>{ const m={}; (a.hist||[]).forEach(h=>{ if(h.gr!=null) m[h.d]=h.gr; });
+        return {a, raw:days.map(d=>m[d]==null?null:m[d]), now:m[lastD]}; })
+      .filter(r=>r.now!=null).sort((x,y)=>x.now-y.now).slice(0,10);
+    if(rows.length<2) return;
+    // 괄호는 남긴다 — '리니지M(12)' 는 '리니지M' 과 다른 앱(12세 판)이다. 같은 라벨이 나오면 순번을 붙인다.
+    const lab=r=>`${r.a.nm.replace(/\s*([:：]|\s[-–]\s).*$/,"").slice(0,14)}(${r.a.stock})`;
+    const seen={}, labels=rows.map(r=>{ const b=lab(r); seen[b]=(seen[b]||0)+1; return seen[b]>1?`${b}#${seen[b]}`:b; }), own={};
+    rows.forEach((r,i)=>{ if(COVER(r.a.stock)) own[labels[i]]=r.a.stock; });
+    const peers=[...new Set(rows.filter(r=>!COVER(r.a.stock)).map(r=>r.a.stock))];
+    const name=`국내 상장 게임사 매출순위(${MK[mk][0]} · 한국)`;
+    TREND.groups[name]={
+      products:labels, productsGoogle:labels, months:days.map(md),
+      naver:rows.map(r=>r.raw.map(v=>v==null?null:101-v)), google:rows.map(r=>r.raw.map(v=>v==null?null:101-v)),
+      rawSer:rows.map(r=>r.raw), only:"naver", freq:"date", unitShort:"위", rankN:100,
+      fmt:v=>(v==null?"—":(101-v)+"위"), peakDot:true, sigIdx:[],
+      srcName:MK[mk][1].replace("게임 매출 Top100","한국 게임 매출 Top100")+" · 국내 상장사 게임 중 "+md(lastD)+" 순위 상위 10개 · 위로 갈수록 상위 · 100위 밖은 끊김 · 점 = 구간 최고 순위"
+        +" · 커버리지 밖 상장사(넷마블·위메이드·넥슨게임즈 등)는 12/11 부터 수집",
+      reviewNote:peers.length?("커버리지 밖: "+peers.join(" · ")):""
+    };
+    gstocks.forEach(st=>{ (TREND_STOCK[st]=TREND_STOCK[st]||[]).push(name); });
+    TREND_OWNER[name]=own;
   });
 })();
 /* 디어유 버블 앱 매출순위 점수(DYMODEL.rk · fetch_dymodel.py · 2026-10-20) — 나라별 '소셜 네트워킹' 매출 100 안의
@@ -10942,8 +11017,10 @@ function renderStockTab(name){
     const adr=typeof ADR_MAP!=="undefined"&&ADR_MAP[name]&&typeof ADR!=="undefined";   // 호텔 ADR 추적(2026-10-29) — 호텔신라·GS피앤엘·서부T&D
     const sl=name==="삼립"&&typeof renderSamlip==="function"&&typeof SAMLIP!=="undefined";   // 삼립 해외(코스트코) 추적(2026-11-17 · js/samlip.js)
     const frt=typeof FREIGHT_MAP!=="undefined"&&FREIGHT_MAP[name]&&typeof FREIGHT!=="undefined";   // 유럽 운송비(2026-11-24 · FREIGHT) — 유럽 매출 종목
-    const dfr=typeof DEPTFRN!=="undefined"&&DEPTFRN.co&&DEPTFRN.co[name];   // 백화점 외국인 노출도(2026-11-25 · DEPTFRN) — 백화점 3사
-    body.innerHTML=(ism?`<div id="spIsm"></div>`:"")+(rt?`<div id="spRetail" style="margin-top:14px"></div>`:"")+(adr?`<div id="spAdr" style="margin-top:14px"></div>`:"")+(sl?`<div id="spSamlip" style="margin-top:14px"></div>`:"")+(dfr?`<div id="spDept" style="margin-top:14px"></div>`:"")+(frt?`<div id="spFreight" style="margin-top:14px"></div>`:"")+(mid?`<div id="spModel"></div>`:"")+(kb?`<div id="spKb"></div>`:"")+`
+    const dfr=typeof DEPTFRN!=="undefined"&&DEPTFRN.co&&DEPTFRN.co[name];
+    const dsr=typeof DEPTSHR!=="undefined"&&DEPTSHR.months&&typeof DF_CO!=="undefined"&&DF_CO.includes(name);   // 백화점 업계 외국인 매출 비중 추정(2026-12-11 · DEPTSHR) — 백화점 3사   // 백화점 외국인 노출도(2026-11-25 · DEPTFRN) — 백화점 3사
+    const tour=typeof renderTourism==="function"&&typeof TOUR_STOCKS!=="undefined"&&TOUR_STOCKS.has(name)&&typeof TOURISM!=="undefined";   // 방한 외래관광객 같은 달 3개년(2026-12-11 · js/tourism.js) — 호텔·카지노·면세 8종목
+    body.innerHTML=(ism?`<div id="spIsm"></div>`:"")+(rt?`<div id="spRetail" style="margin-top:14px"></div>`:"")+(adr?`<div id="spAdr" style="margin-top:14px"></div>`:"")+(tour?`<div id="spTour" style="margin-top:14px"></div>`:"")+(sl?`<div id="spSamlip" style="margin-top:14px"></div>`:"")+(dfr?`<div id="spDept" style="margin-top:14px"></div>`:"")+(dsr?`<div id="spDeptShr" style="margin-top:14px"></div>`:"")+(frt?`<div id="spFreight" style="margin-top:14px"></div>`:"")+(mid?`<div id="spModel"></div>`:"")+(kb?`<div id="spKb"></div>`:"")+`
       <div class="sub-h">${mid||ism?"참고: ":""}네이버 컨센 — 연간 <span class="th-sub" style="display:inline">억 원 · A 실적 · E 컨센(2027E 는 엑셀 컨센)</span></div>
       <div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">구분</th>${A.map(a=>`<th class="ye">${a.y}</th>`).join("")}</tr></thead><tbody>
         <tr><td class="l">매출액</td>${A.map(a=>`<td>${eok(a.rev)}</td>`).join("")}</tr>
@@ -10969,8 +11046,10 @@ function renderStockTab(name){
     // 산업부 유통업체 매출동향(2026-10-28 · RETAIL) — 유통 5종목
     if(rt){ try{ renderRetail(name, document.getElementById("spRetail")); }catch(err){ console.error("유통업체 매출동향", err); } }
     if(adr){ try{ renderAdr(name, document.getElementById("spAdr")); }catch(err){ console.error("호텔 ADR", err); } }
+    if(tour){ try{ renderTourism(name, document.getElementById("spTour")); }catch(err){ console.error("방한 외래관광객", err); } }
     if(sl){ try{ renderSamlip(document.getElementById("spSamlip")); }catch(err){ console.error("삼립 해외 추적", err); } }
     if(dfr){ try{ renderDeptFrn(name, document.getElementById("spDept")); }catch(err){ console.error("백화점 외국인 노출도", err); } }
+    if(dsr){ try{ renderDeptShr(document.getElementById("spDeptShr")); }catch(err){ console.error("백화점 외국인 매출 비중", err); } }
     if(frt){ try{ renderFreight(name, document.getElementById("spFreight")); }catch(err){ console.error("유럽 운송비", err); } }
     // 화장품 브랜드사 — 아마존(Keepa)·틱톡샵 채널 모델(2026-10-20 · KBCH)
     if(kb){ try{ renderKbModel(name, document.getElementById("spKb")); }catch(err){ console.error("채널 모델", err); } }
@@ -15909,4 +15988,86 @@ function renderDeptFrn(name, host){
     {h:210, padR:110, x0, xLab:xL, yFmt:yF, endFmt:eF, aria:`${name} 점포 상권 카드결제와 소재 구 방문 YoY`});
   host.querySelectorAll("[data-dfm]").forEach(b=>b.onclick=()=>{ dfSt.m=b.dataset.dfm; dfSave(); renderDeptFrn(name, host); });
   host.querySelectorAll("[data-dfr]").forEach(b=>b.onclick=()=>{ dfSt.r=b.dataset.dfr; dfSave(); renderDeptFrn(name, host); });
+}
+
+/* ══ 백화점 업계 외국인 매출 비중(추정) — 월간 자동 (2026-12-11 · DEPTSHR · fetch_deptshare.py) ══════════════════════════
+   사용자(진): 지난달 만든 데이터랩 워크북(백화점_외국인비중_로데이터_20261110)을 "매달 자동으로 한 달씩 늘리기" · "대시보드로".
+   백화점 3사 손익 탭, 노출도(spDept) 아래. 업계 전체 한 줄(회사별 아님).
+   막대 = 그달 추정 비중(%) · 선(오른쪽 축) = 작년 같은 달 대비 %p · 점은 선의 고점에만 · 표 = 최근 12개월 + 공시치(사실). */
+let dsSt=(()=>{ try{ return JSON.parse(localStorage.getItem("dsSt")||"{}"); }catch(e){ return {}; } })();
+const dsSave=()=>{ try{ localStorage.setItem("dsSt",JSON.stringify(dsSt)); }catch(e){} };
+/* 막대 + 꺾은선(오른쪽 축) — labels: YYYYMM · bars/line: 같은 길이 배열(null 허용) */
+function dsCombo(el, o){
+  const W=el.clientWidth||860, H=o.h||240, P={l:44,r:52,t:14,b:24}, n=o.labels.length;
+  const cs=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim(), gc=cs("--line"), mut=cs("--muted"), acc=cs("--accent")||"#d8b46a";
+  const nice=(a,b,z)=>{ if(z){ a=Math.min(0,a); b=Math.max(0,b); } const raw=(b-a||Math.abs(b)||1)/4, e=Math.pow(10,Math.floor(Math.log10(raw))), st=[1,2,2.5,5,10].map(k=>k*e).find(k=>k>=raw);
+    a=Math.floor(a/st)*st; b=Math.ceil(b/st)*st; if(a===b) b=a+st; return {a,b,st}; };
+  const bv=o.bars.filter(v=>v!=null), lv=o.line.filter(v=>v!=null);
+  if(!bv.length){ el.innerHTML=`<p class="note">아직 값이 없습니다</p>`; return; }
+  const yl=nice(0,Math.max(...bv),true), yr=lv.length?nice(Math.min(...lv),Math.max(...lv),true):null;
+  const bw=(W-P.l-P.r)/n, sx=i=>P.l+bw*(i+0.5);
+  const syl=v=>H-P.b-(v-yl.a)/(yl.b-yl.a)*(H-P.t-P.b), syr=v=>H-P.b-(v-yr.a)/(yr.b-yr.a)*(H-P.t-P.b);
+  let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" font-family="inherit" role="img" aria-label="${attr(o.aria||"")}">`;
+  for(let v=yl.a; v<=yl.b+yl.st/2; v+=yl.st) s+=`<line x1="${P.l}" y1="${syl(v).toFixed(1)}" x2="${W-P.r}" y2="${syl(v).toFixed(1)}" stroke="${gc}"/><text x="${P.l-6}" y="${(syl(v)+3).toFixed(1)}" text-anchor="end" font-size="10" fill="${mut}">${o.lFmt(v)}</text>`;
+  if(yr) for(let v=yr.a; v<=yr.b+yr.st/2; v+=yr.st) s+=`<text x="${W-P.r+6}" y="${(syr(v)+3).toFixed(1)}" font-size="10" fill="${o.lineC}">${o.rFmt(v)}</text>`;
+  if(yr&&yr.a<0) s+=`<line x1="${P.l}" y1="${syr(0).toFixed(1)}" x2="${W-P.r}" y2="${syr(0).toFixed(1)}" stroke="${o.lineC}" stroke-dasharray="2 3" opacity=".5"/>`;
+  o.labels.forEach((m,i)=>{ if(m.endsWith("01")||(n<=18&&(+m.slice(4))%3===1)) s+=`<text x="${sx(i).toFixed(1)}" y="${H-P.b+15}" text-anchor="middle" font-size="10" fill="${mut}">${m.endsWith("01")?`'${m.slice(2,4)}`:`${+m.slice(4)}월`}</text>`; });
+  o.bars.forEach((v,i)=>{ if(v==null) return; const y=syl(v), y0=syl(0), w=Math.max(1,bw*0.72);
+    s+=`<rect x="${(sx(i)-w/2).toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(0,y0-y).toFixed(1)}" fill="${acc}" opacity="${o.hi&&o.hi(i)?0.95:0.55}"/>`; });
+  if(yr){ let d=""; o.line.forEach((v,i)=>{ if(v==null) return; d+=(d?"L":"M")+sx(i).toFixed(1)+","+syr(v).toFixed(1); });
+    s+=`<path d="${d}" fill="none" stroke="${o.lineC}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    let pk=-1; o.line.forEach((v,i)=>{ if(v!=null&&(pk<0||v>o.line[pk])) pk=i; });
+    if(pk>=0) s+=`<circle cx="${sx(pk).toFixed(1)}" cy="${syr(o.line[pk]).toFixed(1)}" r="3.4" fill="${o.lineC}"/>`; }
+  el.innerHTML=s+"</svg>";
+  attachChartTip(el,{W,H,pad:P,n, xOf:sx, xLab:i=>`'${o.labels[i].slice(2,4)}.${+o.labels[i].slice(4)}`,
+    pts:i=>[o.bars[i]!=null?{y:syl(o.bars[i]),c:acc}:null, yr&&o.line[i]!=null?{y:syr(o.line[i]),c:o.lineC}:null],
+    html:i=>o.tip(i)});
+}
+function renderDeptShr(host){
+  if(!host||typeof DEPTSHR==="undefined"||!DEPTSHR.months) return;
+  const D=DEPTSHR, M=D.months, mode=["I","J","Q"].includes(dsSt.m)?dsSt.m:"J";
+  const ML={I:"월별",J:"3개월 합산",Q:"매출액 기준 상단(3개월)"};
+  const V=D[mode], Y=(D.yoy||{})[mode]||[];
+  let a=V.findIndex(v=>v!=null), b=V.length-1; while(b>=0&&V[b]==null) b--;
+  if(a<0){ host.innerHTML=`<div class="sub-h">백화점 업계 외국인 매출 비중(추정)</div><p class="note">아직 값이 없습니다</p>`; return; }
+  const lab=M.slice(a,b+1), bars=V.slice(a,b+1), line=Y.slice(a,b+1);
+  const ym=m=>`${m.slice(0,4)}.${m.slice(4)}`, f2=v=>v==null?"—":`${(+v).toFixed(2)}%`;
+  const pp=v=>v==null||!isFinite(v)?"—":`<span class="${v>0?"up":v<0?"down":""}">${v>0?"+":""}${(+v).toFixed(2)}%p</span>`;
+  const btn=(k,t)=>`<button data-dsm="${k}" class="${mode===k?"active":""}">${t}</button>`;
+  const li=b, lm=M[li], lineC="#e07a5f";
+  const pubs=(D.pub||[]).slice().sort((x,y)=>x.ym.localeCompare(y.ym));
+  let h=`<div class="sub-h" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">백화점 업계 외국인 매출 비중 — 추정 · ${ML[mode]} <span class="th-sub" style="display:inline">데이터랩 외국인 카드결제(대형쇼핑몰·전국) ÷ 백화점 판매액지수 × k · ${ym(lm)}까지 · 갱신 ${fmtUpd(D.asOf)}</span>
+      <span class="seg" style="margin-left:auto">${btn("I","월별")}${btn("J","3개월 합산")}${btn("Q","매출액 기준")}</span></div>`;
+  h+=`<div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">${ym(lm)} 추정</th><th>월별</th><th>3개월 합산</th><th>매출액 기준 상단</th><th>작년 같은 달 대비(${ML[mode]})</th><th class="l">최근 공시치(사실)</th></tr></thead><tbody>
+    <tr><td class="l">업계 전체</td><td>${f2(D.I[li])}</td><td>${f2(D.J[li])}</td><td>${f2(D.Q[li])}</td><td>${pp(Y[li])}</td><td class="l">${pubs.length?`${pubs[pubs.length-1].who} ${pubs[pubs.length-1].what} ${pubs[pubs.length-1].v}%`:"—"}</td></tr></tbody></table></div>`;
+  h+=`<div class="sub-h" style="margin-top:10px">막대 = 추정 비중(왼쪽 %) · <span style="color:${lineC}">선 = 작년 같은 달 대비(오른쪽 %p)</span> <span class="th-sub" style="display:inline">점 = 선의 고점 · 커서를 올리면 그달 값</span></div><div id="dsChart"></div>`;
+  // 최근 12개월 표
+  const n0=Math.max(0,li-11), rows=[]; for(let j=li;j>=n0;j--) rows.push(j);
+  const ok=v=>v==null?"—":(+v).toLocaleString("ko-KR",{minimumFractionDigits:1,maximumFractionDigits:1});
+  h+=`<div class="sub-h" style="margin-top:14px">최근 12개월 <span class="th-sub" style="display:inline">카드결제 억 원 = 전국 대형쇼핑몰 원값 + 우2동(센텀) 보완 · 지수 = 백화점 판매액지수(경상·2020=100)</span></div>
+    <div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">월</th><th>카드결제</th><th>그중 보완</th><th>지수</th><th>월별</th><th>3개월 합산</th><th>배율</th><th>매출액 기준</th><th>3개월 작년 대비</th></tr></thead><tbody>`
+    +rows.map(j=>`<tr><td class="l">${ym(M[j])}</td><td>${ok(D.F[j])}</td><td>${D.T[j]?ok(D.T[j]):"—"}</td><td>${D.D[j]==null?"—":(+D.D[j]).toFixed(1)}</td><td>${f2(D.I[j])}</td><td>${f2(D.J[j])}</td><td>${D.P[j]==null?"—":(+D.P[j]).toFixed(3)}${M[j]>"202609"&&D.P[j]!=null?"*":""}</td><td>${f2(D.Q[j])}</td><td>${pp(D.yoy.J[j])}</td></tr>`).join("")
+    +`</tbody></table></div>`;
+  h+=`<div class="sub-h" style="margin-top:14px">공시치(사실) <span class="th-sub" style="display:inline">회사가 밝힌 전사 외국인 매출 비중 · 추정 k 를 맞춘 점</span></div>
+    <div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">회사</th><th class="l">시점</th><th>비중</th><th>같은 달 추정(3개월)</th><th class="l">k 에 씀</th></tr></thead><tbody>`
+    +pubs.map(p=>{ const j=M.indexOf(p.ym); return `<tr><td class="l">${attr(p.who)}</td><td class="l">${attr(p.what)} <span class="g" style="font-size:10.5px">(${ym(p.ym)}에 맞춤)</span></td><td>${p.v}%</td><td>${j>=0?f2(D.J[j]):"—"}</td><td class="l">${p.fit===false?"아니오":"예"}${p.auto?` · <a href="${attr(p.u)}" target="_blank" rel="noopener">기사 자동 반영 ${attr(p.d)}</a>`:""}</td></tr>`; }).join("")
+    +`</tbody></table></div>`;
+  const KH=D.kHist||[], PC=D.pubCand||[];
+  h+=`<div class="sub-h" style="margin-top:14px">k 보정 기록 <span class="th-sub" style="display:inline">평일 05시 수집 때 세 회사 기사를 읽어 새 공시치를 찾는다 · 조건이 다 맞을 때만 k 에 더하고 다시 맞춘다</span></div>`
+    +(KH.length?`<div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">언제</th><th class="l">더한 공시치</th><th>k 전 → 후</th><th>${ym(KH[KH.length-1].last)} 3개월 전 → 후</th><th>점 수</th></tr></thead><tbody>`
+      +KH.slice().reverse().map(x=>`<tr><td class="l">${attr(x.at)}</td><td class="l">${x.added.map(a=>`<a href="${attr(a.u)}" target="_blank" rel="noopener">${attr(a.who)} ${attr(a.what)} ${a.v}%</a>`).join(" · ")}</td><td>${(+x.k_old).toFixed(6)} → ${(+x.k_new).toFixed(6)}</td><td>${(+x.J_old).toFixed(2)}% → ${(+x.J_new).toFixed(2)}%</td><td>${x.n}</td></tr>`).join("")
+      +`</tbody></table></div>`
+      :`<p class="note" style="margin:4px 0">아직 바뀐 적 없다 — k ${(+D.kBase).toFixed(6)}(워크북 값) 그대로.</p>`)
+    +(PC.length?`<details class="fold"><summary>확인 필요 — k 에 안 쓴 기사 문장 ${PC.length}개</summary><div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">기사일</th><th class="l">회사</th><th>숫자</th><th class="l">안 쓴 이유</th><th class="l">문장</th></tr></thead><tbody>`
+      +PC.map(c=>`<tr><td class="l">${attr(c.d)}</td><td class="l">${attr(c.who)}</td><td>${c.v}%</td><td class="l">${attr(c.why)}</td><td class="l" style="max-width:420px;white-space:normal"><a href="${attr(c.u)}" target="_blank" rel="noopener">${attr(c.sent)}</a></td></tr>`).join("")
+      +`</tbody></table></div></details>`:"");
+  h+=`<p class="note">추정 산식: 비중 = k × 외국인 카드결제 ÷ 백화점 판매액지수 · k = ${(+D.k).toFixed(6)}(공시치에 원점 통과 최소제곱으로 맞춤 · 새 공시치가 기사에 뜨면 자동으로 다시 맞춘다 — 위 'k 보정 기록'). 카드결제는 데이터랩 외국인 카드의 '대형쇼핑몰'(백화점·쇼핑몰·대형마트·아울렛) 전국 합이라 간편결제·현금은 안 잡힌다. 우2동(신세계 센텀시티)은 2026-01 부터 집계가 사실상 끊겨 전년 비중으로 채웠다(그중 보완). 매출액 기준 상단 = 3개월 합산 × 배율(매출액÷카드결제 · 2025 1.099 → 1H26 1.201 → 3Q26 1.120 직선 보간)${M[li]>"202609"?" · * 는 3Q26 뒤라 마지막 배율 1.120 을 그대로 쓴 값":""}. 2022 이전은 업종 구성이 달라 쓰지 않는다. 카드는 ${ym(D.lastCard)}·지수는 ${ym(D.lastIdx)}까지 나와 있다 — 지수가 한 달 늦게 나와 마지막 달은 지수가 나온 뒤 채워진다.${(D.revised||[]).length?` 데이터랩이 사후 수정한 달: ${D.revised.map(ym).join(", ")}.`:""}</p>`;
+  host.innerHTML=h;
+  const C=host.querySelector("#dsChart");
+  if(C) dsCombo(C,{labels:lab, bars, line, lineC, h:240, hi:i=>i===lab.length-1, aria:`백화점 업계 외국인 매출 비중 추정 ${ML[mode]}`,
+    lFmt:v=>`${(+v).toFixed(v%1?1:0)}%`, rFmt:v=>`${v>0?"+":""}${(+v).toFixed(v%1?1:0)}`,
+    tip:i=>{ const j=a+i; return `<div class="tt-h">${ym(M[j])}</div><div class="tt-r"><span class="k">추정 비중(${ML[mode]})</span><span class="v">${f2(V[j])}</span></div>`
+      +`<div class="tt-r"><span class="k" style="color:${lineC}">작년 같은 달 대비</span><span class="v">${pp(Y[j])}</span></div>`
+      +(D.pub||[]).filter(p=>p.ym===M[j]).map(p=>`<div class="tt-r"><span class="k">공시 ${attr(p.who)} ${attr(p.what)}</span><span class="v">${p.v}%</span></div>`).join(""); }});
+  host.querySelectorAll("[data-dsm]").forEach(x=>x.onclick=()=>{ dsSt.m=x.dataset.dsm; dsSave(); renderDeptShr(host); });
 }

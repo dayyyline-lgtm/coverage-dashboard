@@ -1,31 +1,34 @@
 name: 락업 수집기 개발(임시)
-# 개발 브랜치 전용 — 끝나면 브랜치째 지운다. 결과 파일에는 키가 남지 않게 probe.py 가 걸러 낸다(로그 파일은 커밋하지 않음).
+# 개발 브랜치 전용 — 끝나면 브랜치째 지운다. 키·요청 주소는 fetch_lockup._safe 가 지우고, 커밋 전에 한 번 더 grep 한다.
 on:
   push:
     branches: [lockup-dev]
-    paths: ["lockup/probe.py", ".github/workflows/lockup_dev.yml"]
+    paths: ["fetch_lockup.py", "lockup_parse.py", ".github/workflows/lockup_dev.yml"]
 permissions:
   contents: write
 jobs:
-  probe:
+  backfill:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: 탐침
+      - name: 되채우기(알림 없이)
         env:
           PYTHONIOENCODING: utf-8
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
-          PROBE_NAMES: "달바글로벌,아로마티카,삼진식품,더핑크퐁컴퍼니,매드업,딜리셔스,피스피스스튜디오,리센스메디컬,아스테라시스,에이유브랜즈,바이오비쥬,더본코리아,기도산업,와이즈플래닛컴퍼니,노머스,시프트업,폴레드,에스팀"
-        run: timeout 1200 python -u lockup/probe.py || true
-      - name: 결과 커밋
+          LOCKUP_BUDGET_S: "2400"
         run: |
-          if grep -rl "crtfc_key=[0-9a-f]" lockup/probe; then echo "키 흔적 — 커밋 안 함"; exit 1; fi
+          set -o pipefail
+          timeout 2900 python -u fetch_lockup.py --backfill 20230701 --items lockup/probe/list_c001.json --no-alert 2>&1 | tee lockup/run_log.txt
+      - name: 결과 커밋
+        if: always()
+        run: |
+          if grep -rIl "crtfc_key=[0-9a-zA-Z]" lockup public/index.html health.json 2>/dev/null; then echo "키 흔적 — 커밋 안 함"; exit 1; fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rm -f lockup/probe/log.txt.bak; git add lockup/probe
-          git commit -m "락업 탐침 결과 [CF-Pages-Skip]" || exit 0
+          git add lockup/ipos.json lockup/run_log.txt public/index.html health.json 2>/dev/null || true
+          git commit -m "락업 되채우기 결과 [CF-Pages-Skip]" || exit 0
           git push origin HEAD:lockup-dev

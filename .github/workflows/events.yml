@@ -280,6 +280,32 @@ jobs:
         timeout-minutes: 3
         run: python runstep.py "ECOS 소매판매" fetch_ecos.py
 
+      # 백화점 업계 외국인 매출 비중 추정(2026-12-11 · DEPTSHR · fetch_deptshare.py) — 데이터랩 외국인 카드결제(대형쇼핑몰·전국) ÷ 위 ECOS 백화점 지수 × k.
+      #   ECOS 다음에 돈다(분모가 ECOS 블록). 새 달이 없으면 요청 2~6건 · 바뀐 게 없으면 파일을 안 건드린다. 워크북(2026-11-10) 산식 그대로.
+      - name: 백화점 외국인 매출 비중
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        # 공시치 자동 감지(deptshare_pub.py) — 세 회사 기사에서 '전사 외국인 매출 비중' 문장을 찾아 조건이 맞으면 k 를 다시 맞춘다.
+        #   상태(읽은 기사·반영·후보·k 기록) = deptshare/pub_auto.json — 위 커밋 줄의 deptshare 가 싣는다.
+        run: python runstep.py "백화점 외국인 비중" fetch_deptshare.py
+
+      # 소비재 신규상장주 락업 해제 일정(2026-12-11 · LOCKUP · fetch_lockup.py) — DART 발행공시 최근 21일만 훑어 새 상장(실적보고서)을 반영.
+      #   새 상장이 없으면 DART 요청 10~20건(목록만). 해제 7일·3일 전 텔레그램(보낸 기록 lockup/sent.json · 아래 커밋 줄의 lockup).
+      #   이벤트 캘린더 탭 '락업 해제 일정' 표. 평일만 돌아도 D-7·D-3 을 놓치지 않게 '7일 안·3일 안'으로 잡는다(주말이면 금요일에 당겨 옴).
+      - name: 락업 해제 일정
+        continue-on-error: true
+        timeout-minutes: 8
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python runstep.py "락업해제" fetch_lockup.py
+
       # 유럽 운송비(fetch_freight.py → FREIGHT · 2026-11-24) — EU 주간 경유가(Oil Bulletin xlsx · 마지막 값이 9일 안쪽이면 안 받는다) + Drewry WCI 주간 평가.
       #   유럽 매출 소비재 6종목 손익 탭 '유럽 운송비'·트렌드 탭. 경유가는 목요일, WCI 는 목요일(영국) 공개 → 금요일 05시 회차가 잡는다.
       - name: 유럽 운송비(경유가·해상운임)
@@ -428,7 +454,7 @@ jobs:
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # health.json 을 빼면 runstep 이 남긴 실패 기록이 원격에 안 올라간다.
-          git add public/index.html spotify_debug.json archive health.json watchdog_state.json kbeauty/data hotel_adr/dart hotel_adr/data/reit_monthly.json tourism_regind.csv tourism_mcst.json spop 2>/dev/null || true
+          git add public/index.html spotify_debug.json archive health.json watchdog_state.json kbeauty/data hotel_adr/dart hotel_adr/data/reit_monthly.json tourism_regind.csv tourism_mcst.json spop deptshare lockup 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "변경 없음 - 커밋 생략"
           else
