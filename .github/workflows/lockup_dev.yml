@@ -9,7 +9,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,7 +20,7 @@ jobs:
           PYTHONIOENCODING: utf-8
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           PROBE_NAMES: "달바글로벌,씨엠티엑스,삼양컴텍"
-        run: python lockup/probe.py
+        run: timeout 1200 python -u lockup/probe.py || true
       - name: 결과 커밋
         run: |
           if grep -rl "crtfc_key=[0-9a-f]" lockup/probe; then echo "키 흔적 — 커밋 안 함"; exit 1; fi
