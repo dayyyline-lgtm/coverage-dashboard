@@ -20,6 +20,7 @@ jobs:
           PYTHONIOENCODING: utf-8
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           LOCKUP_BUDGET_S: "2400"
+          LOCKUP_DUMP_ITEMS: lockup/probe/items_eq.json
         run: |
           set -o pipefail
           timeout 2900 python -u fetch_lockup.py --backfill 20230701 --items lockup/probe/list_c001.json --no-alert 2>&1 | tee lockup/run_log.txt
@@ -29,6 +30,6 @@ jobs:
           if grep -rIl "crtfc_key=[0-9a-zA-Z]" lockup public/index.html health.json 2>/dev/null; then echo "키 흔적 — 커밋 안 함"; exit 1; fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lockup/ipos.json lockup/run_log.txt public/index.html health.json 2>/dev/null || true
+          git add lockup/ipos.json lockup/run_log.txt lockup/probe/items_eq.json public/index.html health.json 2>/dev/null || true
           git commit -m "락업 되채우기 결과 [CF-Pages-Skip]" || exit 0
           git push origin HEAD:lockup-dev

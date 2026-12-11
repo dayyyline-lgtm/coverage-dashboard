@@ -108,10 +108,14 @@ def doc(rcp):
 clean = lambda n: re.sub(r"\[.*?\]", "", n or "").replace(" ", "").strip()
 
 
+COVER_SEC = {("게임", "개발"): "게임", ("엔터/미디어", "기획"): "엔터", ("호텔", "레져"): "호텔레저", ("소비재", "미용"): "미용의료기기"}
+
+
 def coverage_names(html):
     m = re.search(r"const DATA = (\{.*?\});\n", html, re.S)
     try:
-        return {r["name"]: r.get("sub") or r.get("sector") for r in json.loads(m.group(1))["records"]}
+        return {r["name"]: COVER_SEC.get((r.get("sector"), r.get("sub"))) or r.get("sub") or r.get("sector")
+                for r in json.loads(m.group(1))["records"]}
     except Exception:
         return {}
 
@@ -278,7 +282,8 @@ def refresh(idx, items, cover, t0):
     for i in items:
         by[i["corp_code"]].append(i)
     done = 0
-    for cc, its in by.items():
+    # 새 상장이 먼저(다가오는 해제가 급하다) — 시간 예산이 끝나도 최근 것부터 채워진다
+    for cc, its in sorted(by.items(), key=lambda kv: -int(max(i["rcept_no"] for i in kv[1]))):
         nm = its[0]["corp_name"]
         names = [clean(i["report_nm"]) for i in its]
         if "증권발행실적보고서" not in names or not any(n == "투자설명서" for n in names):
@@ -289,6 +294,8 @@ def refresh(idx, items, cover, t0):
         old = idx["cos"].get(cc) or idx["skip"].get(cc)
         if old and old.get("rep") == rep:
             continue
+        if cc in idx["skip"] and idx["skip"][cc]["why"].startswith("소비재 아님"):
+            continue                    # 업종으로 뺀 회사 — 회사채를 또 내도 다시 볼 필요 없음
         if cc in idx["cos"] and idx["cos"][cc]["listing"] < f"{rep[:4]}-{rep[4:6]}-{rep[6:8]}":
             continue                    # 이미 상장한 회사의 뒤 발행(유상증자 등) — 상장 공모가 아님
         if time.time() - t0 > BUDGET_S:
@@ -299,6 +306,10 @@ def refresh(idx, items, cover, t0):
         if not pr:
             continue
         pros_rcp = max(pr, key=lambda x: x["rcept_no"])["rcept_no"]
+        eq = lambda L: any(clean(i["report_nm"]).startswith("증권신고서(지분증권)") for i in L)
+        if not eq(allf) and not eq(corp_filings(cc, rep[:8]) if allf is its else []):
+            idx["skip"][cc] = {"name": nm, "rep": rep, "why": "지분증권 신고서 없음(회사채 등)"}
+            continue
         c = json.loads(get(f"company.json?corp_code={cc}"))
         meta = {"name": c.get("stock_name") or nm, "stock": c.get("stock_code"), "cls": c.get("corp_cls"), "ind": c.get("induty_code"),
                 "pros": pros_rcp, "rep": rep}
@@ -426,6 +437,10 @@ def main():
         else:
             items = scan(bgn, today.strftime("%Y%m%d"))
         print(f"[{LABEL}] 발행공시 {len(items)}건 ({bgn}~)")
+        if os.environ.get("LOCKUP_DUMP_ITEMS"):   # 개발용: 되채우기를 이어 돌릴 때 목록을 다시 받지 않게(필요한 보고서만)
+            keep = ("투자설명서", "증권발행실적보고서", "증권신고서(지분증권)")
+            json.dump([i for i in items if clean(i["report_nm"]).startswith(keep)],
+                      open(os.environ["LOCKUP_DUMP_ITEMS"], "w", encoding="utf-8"), ensure_ascii=False)
         n = refresh(idx, items, cover, t0)
         print(f"[{LABEL}] 새로 반영 {n}곳 · 보유 {len(idx['cos'])}곳 · 제외 {len(idx['skip'])}곳")
         json.dump(idx, open(IDX, "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
