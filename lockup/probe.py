@@ -59,46 +59,32 @@ def log(*a):
     print(f"[{time.time()-T0:6.1f}s]", *a, flush=True)
     open(f"{OUT}/log.txt", "a", encoding="utf-8").write(_safe(" ".join(map(str, a))) + "\n")
 
+def raw(rcp):
+    b = get(f"document.xml?rcept_no={rcp}", 120)
+    z = zipfile.ZipFile(io.BytesIO(b))
+    return {n: z.read(n) for n in z.namelist()}
+
 def main():
-    items = json.load(open(f"{OUT}/list_c001.json", encoding="utf-8"))
-    by = collections.defaultdict(list)
-    for i in items: by[i["corp_code"]].append(i)
+    import gzip
+    corps = json.load(open(f"{OUT}/corps.json", encoding="utf-8"))
     clean = lambda n: re.sub(r"\[.*?\]", "", n).strip()
-    corps = {}
-    for cc, its in by.items():
-        nms = [clean(i["report_nm"]) for i in its]
-        nm = its[0]["corp_name"]
-        if not ("증권신고서(지분증권)" in nms and "증권발행실적보고서" in nms and "투자설명서" in nms): continue
-        if "스팩" in nm or "기업인수목적" in nm: continue
-        sd = min(i["rcept_dt"] for i in its if clean(i["report_nm"]) == "증권신고서(지분증권)")
-        try:
-            c = json.loads(get(f"company.json?corp_code={cc}"))
-        except Exception as ex:
-            c = {"err": _safe(ex)}
-        b = (datetime.datetime.strptime(sd, "%Y%m%d") - datetime.timedelta(days=400)).strftime("%Y%m%d")
-        try:
-            a = json.loads(get(f"list.json?corp_code={cc}&bgn_de={b}&end_de={sd}&pblntf_ty=A&page_count=10"))
-            na = int(a.get("total_count", 0)) if a.get("status") == "000" else 0
-        except Exception:
-            na = -1
-        corps[cc] = {"name": nm, "cls": c.get("corp_cls"), "stock": c.get("stock_code"), "ind": c.get("induty_code"),
-                     "est": c.get("est_dt"), "first_sr": sd, "periodic_before": na,
-                     "filings": [[i["rcept_dt"], i["report_nm"], i["rcept_no"]] for i in sorted(its, key=lambda x: x["rcept_no"])]}
-        time.sleep(0.1)
-    json.dump(corps, open(f"{OUT}/corps.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-    log("corps", len(corps), "정기공시 없음(IPO 후보)", sum(1 for c in corps.values() if c["periodic_before"] == 0))
-    want = [w for w in os.environ.get("PROBE_NAMES", "").split(",") if w]
-    for w in want:
+    os.makedirs(f"{OUT}/raw", exist_ok=True)
+    for w in [w for w in os.environ.get("PROBE_NAMES", "").split(",") if w]:
         cc = next((k for k, c in corps.items() if c["name"] == w), None)
         if not cc: log("없음", w); continue
         c = corps[cc]
-        pros = [f for f in c["filings"] if clean(f[1]) == "투자설명서"]
-        rep = [f for f in c["filings"] if clean(f[1]) == "증권발행실적보고서"]
-        for tag, f in (("pros", pros[-1] if pros else None), ("rep", rep[-1] if rep else None)):
-            if not f: continue
-            t = text(f[2])
-            open(f"{OUT}/{c['name']}_{tag}_{f[2]}.txt", "w", encoding="utf-8").write(t)
-            log("dump", c["name"], tag, f[1], len(t))
+        for tag, nm in (("pros", "투자설명서"), ("rep", "증권발행실적보고서")):
+            fs = [f for f in c["filings"] if clean(f[1]) == nm]
+            if not fs: continue
+            f = fs[-1]
+            try:
+                files = raw(f[2])
+            except Exception as ex:
+                log("fail", w, tag, _safe(ex)); continue
+            for n, b in files.items():
+                if K.encode() in b: log("키 흔적", w); continue
+                open(f"{OUT}/raw/{w}_{tag}_{f[2]}_{n}.gz", "wb").write(gzip.compress(b))
+            log("raw", w, tag, f[2], [len(b) for b in files.values()])
             time.sleep(0.3)
 
 try:

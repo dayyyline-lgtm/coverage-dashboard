@@ -19,7 +19,7 @@ jobs:
         env:
           PYTHONIOENCODING: utf-8
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
-          PROBE_NAMES: "달바글로벌,아로마티카,삼진식품,더핑크퐁컴퍼니,매드업,딜리셔스,피스피스스튜디오,리센스메디컬"
+          PROBE_NAMES: "달바글로벌,아로마티카,삼진식품,더핑크퐁컴퍼니,매드업,딜리셔스,피스피스스튜디오,리센스메디컬,아스테라시스,에이유브랜즈,바이오비쥬,더본코리아,기도산업,와이즈플래닛컴퍼니,노머스,시프트업,폴레드,에스팀"
         run: timeout 1200 python -u lockup/probe.py || true
       - name: 결과 커밋
         run: |
