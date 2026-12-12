@@ -1136,8 +1136,13 @@ def send_rich(html, text):
 
 def due():
     """이번 주 일요일(KST, 2026-10-24부터 일요일 발송) 이후 미국 국면 원재료가 없으면 차례."""
-    now = kst_now().date()
+    nowt = kst_now()
+    now = nowt.date()
     mon = now - dt.timedelta(days=(now.weekday() + 1) % 7)   # 가장 최근 일요일(오늘이 일요일이면 오늘)
+    # 2026-12-12: 회차는 토요일 18시(KST)에 시작한다 — 8개국이 한도 2.7배(약 6.9만 상품)라 하루에 안 들어가서
+    # 토 저녁 미국 → 일·월 남은 나라를 한도가 차는 대로(클라우드 예약 10·14·18·22시 + 로컬 06:50) 받는다.
+    if now.weekday() == 5 and nowt.hour >= 18:
+        mon = now + dt.timedelta(days=1)
     files = sorted((HERE / "data" / "phase").glob("20??-??-??.json"))
     last = dt.date.fromisoformat(files[-1].name[:10]) if files else dt.date(2000, 1, 1)
     # 파일 이름 = Keepa asOf(미국 날짜). 일요일 06:50 KST 회차는 미국이 아직 토요일이라 asOf 가 토요일로 찍힌다

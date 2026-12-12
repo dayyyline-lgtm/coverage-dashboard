@@ -131,7 +131,16 @@ def todo():
     최근 7일 keepa_usage.csv 에서 나라마다 마지막 기록이 완전(a·b > 0 · 불완전·건너뜀·실패 아님)이면 받은 것.
     종료코드 0 = 받을 나라 있음(doms 를 찍는다) · 1 = 없음."""
     p = HERE / "data" / "keepa_usage.csv"
-    since = (dt.date.fromisoformat(phase_recv.kst_today()) - dt.timedelta(days=6)).isoformat()
+    today = dt.date.fromisoformat(phase_recv.kst_today())
+    since = (today - dt.timedelta(days=6)).isoformat()
+    # 2026-12-12: 이번 회차 = 마지막 미국 국면 원재료(asOf) 이후 기록만 — 지난 회차 월요일에 받은 나라가 이번 회차로 잘못 세지지 않게.
+    raws = sorted((HERE / "data" / "phase").glob("20??-??-??.json"))
+    if raws:
+        r0 = raws[-1].name[:10]
+        if dt.date.fromisoformat(r0) < today - dt.timedelta(days=5):
+            print(f"doms 없음 · 지난 회차({r0})가 5일 넘음 — 새 회차(토 18시~ --due)를 기다림")
+            return 1
+        since = max(since, r0)
     last = {}
     if p.exists():
         for r in csv.DictReader(open(p, encoding="utf-8")):
