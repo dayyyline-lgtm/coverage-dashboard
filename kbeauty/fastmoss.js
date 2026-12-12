@@ -66,6 +66,8 @@
     // v5: 페이지가 열릴 때 이미 그 기간으로 부른 응답이 있으면 그대로 쓴다(스탠다드는 90일이 기본 화면)
     const mine = c => /recentData/.test(c.u) && c.u.includes(sid) && RE_DT.test(c.u);
     let hit = F.cap.filter(mine).slice(-1)[0] || null;
+    // 추이 칸은 화면에 보여야 부른다(IntersectionObserver · 12/12 — 라우터로 옮기면 맨 위에 있어 안 불렸다)
+    if (!hit) { try { radio.scrollIntoView({block: 'center'}); } catch (e) { /* */ } for (let i = 0; i < 20 && !hit; i++) { await sleep(300); hit = F.cap.filter(mine).slice(-1)[0] || null; } }
     if (!hit) {
       // 이미 그 기간이 골라져 있으면 다시 눌러도 화면이 안 부른다 — 7일을 먼저 눌렀다가 그 기간(요청 2건 · 둘 다 화면이 만든다)
       if (r7) { r7.click(); await sleep(1800); }
