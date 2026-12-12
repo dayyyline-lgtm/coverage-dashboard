@@ -176,10 +176,12 @@
           for (let k = 0; k < 80 && !ok; k++) { await sleep(300); ok = location.pathname.includes(sid) && F.cap.some(c => c.u.includes(sid) && /recentData|\/base/.test(c.u)) && [...document.querySelectorAll('label, span, div, button')].some(e => e.childElementCount <= 1 && RE_BTN.test(e.textContent || '')); }
           await sleep(t ? 4000 : 1500);
           try { r = await F.grab(sid, reg, key); } catch (e) { r = 'err ' + e.message; }
+          // 30곳쯤 지나면 응답이 20초 넘게 늦게 온다(12/12 실측) — 늦게 온 응답을 기다렸다 한 번 더(grab 은 이미 온 응답을 먼저 본다)
+          for (let w = 0; w < 3 && /^no response/.test(r); w++) { await sleep(10000); try { r = await F.grab(sid, reg, key); } catch (e) { r = 'err ' + e.message; } }
           if (/^ok|^locked|^stale/.test(r)) break;
         }
         if (/^ok/.test(r)) F.P.ok++; else F.P.bad.push(key + ':' + r.split(' ')[0]);
-        await sleep(2000 + Math.random() * 2000);
+        await sleep(4000 + Math.random() * 3000);
       }
       F.P.run = false;
     })();
