@@ -2,6 +2,10 @@
 
 왜 이렇게 생겼는지는 루트 `CLAUDE.md` 의 'K뷰티 채널 모델' 절. 여기는 크롬 도구가 붙은 세션(또는 사람)이 따라 하는 순서다.
 
+> **2026-12-12 틱톡샵 = FastMoss 90일로 되돌렸다(EchoTik 아님 · 사용자 12/06 "뭔 echotik 이야 — fastmoss 에서")** — 로그인 계정이 스탠다드라 '최근 180일'이 잠겨 90일 화면을 쓴다(`fastmoss.js` v5 · 겹친 날 예전 Pro 값과 샵마다 같다 · 12/06 확인).
+> 일요일 회차 7번이 아래 **1-c-4**(FastMoss 148곳)다. 1-c-2'(EchoTik)는 옛 기록으로만 둔다. 90일만 주므로 **12주 넘게 건너뛰면 빈 날이 생긴다**(주 1회면 겹친다).
+> 로컬 예약 `kbph-weekly` 가 빠뜨린 회차는 클라우드 예약 작업 **'K뷰티 Keepa·FastMoss 주간 (일·월·화 11:17)'**이 이어받는다 — 아래 1-h.
+
 > **2026-12-04 keepa_week.js v7** — 미국 묶음 뒤에 질의 C(제조사 = Jincostech · `KBPH_QUERY_JC` · 50개 안팎 · 한도 0.2%)가 붙었다. 결과는 국면 덤프의 `sk`(진코스텍(추정) 카드)로만 간다 — KBCH·브랜드 합에는 안 들어간다. `__KW.status()` 로그에 `us 진코스텍 C N` 이 찍힌다(0 이면 카드만 지난 값).
 
 ## Keepa 를 쓰는 곳은 일요일 한 회차뿐이다 (2026-11-03 · 사용자 "필요 없는 예약 작업을 없애고 한 번에 통합해서 사용량 관리")
@@ -101,6 +105,23 @@ T 줄(상위 묶음 13개월)은 두 모드가 같다. 2026-10-21 기준 다음 
 날짜 어긋남 없음) · **판매액은 EchoTik 이 1.2~3배**(단가가 FastMoss 보다 높고 출렁인다 — 할인 전 가격으로 보인다. 메디큐브 FM $30 vs ET $96) → 배수로 FastMoss 수준에 맞춘다 ·
 새 영상 0.9~1.2배 · 새 크리에이터는 EchoTik 누적 차이가 FastMoss 의 1/2~1/10(정의가 다르다 — 배수로 맞춘다).
 haruharu·isntree 는 양쪽 다 0, MEDICUBE USA(KBCH 쪽 샵)는 FastMoss 자료가 없어 배수 1.
+
+## 1-c-4. FastMoss 샵 일별 148곳 — 일요일 회차의 틱톡샵 (2026-12-12~ · `fastmoss.js` v5)
+
+로그인 계정 = 스탠다드(미국 · 상세 하루 한도 안 · '최근 180일' 잠김 → 90일). 로그인돼 있지 않으면 **로그인하지 말고** 건너뛴다(1-f 토요일 점검이 미리 알린다).
+1. 크롬 새 탭 `https://www.fastmoss.com/ko/dashboard` → 4초 → 로그인 확인(1-f 토요일 점검의 javascript_tool 식) → 불러오기:
+   ```js
+   localStorage.setItem('fmx_code', await (await fetch('https://raw.githubusercontent.com/dayyyline-lgtm/coverage-dashboard/main/kbeauty/fastmoss.js?'+Date.now())).text()); const s=document.createElement('script'); s.textContent=localStorage.getItem('fmx_code'); document.head.appendChild(s); window.__FMX.reset(); window.__FMX.status()
+   ```
+   → `shops 0 · err 0 · -`. (`fmx v5 ready · days 90` 가 아니면 멈추고 보고.)
+2. 샵 목록 = 직전 덤프(`kbeauty/data/phase/fm/` 의 마지막 파일)의 S 줄 [seller_id, 지역, 키] 전부(12/12 기준 148곳 · `phase.py --shops` 는 바구니 밖 6곳을 뺀 142곳이라 쓰지 않는다 — 덤프는 같은 샵을 이어 받아야 한다).
+   `window.__FMX.runAll(<목록 JSON>)` → 1~2분마다 `window.__FMX.prog()` 가 `done 147/148 ok 148 bad 0` 까지(약 15~25분 · **탭을 앞에** — 다른 탭을 열면 느려진다).
+   bad 가 있으면 같은 목록으로 `runAll` 한 번 더(받은 샵은 건너뛴다). `locked`·`stale` 는 그대로 둔다(E 줄로 남는다).
+   ⚠ API 를 직접 부르지 않는다(10/20 캡차). 캡차가 뜨면 풀지 말고 받은 데까지만.
+3. 덤프 옮기기 — 받기 서버가 있으면 1-e 7번. 없으면(클라우드 세션) `window.__FMX.plan(24000)` → 덩어리마다 `window.__FMX.dump(a,b)` → get_page_text →
+   본문 그대로 이어 붙여 `kbeauty/data/phase/fm/<오늘>.txt`(줄마다 CRC · 마지막 END) → `python3 kbeauty/ingest.py --check <파일>` 통과 확인. dump 는 본문을 갈아 끼우니 다 옮긴 뒤 탭을 닫는다.
+4. `python3 kbeauty/ingest.py <파일>` → `python3 kbeauty/phase.py`(`[KBPH 경고]` 줄 확인) → `python3 kbeauty/push.py --phase`.
+   ingest 는 받은 날(FH 날짜)과 그 뒤를 버린다 — 90일 창이 매주 겹치므로 같은 날은 나중 덤프가 이긴다(`phase.build_tt`).
 
 ## 1-c-3. FastMoss 판매 구조 · 시장 스냅샷 (2026-11-27 · 구독 있을 때만)
 
@@ -229,8 +250,8 @@ python3 kbeauty/push.py                                              # 배포 �
 6. **유럽 5개국 · 일본 · 캐나다** — 1-d 의 2번. 나라마다 `KBPH.save(m)` 으로 sessionStorage `kbeu_<m>` 에 모은 뒤 한 번에:
    `__send('kbph_eu_'+오늘, ['uk','de','fr','it','es'].map(m=>sessionStorage.getItem('kbeu_'+m)).join('\n')+'\n@@JPCA@@\n'+['jp','ca'].map(m=>sessionStorage.getItem('kbeu_'+m)).join('\n'))`
    (빠진 나라가 있으면 보내지 않는다 — 지난 회차 값이 남는다) → `python kbeauty/phase_recv.py eu .claude/recv/kbph_eu_<오늘>.txt`.
-7. **틱톡샵 = EchoTik**(2026-11-23~ · FastMoss 구독 끝) — 1-c-2' 1~3번(로그인돼 있을 때만) → `python kbeauty/echotik_recv.py .claude/recv/et_<오늘>.txt`
-   (FastMoss 형식 덤프를 `data/phase/fm/<오늘>.txt` 에 쓴다) → `python kbeauty/ingest.py kbeauty/data/phase/fm/<오늘>.txt`(KBCH 틱톡 칸).
+7. **틱톡샵 = FastMoss 90일**(2026-12-12~ · 1-c-4) — 로그인돼 있을 때만. 덤프는 `__send('fm_'+오늘, __FMX.lines().join('\n'))` → `.claude/recv/fm_<오늘>.txt` 를
+   `kbeauty/data/phase/fm/<오늘>.txt` 로 옮겨 `python kbeauty/ingest.py --check` → `python kbeauty/ingest.py kbeauty/data/phase/fm/<오늘>.txt`(KBCH 틱톡 칸).
    로그인이 풀려 있으면 이 단계만 건너뛰고 아마존은 그대로 올린다(틱톡샵·합산은 지난 값 · 보고와 알림에 적는다).
 8. `python kbeauty/phase.py` → `python kbeauty/phase_brief.py`(미리보기 — 숫자가 이상하면 올리지 말고 멈춘다) → `python kbeauty/push.py --phase` → 만든 탭을 닫는다.
    올라가면 `phase_brief.yml` 이 텔레그램 '💄 K뷰티 국면 주간'을 보낸다(사용자가 정한 주간 브리핑 · 같은 asOf 는 한 번만).
@@ -261,8 +282,8 @@ KBCH 가 10/20 뒤로 멈췄다 → 국면과 같은 예약 작업 `kbph-weekly`
    `python kbeauty/ingest.py --check .claude/recv/kbk_<오늘>.txt` → `python kbeauty/ingest.py .claude/recv/kbk_<오늘>.txt` → `python kbeauty/push.py`(배포 생략 표시).
 5. 만든 탭을 닫는다. 틱톡샵(1-c-2')은 회사 채널에선 따로 받지 않는다(국면 회차가 미국 공식 샵을 받는다 · 회사 채널의 틱톡샵 칸은 지난 덤프).
 
-**토요일 로그인 점검** — 크롬 새 탭에서 keepa.com 을 열어 계정 이름·한도를 보고, `https://echotik.live/board` 를 열어 javascript_tool `!!localStorage.getItem('token')` 이
-true 인지 본다(2026-11-23 부터 FastMoss 대신 EchoTik · false 거나 로그인 화면이면 풀린 것).
+**토요일 로그인 점검** — 크롬 새 탭에서 keepa.com 을 열어 계정 이름·한도를 보고, `https://www.fastmoss.com/ko/dashboard` 를 열어 javascript_tool
+`(()=>{try{const u=JSON.parse(localStorage.getItem('auth-store')).state.userInfo;return !!u.uid}catch(e){return false}})()` 가 true 인지 본다(2026-12-12 부터 EchoTik 대신 FastMoss · false 면 풀린 것).
 둘 중 하나라도 풀려 있으면 알림(사용자가 그날 평소 크롬에서 로그인해 두면 일요일 회차가 그대로 돈다). 둘 다 되면 알림 없이 끝. 만든 탭은 닫는다.
 
 **알림** — 멈추거나 일부만 받으면 끝내기 전에 `python telegram_send.py msg "⚠️ K뷰티 Keepa 주간: <어디서 왜 · 사용자가 할 일>"` 한 번(사용자가 정한 알림 · 잘 끝나면 안 보낸다).
@@ -301,7 +322,7 @@ true 인지 본다(2026-11-23 부터 FastMoss 대신 EchoTik · false 거나 로
 
 **예약 작업 원문(`kbph-weekly` · 토·일·월·화 06:50 · 수요일은 뺀다 — 2026-11-03)** — 앱의 작업 편집에서 지시문을 이걸로 바꾼다:
 ```
-[K뷰티 Keepa 주간] 작업 폴더 C:\Users\user\Desktop\asd. 절차 원본은 kbeauty/RUNBOOK.md — 맨 위 'Keepa 를 쓰는 곳은 일요일 한 회차뿐이다' 절과 1-e(준비 1~4번 · 틱톡샵 EchoTik 7번 = 1-c-2' · 올리기 8번) · 1-g(통합 수집 · 지누스 7-b) · 1-f(토요일 로그인 점검 · 알림).
+[K뷰티 Keepa 주간] 작업 폴더 C:\Users\user\Desktop\asd. 절차 원본은 kbeauty/RUNBOOK.md — 맨 위 'Keepa 를 쓰는 곳은 일요일 한 회차뿐이다' 절과 1-e(준비 1~4번 · 틱톡샵 FastMoss 7번 = 1-c-4 · 올리기 8번) · 1-g(통합 수집 · 지누스 7-b) · 1-f(토요일 로그인 점검 · 알림).
 토요일 = 로그인 점검만. 일·월·화 = git pull 뒤 `python kbeauty/phase_brief.py --due` 가 0 이면 1-g 통합 수집(8개국) · 1 이면 `python kbeauty/week_recv.py --todo` 가 0 일 때 그 나라만(1-g 3번 doms) · 둘 다 아니면 한 줄로 끝.
 새 탭 한도 %를 __KW.start 에 quota 로 넘긴다(모자란 나라는 저절로 건너뛰고 다음 날 이어받는다 · 20% 밑이면 시작하지 말고 '한도 N% — 내일로').
 Keepa·EchoTik 에 로그인하지 않는다(풀려 있으면 알림만). 사용자 탭은 건드리지 않고 만든 탭은 닫는다. 멈추거나 일부만 받으면 python telegram_send.py msg 로 한 번 알린다.
@@ -318,3 +339,19 @@ Keepa·EchoTik 에 로그인하지 않는다(풀려 있으면 알림만). 사용
 | 공시 지역 매출 | `ir.json` — 분기 실적이 나오면 한 칸(출처 URL 같이). 반기만 나오면 '1H26', 연간이면 'FY25' 키 |
 | 틱톡샵 샵 | `config.json` `tt` |
 | 새 브랜드를 정기 회차 전에 바로 | 'add' 회차 — 새 과제만 `__KBK.start(과제, {mode:'full', add:1, curves:{d:[a,b1,b2]…}})`(곡선 = `data/keepa_curves.csv` 마지막 회차) → 평소처럼 dump → `ingest.py`. 마지막 회차 날짜로 끼워 넣고 meta 는 안 바꾼다(2026-10-21 네오팜·클리오·동국제약·브이티·엔에프씨) |
+
+## 1-h. 클라우드 백업 예약 작업 — 'K뷰티 Keepa·FastMoss 주간 (일·월·화 11:17)' (2026-12-12 · 사용자 "예정 작업을 늘 걸어놔야지")
+
+**왜** — 12/07(일) 로컬 `kbph-weekly` 가 한도에 막혀 미국·영국만 받고, 12/08·12/09(월·화) 이어받기가 **돌지 않았다**(레포·keepa_usage 에 흔적 0 · 원인 추정: 그 시각 PC 데스크톱 앱이 꺼져 있었다 — 로컬 예약은 앱이 켜져 있어야 돈다).
+틱톡샵도 12/06 손 회차 뒤로 멈췄다. 그래서 크롬 확장만 붙어 있으면 도는 클라우드 예약 작업을 고정 일정(일·월·화 11:17 KST)으로 하나 걸었다 — 로컬 회차(06:50)가 끝났을 시각.
+- 차례 판정이 같다: `phase_brief.py --due` 0 이면 통합 수집(일요일 몫이 통째로 빠진 것) · 1 이면 `week_recv.py --todo` 의 빠진 나라만 · 0 이면 Keepa 안 함.
+  로컬 회차가 이미 받았으면 그 회차는 Keepa 를 건드리지 않는다(같은 한도를 두 번 쓰지 않는다).
+- FastMoss = 이번 주(그 주 일요일 이후) `data/phase/fm/` 덤프가 없으면 1-c-4.
+- 덤프 옮기기는 get_page_text(받기 서버 없음 · 1-g 5번 '받기 서버가 없으면' · 1-c-4 3번). 푸시는 세션이 저장소를 붙여 직접 한다.
+- 로그인(Keepa·FastMoss)이 풀려 있으면 로그인하지 말고 알림만.
+- **클라우드 세션에서 Keepa 수집기 붙이기(12/03~05 손 회차에서 된 방법)** — keepa.com 탭은 CSP 로 외부 fetch 가 막힌다. 그 탭에서
+  `window.__src={}; addEventListener('message',e=>{if(e.data&&e.data.n&&typeof e.data.t==='string')__src[e.data.n]=e.data.t}); window.open('https://raw.githubusercontent.com/dayyyline-lgtm/coverage-dashboard/<커밋>/kbeauty/keepa.js','kwsrc')`
+  → 열린 팝업 탭(tabs_context 로 id 확인)에서 `const t=document.querySelector('pre').textContent; window.opener.postMessage({n:'keepa.js',t},'*'); t.length` →
+  같은 팝업을 phase_keepa.js · phase_keepa_eu.js · keepa_week.js · keepa_tasks.json 으로 navigate 하며 되풀이 → 팝업 닫기 →
+  keepa 탭에서 파일마다 길이·해시(`h=(h*31+charCode)%1000000007`)를 클론의 파일과 맞춘 뒤 `(0,eval)(__src['keepa.js'])` … 순서대로(keepa_week.js 마지막) · `window.__TASKS=JSON.parse(__src['keepa_tasks.json'])`.
+  덤프는 `__KW.bundle()` 뒤 `__KW.show(i)` 로 나눠 띄워 get_page_text(1-g 5번) — 아니면 Blob 내려받기 → `device_stage_files`(데스크톱 앱이 연결돼 있을 때).
