@@ -63,12 +63,16 @@
     const btn = re => [...document.querySelectorAll('label, span, div, button')].find(e => e.childElementCount <= 1 && re.test(e.textContent || ''));
     const radio = btn(RE_BTN), r7 = btn(/^\s*최근\s*7일\s*$/);
     if (!radio) { buf.err[sid] = 'no-' + DAYS; save(buf); return 'no ' + DAYS + ' button'; }
-    // 이미 180일이 골라져 있으면 다시 눌러도 화면이 안 부른다 — 7일을 먼저 눌렀다가 180일(요청 2건 · 둘 다 화면이 만든다)
-    if (r7) { r7.click(); await sleep(1800); }
-    F.cap = F.cap.filter(c => !/recentData/.test(c.u));
-    radio.click();
-    let hit = null;
-    for (let i = 0; i < 40 && !hit; i++) { await sleep(300); hit = F.cap.find(c => /recentData/.test(c.u) && c.u.includes(sid) && RE_DT.test(c.u)); }
+    // v5: 페이지가 열릴 때 이미 그 기간으로 부른 응답이 있으면 그대로 쓴다(스탠다드는 90일이 기본 화면)
+    const mine = c => /recentData/.test(c.u) && c.u.includes(sid) && RE_DT.test(c.u);
+    let hit = F.cap.filter(mine).slice(-1)[0] || null;
+    if (!hit) {
+      // 이미 그 기간이 골라져 있으면 다시 눌러도 화면이 안 부른다 — 7일을 먼저 눌렀다가 그 기간(요청 2건 · 둘 다 화면이 만든다)
+      if (r7) { r7.click(); await sleep(1800); }
+      F.cap = F.cap.filter(c => !/recentData/.test(c.u));
+      radio.click();
+      for (let i = 0; i < 70 && !hit; i++) { await sleep(300); hit = F.cap.find(mine); }
+    }
     if (!hit) { buf.err[sid] = 'no-response'; save(buf); return 'no response'; }
     let j; try { j = JSON.parse(hit.t); } catch (e) { buf.err[sid] = 'bad-json'; save(buf); return 'bad json'; }
     const L = j && j.data && j.data.list;
@@ -167,9 +171,10 @@
         for (let t = 0; t < 3 && !F.P.stop; t++) {
           if (t > 0) { try { await window.next.router.push('/ko/dashboard'); } catch (e) { /* */ } await sleep(3000); }
           try { await window.next.router.push('/ko/shop-marketing/detail/' + sid); } catch (e) { r = 'nav ' + e.message; continue; }
+          // 새 페이지가 그 샵 응답(base·recentData)을 부를 때까지 — 앞 페이지의 기간 버튼이 남아 있어 버튼만 보면 너무 일찍 누른다(12/12 실측)
           let ok = false;
-          for (let k = 0; k < 60 && !ok; k++) { await sleep(300); ok = location.pathname.includes(sid) && [...document.querySelectorAll('label, span, div, button')].some(e => e.childElementCount <= 1 && RE_BTN.test(e.textContent || '')); }
-          await sleep(t ? 5000 : 2500);
+          for (let k = 0; k < 80 && !ok; k++) { await sleep(300); ok = location.pathname.includes(sid) && F.cap.some(c => c.u.includes(sid) && /recentData|\/base/.test(c.u)) && [...document.querySelectorAll('label, span, div, button')].some(e => e.childElementCount <= 1 && RE_BTN.test(e.textContent || '')); }
+          await sleep(t ? 4000 : 1500);
           try { r = await F.grab(sid, reg, key); } catch (e) { r = 'err ' + e.message; }
           if (/^ok|^locked|^stale/.test(r)) break;
         }
