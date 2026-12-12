@@ -117,9 +117,15 @@ haruharu·isntree 는 양쪽 다 0, MEDICUBE USA(KBCH 쪽 샵)는 FastMoss 자�
 2. 샵 목록 = 직전 덤프(`kbeauty/data/phase/fm/` 의 마지막 파일)의 S 줄 [seller_id, 지역, 키] 전부(12/12 기준 148곳 · `phase.py --shops` 는 바구니 밖 6곳을 뺀 142곳이라 쓰지 않는다 — 덤프는 같은 샵을 이어 받아야 한다).
    `window.__FMX.runAll(<목록 JSON>)` → 1~2분마다 `window.__FMX.prog()` 가 `done 147/148 ok 148 bad 0` 까지(약 15~25분 · **탭을 앞에** — 다른 탭을 열면 느려진다).
    bad 가 있으면 같은 목록으로 `runAll` 한 번 더(받은 샵은 건너뛴다). `locked`·`stale` 는 그대로 둔다(E 줄로 남는다).
+   ⚠ 2026-12-12 실측: `runAll` 은 30~40곳째부터 샵당 1분 넘게 늘어졌다(라우터 이동 뒤 추이 응답이 늦거나 안 옴). 그럴 땐 멈추고(`__FMX.P.stop=true`)
+   **페이지를 통째로 다시 열며 한 곳씩** 받는다 — 샵당 약 12초 · 106곳 실패 0:
+   `localStorage.fmone` 에 도우미를 넣어 두고(`window.__one` = fmx_code 를 붙이고 3초 뒤 지금 주소의 seller_id 로 `grab`) browser_batch 한 번에 10곳씩
+   [`navigate` 샵 상세 주소 → `javascript_tool` `const s=document.createElement('script');s.textContent=localStorage.fmone;document.head.appendChild(s);await window.__one()`].
    ⚠ API 를 직접 부르지 않는다(10/20 캡차). 캡차가 뜨면 풀지 말고 받은 데까지만.
 3. 덤프 옮기기 — 받기 서버가 있으면 1-e 7번. 없으면(클라우드 세션) `window.__FMX.plan(24000)` → 덩어리마다 `window.__FMX.dump(a,b)` → get_page_text →
    본문 그대로 이어 붙여 `kbeauty/data/phase/fm/<오늘>.txt`(줄마다 CRC · 마지막 END) → `python3 kbeauty/ingest.py --check <파일>` 통과 확인. dump 는 본문을 갈아 끼우니 다 옮긴 뒤 탭을 닫는다.
+   옮길 양 줄이기(2026-12-12): 덤프 전에 `fmx_buf` 를 `fmx_buf_full` 로 떠 두고, 샵마다 u·v·a·au·l 쉼표 문자열을 **직전 덤프 끝날 3주 앞부터**만 남기고 d0 를 그 날로 바꾼 뒤 plan/dump —
+   17.5만 자 → 7만 자. 같은 샵·날은 나중 덤프가 이기고 w0 는 최솟값을 지키므로(ingest) 잘라도 된다(11/29 덤프도 잘라 실었다).
 4. `python3 kbeauty/ingest.py <파일>` → `python3 kbeauty/phase.py`(`[KBPH 경고]` 줄 확인) → `python3 kbeauty/push.py --phase`.
    ingest 는 받은 날(FH 날짜)과 그 뒤를 버린다 — 90일 창이 매주 겹치므로 같은 날은 나중 덤프가 이긴다(`phase.build_tt`).
 
