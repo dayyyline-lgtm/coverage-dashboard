@@ -23,9 +23,15 @@
 */
 (function () {
   'use strict';
-  const V = 4;
+  const V = 5;
   const KEY = 'fmx_buf';
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // v5(2026-12-12): 뒤 탭은 setTimeout 이 1분씩 묶인다 → Worker 타이머(12/06 실측: 샵 하나 1분 → 약 8초)
+  if (!window.__wsleep) { try { const wb = new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data),e.data.ms)'], {type: 'text/javascript'}); const W = new Worker(URL.createObjectURL(wb)); let n = 0; const cb = {};
+    W.onmessage = e => { const f = cb[e.data.id]; delete cb[e.data.id]; f && f(); }; window.__wsleep = ms => new Promise(r => { const id = ++n; cb[id] = r; W.postMessage({id, ms}); }); } catch (e) { /* Worker 막힘 → setTimeout */ } }
+  const sleep = ms => window.__wsleep ? window.__wsleep(ms) : new Promise(r => setTimeout(r, ms));
+  // v5: 기간 — 스탠다드 요금제는 180일이 잠겨 90일(2026-12-06~). Pro 로 바꾸면 localStorage.setItem('fmx_days','180')
+  const DAYS = +(localStorage.getItem('fmx_days') || 90);
+  const RE_BTN = new RegExp('^\\s*최근\\s*' + DAYS + '일\\s*$'), RE_DT = new RegExp('d_type\\W*' + DAYS + '(\\D|$)');
   const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; } return t; })();
   const crc32 = str => { const b = new TextEncoder().encode(str); let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_T[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return ((c ^ 0xFFFFFFFF) >>> 0).toString(36); };
   const clean = (s, n) => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '')
@@ -55,14 +61,14 @@
     const buf = load(); buf.shops = buf.shops || {}; buf.err = buf.err || {};
     if (!location.pathname.includes('/detail/' + sid)) { buf.err[sid] = 'not-on-page'; save(buf); return 'not on page ' + sid; }
     const btn = re => [...document.querySelectorAll('label, span, div, button')].find(e => e.childElementCount <= 1 && re.test(e.textContent || ''));
-    const radio = btn(/^\s*최근\s*180일\s*$/), r7 = btn(/^\s*최근\s*7일\s*$/);
-    if (!radio) { buf.err[sid] = 'no-180'; save(buf); return 'no 180 button'; }
+    const radio = btn(RE_BTN), r7 = btn(/^\s*최근\s*7일\s*$/);
+    if (!radio) { buf.err[sid] = 'no-' + DAYS; save(buf); return 'no ' + DAYS + ' button'; }
     // 이미 180일이 골라져 있으면 다시 눌러도 화면이 안 부른다 — 7일을 먼저 눌렀다가 180일(요청 2건 · 둘 다 화면이 만든다)
     if (r7) { r7.click(); await sleep(1800); }
     F.cap = F.cap.filter(c => !/recentData/.test(c.u));
     radio.click();
     let hit = null;
-    for (let i = 0; i < 40 && !hit; i++) { await sleep(300); hit = F.cap.find(c => /recentData/.test(c.u) && c.u.includes(sid) && /d_type\W*180/.test(c.u)); }
+    for (let i = 0; i < 40 && !hit; i++) { await sleep(300); hit = F.cap.find(c => /recentData/.test(c.u) && c.u.includes(sid) && RE_DT.test(c.u)); }
     if (!hit) { buf.err[sid] = 'no-response'; save(buf); return 'no response'; }
     let j; try { j = JSON.parse(hit.t); } catch (e) { buf.err[sid] = 'bad-json'; save(buf); return 'bad json'; }
     const L = j && j.data && j.data.list;
@@ -148,6 +154,33 @@
     pre.textContent = L.slice(a, b).join('\n'); document.body.appendChild(pre); document.title = 'fmx dump';
     return 'dumped · lines ' + a + '-' + (b - 1) + ' of ' + L.length;
   };
+  // v5: 샵 목록을 한 번에 — 페이지를 새로 열지 않고 Next 라우터로 옮겨 다닌다(수집기·훅이 살아 있다). 이미 받은 샵은 건너뛴다.
+  //   목록 = python3 kbeauty/phase.py --shops 의 [[seller_id, 지역, 키], …] → F.runAll(목록) → F.prog() 로 본다(148곳 약 25분 · 탭을 앞에)
+  F.runAll = (L) => {
+    if (F.P && F.P.run) return 'already running ' + F.P.i + '/' + F.P.n;
+    F.P = {i: 0, n: L.length, ok: 0, bad: [], run: true, stop: false, t0: Date.now()};
+    (async () => {
+      for (let i = 0; i < L.length && !F.P.stop; i++) {
+        const [sid, reg, key] = L[i]; F.P.i = i;
+        if ((load().shops || {})[sid]) { F.P.ok++; continue; }
+        let r = '';
+        for (let t = 0; t < 3 && !F.P.stop; t++) {
+          if (t > 0) { try { await window.next.router.push('/ko/dashboard'); } catch (e) { /* */ } await sleep(3000); }
+          try { await window.next.router.push('/ko/shop-marketing/detail/' + sid); } catch (e) { r = 'nav ' + e.message; continue; }
+          let ok = false;
+          for (let k = 0; k < 60 && !ok; k++) { await sleep(300); ok = location.pathname.includes(sid) && [...document.querySelectorAll('label, span, div, button')].some(e => e.childElementCount <= 1 && RE_BTN.test(e.textContent || '')); }
+          await sleep(t ? 5000 : 2500);
+          try { r = await F.grab(sid, reg, key); } catch (e) { r = 'err ' + e.message; }
+          if (/^ok|^locked|^stale/.test(r)) break;
+        }
+        if (/^ok/.test(r)) F.P.ok++; else F.P.bad.push(key + ':' + r.split(' ')[0]);
+        await sleep(2000 + Math.random() * 2000);
+      }
+      F.P.run = false;
+    })();
+    return 'started ' + L.length;
+  };
+  F.prog = () => F.P ? ((F.P.run ? 'run ' : 'done ') + F.P.i + '/' + F.P.n + ' ok ' + F.P.ok + ' bad ' + F.P.bad.length + ' ' + F.P.bad.slice(-8).join(' ') + ' t ' + Math.round((Date.now() - F.P.t0) / 1000)) : 'idle';
   F.status = () => { const b = load(); return 'shops ' + Object.keys(b.shops || {}).length + ' · err ' + Object.keys(b.err || {}).length + ' · ' + (b.date || '-'); };
-  return 'fmx v' + V + ' ready · ' + F.status();
+  return 'fmx v' + V + ' ready · days ' + DAYS + ' · ' + F.status();
 })();
