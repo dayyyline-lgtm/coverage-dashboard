@@ -1157,8 +1157,17 @@ MKN = {"uk": "영국", "de": "독일", "fr": "프랑스", "it": "이탈리아", 
 
 
 def fresh_mk(d):
-    """이번 회차(KBPH asOf)에 새로 받은 아마존 시장 — 미국 + mk 중 asOf 가 같은 나라."""
-    return sorted(["us"] + [k for k, x in (d.get("mk") or {}).items() if x.get("asOf") == d["asOf"]])
+    """이번 회차(KBPH asOf)에 새로 받은 아마존 시장 — 미국 + mk 중 asOf 가 [KBPH asOf, +5일] 인 나라.
+    2026-12-14: 같은 날만 셌더니 일요일 국면(미국 12/12) 뒤 일요일·월요일에 이어받은 유럽·캐나다(12/13)가
+    '새로 받은 시장'에 안 들어 수정본이 안 나갔다 — week_recv --todo 와 같은 창(5일)으로 센다."""
+    a0 = dt.date.fromisoformat(d["asOf"])
+    def ok(x):
+        try:
+            g = (dt.date.fromisoformat(x.get("asOf") or "") - a0).days
+        except ValueError:
+            return False
+        return 0 <= g <= 5
+    return sorted(["us"] + [k for k, x in (d.get("mk") or {}).items() if ok(x)])
 
 
 def main():
