@@ -1,0 +1,430 @@
+H|9|2026-12-13|24287|24323|230|recent|609v3u
+F|5|14036|29|8.5807|-0.1085|-0.9997|own|1inna1n
+X|1|medicube|no-domain|pgwaeh
+X|2|medicube|no-domain|1vt33hf
+X|3|medicube|no-domain|148kpid
+X|4|medicube|no-domain|v5avue
+A|5|medicube|142|95|2f84,1ddl,3k3c|7spkvc,3lnsv3,ctz5b5|1|1jl4h05
+T|5|medicube|1|B0H6FX176L|4|X2 18|r08||1rccxc,1rccxc,1rccxc,r5aol,1rccxc,19jf4g,rqbqk,2mmz8g,1gbmoq,2aei01,3con0s,13kgwi,6nygyc|1idzvzh
+T|5|medicube|2|B0DW88DVK5|7|2.0 (70 Pads)|1uo||8d3gg,7ta01,8bvsr,8hnhn,b2p3u,obgvg,nywns,139esk,145pdc,150fmc,1k9ga4,oe00w,1i3y2w|phfo9j
+T|5|medicube|3|B0G1BBW17G|8||1rw||cq37d,9n5gk,ai11v,7nrpw,cm1l9,cvh6h,bb10c,kswnc,h3vao,ewt9q,ng0kg,d1a6z,rxd8y|5i355q
+T|5|medicube|4|B0H44SKNTG|4|PDRN 30ml|1q8||o6ra9,o6ra9,o6ra9,o6ra9,o6ra9,fbha3,bo1j0,pde0s,7uzvw,7i073,ihgb3,a7ypy,zn6bu|1icr64z
+T|5|medicube|5|B0GSF3HRGM|2|()|9yc||,,pkgg,eueuj,e4efy,9ew7l,83hmu,7czxi,5vzr2,605qd,605qd,483go,dqdx0|1drqoz5
+T|5|medicube|6|B0HHMNRGJ9|2|X FOREVER:CHERRY|2e4||,,,,,,4uxx,9pvu,2p6uc,2p3dc,4htm8,6ex2u,q32iq|1nyn9uo
+X|6|medicube|no-domain|1frice2
+X|8|medicube|no-domain|19cud0d
+X|9|medicube|no-domain|1iyf5zv
+X|1|aprilskin|no-domain|478bn
+X|2|aprilskin|no-domain|y96n0g
+X|3|aprilskin|no-domain|1rga5y6
+X|4|aprilskin|no-domain|137853a
+A|5|aprilskin|32|23|9em,8ud,cvd|jhi6z,ggchh,oz7w5|9|1lw2q5l
+T|5|aprilskin|1|B0FBVW71VX|8|19 +|2us||1m0ab,237p4,1b6zr,39kni,28342,35ka3,2zgei,4hfou,41kuu,5wz5d,7qsef,5r5hg,9ow14|36gubt
+T|5|aprilskin|2|B0FRLBNPY6|1||1i6||,,,,240y,2zqvn,2xk5k,5a0a0,5a0a0,3zjmq,54k3i,5x0lg,6zqvw|ctq0e
+T|5|aprilskin|3|B0B8Z8SVD9|1|APRILSKIN IPMP|230||1jhva,11yyo,4dq6,8rgb,2fmj2,421js,3xenw,5hyxg,5hyxg,3xley,5i8dq,3pyj4,6p4k0|16uwhus
+T|5|aprilskin|4|B0C6LSZG5Y|1|APRILSKIN 3.0+ (21 )|2us||bmjc,3sq0,49gp,5t9o,5t9o,bmjc,5smf,bl8u,5smf,5tek,bmt3,ajec,hkbw|17hgbbi
+T|5|aprilskin|5|B0C6LT94YG|1|APRILSKIN 3.0+ (23 )|2us||cc78,663m,2iil,1yy8,1xpt,31cu,2kka,5kmx,3n2z,3q2i,5p7i,5asr,alli|1c8bao
+T|5|aprilskin|6|B0C6LSLLR3|1|APRILSKIN 3.0+ 22|2us||5o2o,bc5d,bc5d,5o2o,5o2o,5o2o,3shm,5swu,3shm,2q4x,5t33,59tc,ajmo|1ru0x07
+X|6|aprilskin|no-domain|taaa4b
+X|8|aprilskin|no-domain|1fois5n
+X|9|aprilskin|no-domain|afkrrp
+X|1|forment|no-domain|n5fe3u
+X|2|forment|no-domain|1unj24j
+A|5|forment|2|2|36,2z,2w|daxb,ciq7,c6dl|3|47n9hs
+T|5|forment|1|B0B9B9R721|1|# FORMENT For Men Signature Perfume # CO|47e||fugq,7x8d,7x8d,7x8d,7x8d,7x8d,8w2x,hs5u,8w2x,8ss6,8ss6,8rkf,8rkf|1rg6aun
+T|5|forment|2|B0B3R7QTY4|1|[FORMENT]BTS JUNGKOOKCOTTON HUG|47e||,,,,,,,,,,4i55,3r5s,3et6|7yvb7m
+X|1|dalba|no-domain|m2yq15
+X|2|dalba|no-domain|7s5w3x
+X|3|dalba|no-domain|176wkni
+X|4|dalba|no-domain|1fy44p1
+A|5|dalba|121|72|2fa5,1i2h,3rhv|4qp5pt,2ql2fh,6xmt7e|1|oekzfx
+T|5|dalba|1|B0FGPQ6RC9|11|[d'Alba] 35ml Waterfull Tone-Up Sun Crea|1v8||1d6729,x1jis,tvxx8,17x4c9,189alx,12wr7w,y0pw4,1o9tt8,s0rl4,11t7l6,1vvdko,12pz7u,303ftk|kcjrwm
+T|5|dalba|2|B0H7HX8LBV|14|d'Alba 100ml White Truffle First Spray S|28a||153odi,112fqv,19c05c,105etq,zkh6u,pnz9e,jnt68,13k6eq,lcodk,m0wem,144nrv,ptj2u,26gjam|1nwjxnm
+T|5|dalba|3|B0HF7W5VP6|4|[d'Alba] 55g Vita Toning Capsule Cream 5|2rq||j8u3j,e4hvn,d4gly,e4hvn,etipt,clm09,9h86k,j1h30,c0x9g,c30o1,lv9yf,evjii,rek36|naboq
+T|5|dalba|4|B0D9GZ2KV4|6|d'Alba 50ml Hair Perfume Serum|186||qgut,zuwg,1sh66,gaf5,1knrb,1e62i,1dd76,3haj6,3tb0m,63w59,63w59,4xjea,atoxo|xsw53w
+T|5|dalba|5|B0H93NMY91|2|[d'Alba] 100ml+100ml WhiteTruffleFirst S|3uw||22jy7,2mfo4,1sm38,22jy7,2mfo4,22jy7,1vhh4,4jc9l,1spht,2nqrc,bepvo,1ff9u,1gdj6|yvc9vk
+T|5|dalba|6|B0G5Y5XVBP|1|d'Alba All Day Serum Make-up Fixer 80ml|22q||,,,,2nia,297pe,28reo,3qlog,28reo,3vagu,5f096,26zr0,6kz90|pjgg05
+X|6|dalba|no-domain|usx5he
+X|8|dalba|no-domain|csr3is
+X|9|dalba|no-domain|1b1c4bb
+X|1|missha|no-domain|mjmlml
+X|2|missha|no-domain|1g3ozhb
+X|3|missha|no-domain|ngvlha
+X|4|missha|no-domain|1ef9j4q
+A|5|missha|394|281|q4k,h1b,x2o|xc6p6,lis1o,14hpvn|14|uj8cqj
+T|5|missha|1|B0D4V94QX8|7|M () No.23 (15g)|1ef||2j8o0,299xd,28ko0,2ms1l,2wtr8,2959d,2gzz2,3pe08,2r6ws,2gjm6,4lr0i,2n3xt,4i8l4|qwvwv0
+T|5|missha|2|B0CKX3FNDP|4|M () (No.23 )|10j||20c14,1pk4f,1pk4f,31dm5,31dm5,29wcs,1w4bc,3v1eg,1tcbc,33hw0,3vdd0,1q3ri,4ekc0|7x5uxd
+T|5|missha|3|B0D4M7LBR1|4|M () No.21 (15g)|uk||1jsgq,1hj8h,1hj8h,1hazn,1qla2,14eye,smf5,12dyp,11mpg,13oc5,1ylxq,1cfei,2dq2m|ajzzrp
+T|5|missha|4|B0D2NW5Q3Y|4|M () (15g) (No.23 15g)|uk||nqdg,nqdg,r5js,wyou,yv4l,10sb7,14iiy,1xks8,145hi,13udi,1xuuq,xmzu,25row|1hsi6lx
+T|5|missha|5|B0GX9Q7BHX|2|(MISSHA) M BB No.23 (35g)|15o||12yzh,mpu3,jgk0,zppe,zppe,zogf,1035g,21stu,1035g,12xmc,1xvc3,xde0,3d3kg|owuyka
+T|5|missha|6|B0BL2HQ57R|1|MISSHA()|1p4||wyud,wyud,wyud,11d37,1txop,1txop,17mve,1wwbo,yg5u,y826,1wg4c,rtky,1s7cc|1sx6oqo
+X|6|missha|no-domain|1cycp09
+X|8|missha|no-domain|1ayoefk
+X|9|missha|no-domain|jfuub5
+X|1|apieu|no-domain|1uncg7h
+X|2|apieu|no-domain|19ezbm1
+X|3|apieu|no-domain|9zwoui
+X|4|apieu|no-domain|19zb7l
+A|5|apieu|1|1|d,e,d|ery,ewt,ev5|100|1bjd0kd
+T|5|apieu|1|B078X5CS3W|1|APIEU Raspberry Hair Vinegar / [/] 200ml|13q||,,,,,,,77g,75c,7au,ery,ewt,ev5|13eopqb
+X|6|apieu|no-domain|1lw5y6e
+X|8|apieu|no-domain|14dfv80
+X|9|apieu|no-domain|656snn
+X|1|cosrx|no-domain|nth4zy
+X|2|cosrx|no-domain|1qixai
+X|3|cosrx|no-domain|101gx1l
+X|4|cosrx|no-domain|18stfk2
+A|5|cosrx|123|121|13k0,if4,18yw|23lyn9,urkxk,244c98|4|15k3ry2
+T|5|cosrx|1|B0FWQGLTQV|1|[23%] COSRX C232 20ml C 100%C C Vitamin|1n7||,2omv,5bqhi,6uimi,9w2wh,9w2wh,8gys4,n3q4o,8gys4,8wah8,o9irc,5lvd0,iowjc|1igomup
+T|5|cosrx|2|B0CCJ3SRB9|1|[6] COSRX 6 150mL Peptide Serum|1mk||3dryu,212dp,212dp,212dp,3dryu,3dryu,23yyc,7qk5w,3im98,3iggw,7q7fk,35458,6wupw|11kyb4i
+T|5|cosrx|3|B0DGG3MMJX|1|COSRX 3% 50mL - COSRX Tranexamic Acid Al|1s6||3dq70,3dq70,3dq70,211bf,3dq70,3dq70,23ubo,7q36s,4wyr8,3h2bc,69460,1yw30,77xn0|uxichj
+T|5|cosrx|4|B0HQ51CTZX|1|[4%]COSRX BHA ZERO ZERO BHA AHA PHA BHA|1i6||ltax,9wyf,9wyf,dvql,1nhqh,1nhqh,2t5z4,523k0,3xmrk,42gye,42gye,2kyu4,3m5kk|1cv8dpi
+T|5|cosrx|5|B0GWPQ7FS4|1|COSRX 50ml|2gw||,,,,,3aam,3a6u,2si20,2si20,2ust6,4rc0m,2le9o,7s6t0|1c6q7r6
+T|5|cosrx|6|B0BG794FYW|1|[] COSRX 0.1 20ml E|1vi||3bbt1,3bbt1,3bbt1,1zlhf,3bbt1,3bbt1,3iaok,6bc10,3iaok,3d1n0,4pgp0,1yb90,4k290|11q8us0
+X|6|cosrx|no-domain|wjkvr9
+X|8|cosrx|no-domain|ejqbmb
+X|9|cosrx|no-domain|1dvssnk
+X|1|laneige|no-domain|7llxr8
+X|2|laneige|no-domain|1f3wmml
+X|3|laneige|no-domain|v0vi6t
+X|4|laneige|no-domain|aiwcri
+A|5|laneige|219|74|rof,fvd,192k|1lswpp,sn6ln,2bgcah|5|18dv3b8
+T|5|laneige|1|B0HRRZ8PSL|22|20g|1tp||ge9hx,8z9r2,6rkq8,5vlcg,5xp28,6p9wv,6pnxx,b6jgd,6lxl4,6ytb8,f9892,a9rsb,x0m1o|19l4q7u
+T|5|laneige|2|B0HPYBFTP8|15|60mL|320||7elx3,4cyf6,6tgfl,6rrrn,8rjgp,8lp36,9n2m9,11v7k5,8yki0,6jmx3,frtig,5galx,kpqsq|49jepl
+T|5|laneige|3|B0H6L2YZ16|16|10g|1fy||5yxwu,41xo1,2xnkj,282jf,1t0y2,1s36w,1eaq4,3eryr,1asuv,1chrx,5akdz,2udyg,6vwgk|12c8lrw
+T|5|laneige|4|B0HQ18PTQJ|10|17N|2jo||,,36tq,zx7o,19wjx,4w7v,1ik8i,48q7f,23c1c,26apz,4j1kj,21471,4cwbl|12n74ap
+T|5|laneige|5|B0HRPS5PQM|13|12g|1p4||3kriv,2874q,2572c,28k3e,1ll49,1psw8,1694f,2q6id,y8eo,1d6u0,4obek,1pd6k,4zot3|s096q5
+T|5|laneige|6|B0HPZQS6MJ|10|21W1|2ps||2zv3x,2724h,1zumq,1zw2u,1zw2u,2lgt0,1mgpg,2rbwn,1e2xk,1e968,2lu69,12bz6,323tx|18x1ibp
+X|6|laneige|no-domain|mkmlwv
+X|8|laneige|no-domain|1ipby7t
+X|9|laneige|no-domain|57hv35
+X|1|sulwhasoo|no-domain|1prrqj8
+X|2|sulwhasoo|no-domain|19zkb93
+X|3|sulwhasoo|no-domain|g7a1yh
+X|4|sulwhasoo|no-domain|n66pm9
+A|5|sulwhasoo|79|52|i5,ka,mc|34qvw,3j5hu,3xeiq|96|8q195l
+T|5|sulwhasoo|1|B0HFH79T43|4|GR 50ml Sulwhasoo|l7w||,,,,,,,,7k3o,fchf,k2wl,ja86,p0ox|12sidx7
+T|5|sulwhasoo|2|B0HFJSFW5D|4|30ml 4|4ew||,,,,,,,,8ftk,aw9w,970o,970o,ie1c|jw922e
+T|5|sulwhasoo|3|B0HFGL7PJW|2|GR 30ml Sulwhasoo|cb2||2nd2,1t32,1oee,2aa6,407l,2cxf,1n2j,1iyb,2jf8,57u6,3oku,9tdy,aq9s|1aiollo
+T|5|sulwhasoo|4|B0FBQR9Y9M|1|GR 20ml Sulwhasoo|bvs||u98,t6l,s7s,rki,qv2,q7i,l9v,kax,jub,1i5s,566k,5orz,5y9s|rpaz5f
+T|5|sulwhasoo|5|B0HTHQXQBX|2|50ml ( ) 3 Sulwhasoo|56e||,,,,,,,,,,37se,922r,8vv2|1kjvy1s
+T|5|sulwhasoo|6|B0HHJFTR4M|4|21N1 Sulwhasoo|71m||,,,,,,,,,,5vn3,449h,38h7|boj2ek
+X|6|sulwhasoo|no-domain|1euptn0
+X|8|sulwhasoo|no-domain|rw6t4s
+X|9|sulwhasoo|no-domain|1xqed0i
+X|1|illiyoon|no-domain|1itlzmk
+X|2|illiyoon|no-domain|th5idy
+A|5|illiyoon|26|16|2hw,1px,33b|3rjtx,2jizy,44c53|13|1pyuix
+T|5|illiyoon|1|B0CM2RB7N4|7|Illiyoon 75mL|uj||zs5y,umx4,pho9,14dgk,18yr5,zs5y,q8em,18ite,nvlu,nzxe,1oave,15scy,1nlsm|1ihayr0
+T|5|illiyoon|2|B0CJJH38Z7|4|Illiyoon 350ml|1xf||njnw,k5mx,lzz9,lzz9,lzz9,lzz9,fbky,xbm4,fbky,fb9i,12npe,iqin,1dmq8|1oj0gkw
+T|5|illiyoon|3|B0GRV5GVC2|1|Illiyoon 200ml|20d||,,,,2z9p,2x12,2qqy,312t,2fcu,32ad,9dm6,8di6,8di6|1x5m8h9
+T|5|illiyoon|4|B07NBJCLSC|1|Illiyoon 500ml|1ky||38dt,38dt,38dt,38dt,38dt,38dt,25jn,3aox,25jn,3alt,6l7l,2zr6,5zic|vkpnht
+T|5|illiyoon|5|B0GRTS5QB6|1|Illiyoon 128ml|18f||,,,,1efw,2iee,2klc,556o,2klc,2kj9,552i,4kl0,7mb0|1mrctmo
+T|5|illiyoon|6|B081PXPDQ9|1|Illiyoon 175ml|207||41it,2n2o,41it,41it,41it,831l,46ci,8cp0,46ci,46fn,46fn,3sz9,3sz9|1dwudzh
+X|1|aestura|no-domain|15ba4yv
+X|2|aestura|no-domain|fgebym
+A|5|aestura|40|21|zap,e67,1fkq|2cmwgj,vkmjz,35xoyw|4|13txmdu
+T|5|aestura|1|B0HGQHHKWB|12|AESTURA 365|2jo||x7740,lk5mb,z8tt0,ncjmt,ydwrb,101z6g,mlhc8,1im27a,p78f0,rsoce,24z2g6,s601u,2x2p8k|xlxh9n
+T|5|aestura|2|B0BY21VGNN|1|AESTURA 365 200mL|2jo||tv7g,328b,1r1vp,1r1vp,1r1vp,2rk0s,18mfy,2uz6c,1mcqe,1hn4u,2za9o,1c57u,4ghe4|113eai8
+T|5|aestura|3|B0F36RR5PD|4|AESTURA365 200g|1s6||14py0,y9fo,137lc,i9cb,jlso,uria,it30,10ijm,bc7u,ofgf,1adg0,itdf,164ju|ei9zm
+T|5|aestura|4|B0DC675YLQ|2|AESTURA365 pH4.5 40mL CICA|320||c0yu,c0yu,frs6,c0yu,c0yu,c0yu,6243,6243,c486,crho,ts58,bgm6,ydui|wvcq0u
+T|5|aestura|5|B0F12QXMDQ|2|AESTURAUV365 40mL SPF50+ PA++++ UV|2jo||k2en,51d0,9d83,a2q0,f2kc,f2kc,50k0,f6n6,50k0,am9h,l8ix,9kul,j5p6|1ifvt59
+T|5|aestura|6|B0F1M4WTLQ|2|AESTURA 365 pH4.5 200mL CICA|27g||8lo3,8zvh,dapi,dapi,ec45,8lo3,9100,f1o0,9100,96dr,lew3,8cci,jgt6|a57mqa
+X|1|mamonde|no-domain|np0l65
+X|2|mamonde|no-domain|1wb8bd0
+A|5|mamonde|0|0|,,|,,|0|3xf8gg
+X|1|hanyul|no-domain|o1hvmw
+X|2|hanyul|no-domain|1g79dze
+A|5|hanyul|14|12|6d,6c,79|i2un,fl0n,hx05|71|oj4cu7
+T|5|hanyul|1|B0G3D3HBX4|2|HANYUL () 60 CICA|2oo||48z5,5fkw,5fkw,5fkw,5fkw,5fkw,5lbx,b6nu,5lbx,5le0,5le0,52gr,52gr|1melxbc
+T|5|hanyul|2|B0C4J7J7K1|1|HANYUL () 55ml CICA|||72va,4mij,5nw8,4mij,3s0u,3nme,47xo,4ojs,3ls8,3csc,2koh,,|14tv2ju
+T|5|hanyul|3|B0CX565ZQ8|1|HANYUL 150ml|2i0||348y,2uri,414u,2cmu,2a42,2xa1,2y8l,3cpg,1xwm,15o9,2kwj,26d6,2k6y|1tib7ds
+T|5|hanyul|4|B0FDJWRBXF|1|HANYUL () 120mL CICA|2bc||1qmf,18ff,4ddv,3263,2fzm,228n,1xr9,4m9f,2ih9,22nq,1lt8,1v6d,2vdo|1wij3dj
+T|5|hanyul|5|B0CX8D2HL2|1|HANYUL () 55ml|4jc||1hzc,1oa7,17hw,2276,1n7x,12s4,19y9,16kn,17au,15dx,1253,1bam,1hmj|91avc7
+T|5|hanyul|6|B0CY2CV14M|1|HANYUL () 125ml|3zc||1fsz,1aki,15e2,11ay,uik,u4d,m5x,jwu,neb,13vo,wyc,1b6e,1gp7|ixws3g
+X|1|mise|no-domain|zn88
+X|2|mise|no-domain|blq3e2
+A|5|mise|87|64|7bm,4qy,9yj|a7zog,6c0bj,crwpf|10|ku5j6j
+T|5|mise|1|B0CYP1TT1B|10|80ml|12w||4a4ej,2qmdi,2n39l,3k9jp,2xwu7,2n5qf,2al5c,4m6jj,2b7u0,2ao1i,3u43i,1yws0,4ta8e|kyhweb
+T|5|mise|2|B0HGHBQ4ZB|1|200ml|1dz||100st,w8am,sfsf,w8am,w8am,sfsf,wsk0,1lvc0,sxo0,wqwz,1lsfu,udbq,1hlec|17wpih5
+T|5|mise|3|B0FZJMG9T3|9|680ml|1gr||rsy0,hwfc,wd62,ou5n,lw3u,lw3u,mawv,17lxd,mawv,mek4,14q1s,k7kd,1htwl|1uvfm7r
+T|5|mise|4|B0H1KF4Q52|1|10 200ml|1zy||,,,,,,2q43,dwku,8cci,8d1i,p34i,cl4i,rovi|16tlw7s
+T|5|mise|5|B08M3WXTD9|1|mise en scene 680ml 680ml ()|25i||eigk,eigk,eigk,eigk,eigk,eigk,eyys,eyys,eyys,fa5k,fa5k,eykw,eykw|euvfec
+T|5|mise|6|B0D2NF4J1M|1|10 215ml|1ou||782m,782m,782m,c1gd,c1gd,c1gd,779c,779c,c03k,bngp,gb8z,anam,j5xi|16p30nj
+X|1|iope|no-domain|1ldqyjy
+X|2|iope|no-domain|1s3n3x8
+A|5|iope|31|18|q2,gh,tm|34llx,1pt4k,38gnc|29|7yheu
+T|5|iope|1|B0DS1KTYBL|2|IOPE PDRN 30ml|40u||uyp5,ikth,ikth,ikth,ikth,ikth,9f8i,iuh0,9f8i,9r1i,wi50,8dqi,rxsc|z1oc9l
+T|5|iope|2|B0CMPQD2MY|5|IOPE 30ml|4mo||y9xk,iroo,v6a7,iroo,9duc,iroo,9mxl,j9v6,9mxl,9n92,jai3,8r1o,hi3c|1hsmpqq
+T|5|iope|3|B0GQ8KD6NN|2|IOPE 30ml|5go||,,lf6u,m06h,b038,m06h,bdnx,mrbu,l7fv,bdr2,bdr2,a4co,k8pc|52v1x1
+T|5|iope|4|B0FTF5ZYH9|2|IOPE C 25% 23mL C|53c||aajp,dn7p,sq26,aajp,ctjv,aajp,8s5f,9ykc,f0nx,c78d,ajdb,5tjt,iv1u|1e1unwm
+T|5|iope|5|B0DCVSRPK5|3|IOPE 84ml|2m9||fw78,8wry,ighy,9k2b,8mi4,8g39,6em2,am03,7743,8kaw,7mdy,61rq,800q|19n2pz2
+T|5|iope|6|B0FF3TF76X|1|IOPE UV 40ml SPF50+ PA++++ UV|3b7||7h1h,4v83,5z8e,3nbz,4rrx,4vru,51ms,7q0c,51ms,4bpf,7qyq,6wbl,6wbl|1byumnt
+X|1|belif|no-domain|cbmzhp
+X|2|belif|no-domain|zi2nxl
+X|3|belif|no-domain|1wwj9wq
+X|4|belif|no-domain|1o5bxr5
+A|5|belif|0|0|,,|,,|0|13aq3hl
+X|6|belif|no-domain|3lofae
+X|8|belif|no-domain|llunsg
+X|9|belif|no-domain|1k6gyb7
+X|1|tfs|no-domain|1g1s5i9
+X|2|tfs|no-domain|1bf9va0
+X|3|tfs|no-domain|5af628
+X|4|tfs|no-domain|11r51ey
+A|5|tfs|0|0|,,|,,|0|1n6i95c
+X|6|tfs|no-domain|91kge3
+X|8|tfs|no-domain|1l4mbny
+X|9|tfs|no-domain|w7wqxy
+X|1|cnp|no-domain|1trt1gc
+X|2|cnp|no-domain|1y1klb9
+X|3|cnp|no-domain|jan765
+X|4|cnp|no-domain|1pqygbb
+A|5|cnp|179|133|6ya,5qj,7pc|dbyp4,a0p3j,cse34|19|3j36nw
+T|5|cnp|1|B0H44QQZKQ|1|CNPTXA PDRN30ml+NMN1ml|38o||,,,,,,4ho4,158q0,3th2o,1y983,3wig6,22at2,39bdo|1jd67wi
+T|5|cnp|2|B0GS5DGZ4Z|10|CNP 100ml|15n||5h9y1,369mq,33fo1,2856q,1ique,1p9q0,1lezt,290sv,1sgb9,1dsns,236mk,1oqm2,33o5p|vtulop
+T|5|cnp|3|B0HKNFBW38|2|CNP 100ml*3+P S 1ml*3|2nz||lnud,lnud,y1gv,fh14,y1gv,y1gv,y74u,14ez6,y74u,zcif,w733,u4di,ymj0|mx0weu
+T|5|cnp|4|B07Y4Z57K8|1|CNP () P CNP Laboratory 100ml|1tg||gzl6,lubs,lubs,gzl6,gzl6,lubs,hwwo,n160,hwwo,mx69,htsv,hv0m,hv0m|6il07q
+T|5|cnp|5|B0H6GXTLWV|2|CNP 100ml PHA|1x6||bxxd,bxxd,at5c,bjy2,5kzd,h4xf,lfvi,lfvi,ail6,9fzl,sbyr,iiig,ydt4|pctrr2
+T|5|cnp|6|B0GYDRMT74|4|CNP LaboratoryCNP P V () 100ml []|19a||6kz0,6kz0,8wlt,5177,5177,clko,eq7i,h7qf,7d3r,56gi,lid3,as2u,2swp|qks8o
+X|6|cnp|no-domain|wr6q2u
+X|8|cnp|no-domain|1756k8j
+X|9|cnp|no-domain|9ktr8b
+X|1|vdl|no-domain|31vcxk
+X|2|vdl|no-domain|7msegx
+A|5|vdl|0|0|,,|,,|0|4e5xc3
+X|1|hince|no-domain|vnqhq5
+X|2|hince|no-domain|9an1dl
+X|3|hince|no-domain|1a3n116
+X|4|hince|no-domain|11dji5t
+A|5|hince|201|63|4gm,45d,79r|8p4qm,7em7q,dixff|37|17qjhy5
+T|5|hince|1|B0B5T9R5TP|11|[hince/] TP001|2jo||famr,famr,11y5g,eiup,kfxl,17op7,fgli,1u1e4,1qobs,207ym,1crbo,14upu,2y1v2|kuz1rs
+T|5|hince|2|B0H45LDDQM|13|[hince/] 05 /|1j0||,,,,4i40,7tmi,fpic,1b1zc,q4z0,wojx,1o2w9,x1al,1jwo9|1phlhe1
+T|5|hince|3|B0GSYGC6WH|27|[hince/] R002 /|1j0||lqlt,ikdm,1f7gh,9bac,9b8n,ikvw,lnv0,14hvc,9a10,irxc,s859,1d605,2kf7v|1r9o94l
+T|5|hince|4|B0HB4JCDBG|5|[hince/] 17 /|2ps||,,,,,,,,,bpns,1a3yc,uqjf,289gu|1dbiw1t
+T|5|hince|5|B0GSYZ7ZHG|4|[hince/] 17 /|2ps||ls9o,5ho4,k0co,gbz4,r4cb,r3j1,m2si,rkzx,gj96,ggme,lwtx,km8u,prlr|1p7dpk1
+T|5|hince|6|B0GSZ7BBJV|6|[hince/] 15 /|2ps||ao2f,5hq5,ofa7,auzy,fyv0,qtuy,rkh6,x336,gjdc,axkr,rerz,kfvo,pma3|19tmxkh
+X|6|hince|no-domain|mwe73q
+X|8|hince|no-domain|5gitwg
+X|9|hince|no-domain|152qher
+X|1|ohui|no-domain|1ofaf6f
+X|2|ohui|no-domain|1ulvm3p
+A|5|ohui|12|9|1f,1f,1b|1wb1,rdw,myz|85|1e02rmo
+T|5|ohui|1|B0CDWYP5DG|1|O HUI() 15g (#01 ) ULTIMATE FIT Tone-up|||lve,12a4,mau,sit,oau,ls1,wbf,t69,14d2,1gd9,uy3,,|fgpuwt
+T|5|ohui|2|B0DBTVNWW3|1|O HUI() 200ml Miracle Moisture Cleansing|32a||p5k,xwg,shp,kvm,gop,q4z,hoe,iud,ffq,ioz,ljx,hub,fkt|1tvlnyb
+T|5|ohui|3|B0DBTZY6TV|1|O HUI() 50ml Miracle Moisture Ceramide B|1a1||cly,c6a,bzg,bz4,btz,bq1,dth,d0u,cpa,af8,ft2,9jl,7e6|m6tp2b
+X|1|whoo|no-domain|109p6tv
+X|2|whoo|no-domain|1bl12ch
+A|5|whoo|11|11|1f,1c,1a|7yg2,55w5,54z3|100|5bgddi
+T|5|whoo|1|B07W8WQC2T|1|THE HISTORY OF WHOO THE HISTORY OF WHOO|jwo||3ewe,3fxa,30bm,29ln,1oq7,2ih4,3kx3,2wjf,2m33,77ub,3kbi,3ok3,3tzg|n6kg7m
+T|5|whoo|2|B0DXPYTN7T|1|THE WHOO/ 20ml|5su||18z4,1rvz,xvz,s2f,12yk,tgx,12cq,znx,19hh,1qex,1rgd,y95,rch|1sngkm6
+T|5|whoo|3|B07Z7BG97D|1|(The History Of ) : (150ml + 25ml) (110m|||1p1p,2ijl,3ijw,3ulk,1z2e,2x0o,211w,2m9s,1stj,28zt,22wh,,|1the0g2
+T|5|whoo|4|B01D61FVDU|1|The History of Whoo Gongjinhyang Jinhaey|3bv||e5j,u3h,ypb,pjt,vbb,n4k,lg1,fvc,e48,gbd,csl,cb5,ca5|ru7kei
+X|1|sum37|no-domain|1kj8iy
+X|2|sum37|no-domain|nx0ajy
+A|5|sum37|0|0|,,|,,|0|rnjedv
+X|1|cremeshop|no-domain|kt0fqk
+X|2|cremeshop|no-domain|duas0f
+A|5|cremeshop|6|3|6,f,g|hl7,17nm,17p1|100|jtzb6k
+T|5|cremeshop|1|B0FZ151CHF|4|HA|2dw||,,,,,,,,u2r,bvg,b70,gw1,gho|106exwl
+X|1|physiogel|no-domain|1qrrd6k
+X|2|physiogel|no-domain|16hqsnz
+A|5|physiogel|22|15|8u,76,6g|gr08,e7ul,cegy|22|v57k39
+T|5|physiogel|1|B0DTH6XY6P|3|PHYSIOGEL() (75ml+*2)|||po5p,po5p,p8b9,mhxd,mhxd,j731,l79s,on44,dz8o,gagi,4lus,6968,5bsq|1lgcw1b
+T|5|physiogel|2|B08VS3YK4H|1|PHYSIOGEL()DMT 400mL /|||7p7y,7p7y,7p7y,3ulz,3ulz,7p7y,47e0,47e0,47e0,48s0,2b2o,,|1aqnnad
+T|5|physiogel|3|B08VRQKQK2|1|PHYSIOGEL()DMT / 100mL|3pc||37zf,4xiy,4xiy,37zf,375p,37zf,21rc,2uj0,2cky,1udk,1nwv,2igc,1q82|1jylftl
+T|5|physiogel|4|B0F6B5W7C3|3|PHYSIOGEL() AI SPF50/PA++++ /|1r9||2fjc,2edx,4uj6,1yky,2zqf,2htv,233t,1vnd,2h0h,1ssb,1j9t,1i77,1oam|gfn510
+T|5|physiogel|5|B0GYN498LC|2|PHYSIOGEL() AI 100mL(Advanced Repair A.I|||37ls,37ls,5uod,37ls,37ls,4nvf,3uzf,3wja,3pll,2nnp,1frs,,|1izquxy
+T|5|physiogel|6|B0GWPNDYMT|3|PHYSIOGEL() 100mL <>|||1bmi,1r36,3a49,1r8c,24yd,2ggr,2317,2dxo,1x9o,2hm9,xln,,|1ps2qd2
+X|1|drgroot|no-domain|13ep6wt
+X|2|drgroot|no-domain|cknus4
+A|5|drgroot|12|10|19,1a,1a|hl4,gp1,i3n|97|1y32per
+T|5|drgroot|1|B0CTJ566BD|1|Dr. Groot Premium Scalp Cleansing Brush|2kt||,,no4,h7h,bvq,8r2,69u,e0p,91a,7hs,hl4,gp1,i3n|1qcbj9o
+X|1|aromatica|no-domain|nczt0o
+X|2|aromatica|no-domain|d3bbrf
+X|3|aromatica|no-domain|1d3lrdh
+X|4|aromatica|no-domain|1o89jf1
+A|5|aromatica|35|19|6w1,3wr,8tl|ctj9p,6d6ts,epuqn|5|1y8paed
+T|5|aromatica|1|B0GWCSDJXD|3|[AROMATICA] 165g -|1s6||1z95q,14dl9,1z95q,1z95q,2gl3q,22yv0,2i780,5w5nk,56tm8,5g6hb,4ud2b,2l7bo,6uvje|j6msjh
+T|5|aromatica|2|B0FWKN1M5G|2|[AROMATICA] 100ml///////Rosemary Root En|1lx||23m79,1z3fn,23m79,23m79,284yv,284yv,2evfi,4zmfo,2a882,2bhgj,3k53j,1tzxc,366yg|d4arjg
+T|5|aromatica|3|B0FVFC81HQ|5|[AROMATICA] 400ml -|28z||pfsg,jgb6,qht7,jgb6,pfsg,jgb6,oldm,10w4i,jzem,v8jc,17qb0,i223,18g46|193d5lr
+T|5|aromatica|4|B0GYRQ4PQB|1|PDRN PDRN 100ml [AROMATICA]|384||,,,,,,260a,1egcw,drdc,dfql,vcq1,byfu,zvbi|jlu1kx
+T|5|aromatica|5|B0FVFJ3G8R|2|[AROMATICA] 400ml -|21c||8587,8587,6ivh,8587,8587,8587,8d9u,dy4e,8d9u,8g1u,h9b1,7k3u,kgvs|1ln55aq
+T|5|aromatica|6|B09XHNHNTC|1|[AROMATICA] - [ 1 100ml 30ml 30g ]|2j2||a46x,523h,a46x,a46x,a46x,a46x,adhu,hahq,adhu,ajgf,hkfd,4omu,luyk|sd7jjg
+X|6|aromatica|no-domain|h5o7ao
+X|8|aromatica|no-domain|1u2awxs
+X|9|aromatica|no-domain|vkd5ge
+X|1|ts|no-domain|12o3hgx
+X|1|rejuran|no-domain|1szp9qy
+X|2|rejuran|no-domain|kdbzn7
+A|5|rejuran|70|34|9qb,3va,cav|tulg1,d3oo3,15p3sn|9|6yrdqn
+T|5|rejuran|1|B0FT2GXB2Q|6|REJURAN 60 c-PDRN|2us||1538e,xzng,1577c,15o8q,1sq0l,1dcu0,1ku4f,cuxmi,3pric,63tfc,fi8n6,3trho,cn9ns|1bvcr9h
+T|5|rejuran|2|B0FSJFS883|7|REJURAN 50ml PDRN c-PDRN DOT|8oi||3o59s,1yitm,2om6e,2x2gd,2wyzp,32tfa,1p9zz,um59y,3nq5d,3tnf5,60zra,2qdo0,frfjo|5su6ro
+T|5|rejuran|3|B0FRLL3YQ3|6|REJURAN (5) c-PDRN|21c||1x1uq,14i21,150yi,1ep06,xn9r,xn9r,rk2l,2akif,8syqt,2y3mm,4bpov,19bsg,5cx96|1k2d4s6
+T|5|rejuran|4|B0FQ4Q1DSK|6|REJURAN 120mL c-PDRN PDRN PHA|2vw||1w0bn,13hkt,1eq9u,12gbl,10d8k,1fas8,uh80,2z5jj,171tr,kap8,21w8r,10m43,2h8m6|1t9bntg
+T|5|rejuran|5|B0HT3Y3KSH|7|REJURAN|5oq||,,,,,,,,,,,2a8n8,2tzdl|fc03ae
+T|5|rejuran|6|B0FSCNSNS6|4|REJURAN 50ml PDRN c-PDRN|3b6||5p6q,cuyo,jb79,cuyo,cuyo,cuyo,cc9r,itjo,jsyo,dia9,ka7i,gxlu,1b6bl|1f46lfs
+X|1|biodance|no-domain|1ewrziy
+X|2|biodance|no-domain|6w1xsg
+X|3|biodance|no-domain|yvjtau
+X|4|biodance|no-domain|17jva85
+A|5|biodance|37|18|c1m,9rj,jdm|t54me,kafbm,17axvc|1|1cnhuus
+T|5|biodance|1|B0DZXF7V5Y|8|(4) 100%|1rw||dszqp,a6wd8,a5t6k,a9kb0,8cy0g,cac0v,8ts4g,j9h1o,afs8o,axkk2,j8tqs,acrag,ovcbw|zdfsr7
+T|5|biodance|2|B0H1WKV899|3|(60) 10|28k||,,,,,5vws,hx50,3keu8,15t64,1o3ys,223ud,38e78,5jips|bfbncb
+T|5|biodance|3|B0HJ4FW2BS|2|(95ml) 10|28k||,,,,,,,2yvv,18n26,1i173,261qp,27092,3iz6i|1rdaeqw
+T|5|biodance|4|B0DK4LRSYM|5|(60) 100% 10|2bc||1m53c,t1vj,12att,150cn,150cn,y6ln,veaz,4b7rq,1djso,1dsf3,2ed2e,1nxbw,38tza|1iw3w05
+T|5|biodance|5|B0GXDNCCNV|2|(50ml) 100% 10|1o0||,,,,4fiy,mlmf,qvo4,28ojw,vdec,r5oj,107lv,tw4a,12flq|1bvavo2
+T|5|biodance|6|B0HBPFL7KF|4|(30ml) 10|208||is4s,dey9,is4s,o5ba,yvoa,dey9,ddoa,s4sf,iqce,mysl,obir,me90,18syo|125ylt
+X|6|biodance|no-domain|nx8pvt
+X|8|biodance|no-domain|m4mzji
+X|9|biodance|no-domain|bu2l9k
+X|1|clio|no-domain|1mbf5ci
+X|2|clio|no-domain|1xw4d28
+X|3|clio|no-domain|nqkxwx
+X|4|clio|no-domain|1aqmric
+A|5|clio|231|95|4t1,4lc,6oi|979gn,8mtww,d0k93|29|1k487ez
+T|5|clio|1|B0H6FBNTT8|9|[CLIO] 15g KILL COVER CUSHION (FOUNWEAR|24y||i59v,mkjj,ueie,xa1a,xa1a,1durx,12avl,1damt,1vaj4,1nxlm,1hzd4,19lyf,30c1e|5sq3y7
+T|5|clio|2|B0H6X3C2VB|4|[CLIO] 15g KILL COVER CUSHION (MESH GLOW|2c6||spz5,1ab10,xipo,nzrm,nz7i,xipo,waqc,waqc,mz99,tyn9,tyn9,yfxi,xt2l|1ua44k4
+T|5|clio|3|B0CL1J6FWH|3|(CLIO) CLIO KILL COVER HIGH GLOW CUSHION|2gm||qjux,mdlf,mdlf,mdlf,hoap,mdlf,i9n0,rcdi,9gz0,ij9w,njhe,mgc0,wpe4|1qme5ul
+T|5|clio|4|B0H6J78PZ7|10|CLIO ESSENTIAL LIPCHEEK TAP (100 SUGAR R|1j0||1mhuo,1arn1,vryr,rgnz,kj58,hj1a,jmtu,mxku,k7w6,jk3l,ltxr,jgmx,vsis|msi4hl
+T|5|clio|5|B0H6ZZZK6F|15|CLIO PRO EYE PALETTE AIR 1 09 PEACH MATE|230||1yi8w,1orjd,1rk1n,t94q,nbh6,mjrn,m3w3,188d0,m3w3,isi6,goq2,fh8f,17lqf|csf9rx
+T|5|clio|6|B0CJC6DZN3|1|[] CLIO PRO EYE PALETTE AIR (03 )|2bc||g4vf,9oiu,g4vf,g4vf,g4vf,9oiu,4i1c,f04g,902o,8ugl,kn2p,9i8u,9i8u|7i3999
+X|6|clio|no-domain|d9qwfb
+X|8|clio|no-domain|497vnw
+X|9|clio|no-domain|18qm3dp
+X|1|peripera|no-domain|99eskz
+X|2|peripera|no-domain|13m9p15
+X|3|peripera|no-domain|1te5prz
+X|4|peripera|no-domain|310u24
+A|5|peripera|319|89|4x3,4bu,5qc|4qtyl,41onh,5bnuo|33|1vypyqw
+T|5|peripera|1|B0FV8GNFHX|24|(PERIPERA) INK GLASTING LIP GLOSS (02 1)|10o||xgae,uclq,p1z2,sldb,o6g1,oeps,c41x,1bmpv,hsmi,mkyc,opqx,ofla,110w1|1igzzsc
+T|5|peripera|2|B0G64FL4HB|6|peripera 01 /|y6||3yr5,22ch,d6ts,ac36,ghzi,o2t5,13slm,tok2,nbgu,el69,l3di,k9qu,qxis|oasyz9
+T|5|peripera|3|B0HJW17QWB|12|peripera () #12 4g|13q||,,,,,,,,,ew0y,oips,dseu,bhru|al3rz3
+T|5|peripera|4|B0HGR6F9NN|9|peripera #05 PEONY ASH|uk||,,,,,,,,,6xjc,8uac,aly0,e59c|16376jk
+T|5|peripera|5|B0FMXXDB95|11|peripera SYRUPY TOK CHEEK 1 02|16s||mbf7,o0bf,li3q,eurb,h5gg,abst,8hm3,ezix,6euf,72rw,bs0l,65j0,eegl|1f9z85
+T|5|peripera|6|B0BWR3GJTP|9|[] (#16 ACORN BEIGE)|ri||67ob,9com,ay5z,67ob,9cud,7sjq,2vrf,322i,45jc,1jgw,9g3r,6zsl,6zsl|1fmuuyl
+X|6|peripera|no-domain|1hb92g0
+X|8|peripera|no-domain|1og51vr
+X|9|peripera|no-domain|1gd6j5t
+X|1|goodal|no-domain|nbam46
+X|2|goodal|no-domain|1guvx90
+A|5|goodal|17|15|d7,dp,dl|rgin,qsu3,qnzs|36|9yy5cx
+T|5|goodal|1|B07G416XCF|1|GOODAL/CLIO/C70 Green Tangerine Vita C T|258||41fv,41fv,3i1r,,,,,1dhbs,11u6w,ew9k,8xrc,8xrc,8xrc|ooo5ff
+T|5|goodal|2|B09VK94MSL|1|[] C 40ml GOODAL GREEN TANGERINE VITA C|2j4||57wd,3egd,4iug,3ere,57wd,57wd,5hki,5hki,5hki,5fff,5fff,5bs6,5bs6|p4ljw6
+T|5|goodal|3|B0CN6KVYNV|3|[] GOODAL C 70 GOODAL GREEN TANGERINE VI|28k||909o,4s0m,452y,80cl,7mm2,8hxx,9mag,4w7r,4w7r,52bk,52bk,4vt6,4vt6|r5i67h
+T|5|goodal|4|B09VKKLC2N|1|GOODAL C 50ml Green Tangerine Vita C Cre|1ya||2gwe,2i0m,3o94,1bls,1j24,1i2e,28h4,2rup,2qm1,1u2u,2bmm,2aeq,21hg|cxf57p
+T|5|goodal|5|B0BD4XV8K2|1|[] CC 60 GOODAL GREEN TANGERINE VITA C E|1py||2hd4,2hd4,2sb2,2hd4,1sel,2aff,21ha,3rpf,2gnt,25db,1qf0,1xsk,1qmo|s0qd4b
+T|5|goodal|6|B0BD4XTVS9|1|[] GOODAL C 30ml Goodal Green Tangerine|1py||1s4r,29zk,2van,225s,3wuw,2bw1,19sb,1yne,19mm,1ede,1mxu,1em4,1dva|11kmhkh
+X|1|atopalm|no-domain|qe0ui9
+X|2|atopalm|no-domain|1y02g9k
+A|5|atopalm|10|10|3q,36,2v|5xcd,6lzq,5qrf|62|3pyhd1
+T|5|atopalm|1|B083JQ68X9|1|MLE65mL|3gg||26py,2bqq,3plk,2cn5,1tip,1hya,3gpl,3gpl,3gpl,5c1k,1n2r,1xmg,1gcb|q0vgel
+T|5|atopalm|2|B0DQ7BTN4Z|1|MLE200mL (ATOPALM)|488||199i,1wup,3fej,zv9,w73,qfp,svl,1jbw,1b65,1ibz,1oey,1l7y,1cq9|1nju2vz
+T|5|atopalm|3|B09F5VNML9|1|MLE100ml ATOPALM|488||1cie,1pfk,2m11,2m11,rbz,j94,1idt,1d70,1ebr,1c8t,19rp,1pbo,1j0j|zxqa6x
+T|5|atopalm|4|B0019V25EI|1|MLE 120mL|2dk||,,24yv,,,tsk,o00,s34,oaf,tzr,sw0,yrh,10bo|1ejhlvp
+T|5|atopalm|5|B07JCZ1Z6B|1|120ml|1j0||ppl,q5h,xvr,11j6,vqn,14zd,ztk,175s,ziw,ko6,j71,f27,eco|1s7cfr7
+X|1|zeroid|no-domain|nwoio8
+X|2|zeroid|no-domain|1gcm1nu
+A|5|zeroid|17|16|b6,bu,gy|wsb4,vw4m,15k3t|86|d5br2
+T|5|zeroid|1|B0FDBG2JL1|2|ZEROID() / 160mL|4pg||4lb1,7cnc,axdz,63hj,64hn,6gfh,6gcl,4csa,3002,7llq,85b7,7mgi,55au|72mkic
+T|5|zeroid|2|B0793L69G8|1|ZEROID() / 80ml|3e8||1uh5,29m2,4xed,2lxs,2shj,2j95,44sw,3xk7,34uz,3bbs,3ci1,3z5j,43oi|c4v08e
+T|5|zeroid|3|B07BNLSWHD|1|ZEROID() 10% 60ml|2bc||1dkv,27xa,3cxo,1wk4,22uo,2obk,33st,33st,2csu,2fan,4vdk,1dfr,1puz|b6xqe9
+T|5|zeroid|4|B0CG12617J|1|ZEROID() 5/|1rw||3ifb,1zjy,2kpm,12y2,y4g,19h9,1gjw,11li,1e1j,1v5e,248z,3aac,3aac|69suad
+T|5|zeroid|5|B0793K5LHZ|1|ZEROID() 80ml|2mg||,,,,,,,,,,3bnv,3kjs,axio|pn35sc
+T|5|zeroid|6|B07XCPRT5K|1|ZEROID() / 100ml|2p8||1k46,1pg3,3wq8,1gxm,3033,2djp,2civ,1txk,2byl,2evq,261q,1ysq,2way|4mrr26
+X|1|realbarrier|no-domain|1qalzxk
+X|2|realbarrier|no-domain|15qb66t
+A|5|realbarrier|20|16|lr,fn,uj|1hmsc,10dc3,1yk86|33|1dzof05
+T|5|realbarrier|1|B0FDBBBYC3|3|Real Barrier() Original/ 50ml|2mg||h860,o48f,s6uu,h860,mbg2,mbg2,flz9,hejk,afxc,ain9,tcpo,kprx,13vcx|59c46y
+T|5|realbarrier|2|B0FB9PLL2S|3|Real Barrier() Original/ 200ml|2gw||4wop,9tde,de9r,4wop,4wop,4wop,51d6,51d6,51d6,4xkq,9v5f,4kal,f7na|6abtn7
+T|5|realbarrier|3|B079JY3TL1|1|Real Barrier() 10/|2s0||3379,3lce,4rkv,3lce,2wyh,3lce,2x84,2yfa,2fdu,2tfg,3fav,3hjj,5sc0|1mcq46h
+T|5|realbarrier|4|B095XTD2FD|1|Real Barrier() 10/ 8|2s0||35yj,3lpw,3lpw,3lpw,2whn,3lpw,2sju,2u3l,2esa,2xu0,3bls,1mx7,154r|h8l5h7
+T|5|realbarrier|5|B0C9PTVW82|1|Real Barrier() Original 50ml|2mg||,,,,,,,1ao4,itn,zga,25v1,28kg,2msv|12ps6ts
+T|5|realbarrier|6|B0D4CYZ5WN|1|Real Barrier() / 50ml|2bc||131w,1i9w,vgc,15vt,1inj,1kk1,163o,1hj0,t1f,10h4,16y0,wxy,zj0|3rzljq
+X|1|centellian24|no-domain|b0bf4p
+X|2|centellian24|no-domain|zfklf5
+A|5|centellian24|68|48|1tu,19i,17h|3eupa,2jofj,2a1j6|14|1xs9lx3
+T|5|centellian24|1|B0GJR8NV19|7|Centellian24/24 +/The Madeca Cream 50ml|2sy||3dy06,4fyks,4qk8l,4qimh,5b321,3mmrc,2ukwg,6jun7,32j1u,3shru,1bd9l,r78s,r78s|rtc9uh
+T|5|centellian24|2|B0FS7QVSVC|1|Centellian24 PDRN 50ml|2hs||,,295x,4of4,flee,ltyk,whsi,30bb0,1pdlu,2ag66,88tf,571c,571c|1aujd6a
+T|5|centellian24|3|B0CW97BXJT|2|Centellian24/24 50ml (6) 2 Madeca Cream|2b2||xbls,ueh3,u0kq,vkrh,10n83,vkrh,dkfc,mm1k,gxew,fj10,rtxg,lztk,9yes|x2438h
+T|5|centellian24|4|B0FVY91T1Q|1|Centellian24 80ml|||,,,,1f2u,9dl6,g0rw,15nm4,9m2c,glzs,1r7j,,|jj0igv
+T|5|centellian24|5|B0BTHKBMHG|1|Centellian24/24 300ml Madeca Toning Esse|1ou||69cu,69cu,69cu,34of,34of,69cu,33il,33il,6716,68lf,68lf,3azc,6lyo|16zxi0
+T|5|centellian24|6|B0856ZQGZN|1|Centellian24/24 50ml MADECA CREAM ACTVIE|1ay||1r7w,1r7w,2bv1,1r7w,1i2o,1lql,1lwh,151k,1911,1kl8,2psu,5flo,5flo|ygm754
+X|1|vt|no-domain|lqrhnx
+X|2|vt|no-domain|dxsd12
+X|3|vt|no-domain|1cm1hfk
+X|4|vt|no-domain|1kbmudc
+A|5|vt|282|153|4aee,2stq,5ewb|7h0jmt,3xxlbw,8f07cv|1|yeqeov
+T|5|vt|1|B0BGRG6W7V|26|VTCOSMETICS() (1.CICA )|1nq||2x114k,1s2d1l,1qf2of,2axq7c,1wbajb,1okzfd,1lu24m,2yenz2,1jn2sw,1l4iwy,37izqv,1mgmfo,3dda92|n0n1e4
+T|5|vt|2|B0DF7FWRJX|26|VTCOSMETICS() (3.S 300 )|3ne||19bifo,1c2br1,1287vb,xutbu,w4jyp,krxk9,on1lq,176vvy,19t0pv,11ib1x,1fvuqw,patp6,1owpks|1teopvc
+T|5|vt|3|B0H3ZRM6ZS|5|VTCOSMETICS() VT 3 (CICA )|i2||5jdsw,5jdsw,5jdsw,5jdsw,5jdsw,5jdsw,5ntyo,8uw7i,86jl6,9udbw,b4hto,a501o,e8j04|v0syhr
+T|5|vt|4|B0CPLGCXLZ|6|VTCOSMETICS() CICA ( (510ml))|1j0||8udxa,5aid6,4u73n,563l6,5ltst,4u73n,4ui6c,9gzyq,4altg,4lztv,8syvo,4rll2,ag1je|thkaav
+T|5|vt|5|B0GVDHFRZK|2|VTCOSMETICS() 6 300ml|1ef||7kna8,4jl65,3j8gs,4jl65,4qpdo,44l3e,41cps,7czyw,3wes8,3m4lu,8p872,48bso,e5zkg|zoevc
+T|5|vt|6|B0FW4S2WG4|3|VTCOSMETICS() 3 ((60))|xm||5wdbm,5kku3,59szm,59szm,69zvj,5jltj,5g5cc,7wyvg,4eahu,49tpn,7ofrw,4fh4k,7lsv8|19ryrbg
+X|6|vt|no-domain|c35xbh
+X|8|vt|no-domain|1q5xdgt
+X|9|vt|no-domain|york0r
+X|1|eqqualberry|no-domain|1gf2ir3
+X|2|eqqualberry|no-domain|1k2amoi
+A|5|eqqualberry|1|1|7,a,b|cuo,ijc,kg5|100|6orysi
+T|5|eqqualberry|1|B09GXTV1MJ|1|210ml w OK|1xg||h1o,qvc,mmn,cs3,i17,fqh,ijj,m15,i6d,e38,cuo,ijc,kg5|5da0ne
+X|1|celimax|no-domain|1hmetf4
+X|2|celimax|no-domain|r7pg49
+A|5|celimax|44|35|voo,shy,20w4|1v145j,1iw6rd,4micpo|2|15ogbvo
+T|5|celimax|1|B0HJYT62FC|4|CELIMAX() A 15ml 0.1%|21w||57px,y4ci,2l21d,b78tv,pukdi,pukdi,nc320,1ig74o,14gkm2,160oli,18zv0a,115ad0,3krqko|1koeb0n
+T|5|celimax|2|B0GS97T2MV|1|CELIMAX() A 50ml|2jo||,,,,,,,,3bbo,4rgu8,8kn40,6d934,ha98g|1k20fbt
+T|5|celimax|3|B0DHKSF81K|1|CELIMAX () 35ml|2fs||,,2mr7,tjl0,28kok,28kok,137gi,26ex0,26ex0,26pc0,26pc0,27dn0,3oaqc|50cq0l
+T|5|celimax|4|B0DK4WKPZW|1|CELIMAX() A 30ml|2gw||,,1inf,g3kv,9nqx,sz8r,zg4a,2oobo,15w52,1jnzr,2q8gi,1d2wc,2em20|1qixy3f
+T|5|celimax|5|B0CZ8FPVW4|1|CELIMAX() 30ml|20s||l9ee,145r7,upks,gjb7,l9ee,l9ee,o3pi,28cd0,1466i,xmh3,25lei,24720,3izrc|w7dvlw
+T|5|celimax|6|B0BD58FLZM|1|CELIMAX() 155ml|1j0||3eo0,6tbz,6tbz,6tbz,bcvz,kfzy,mz4e,1qnsc,vbw6,va5o,1qkbc,1r1oc,2x2sk|1orzd6r
+X|1|dralthea|no-domain|1suvgtm
+X|2|dralthea|no-domain|jjb480
+A|5|dralthea|64|53|9i3,7vp,byl|jay6g,fbaag,nj33m|12|1uzjnlg
+T|5|dralthea|1|B0FPC592M9|3|345 50ml PDRN Dr.Althea|28k||463bj,463bj,463bj,5u4nc,5u4nc,5u4nc,46qb8,97lvw,5v0u4,7l5c0,ayjpc,7r2ok,b6g1g|9f82aj
+T|5|dralthea|2|B0H41LYTWJ|2|Dr.Althea 345 60ml/100ml|18g||,4m5z,gj8a,xxoo,15tgt,2mg1h,10u9u,3kyd0,2rvlo,1mp25,2aicn,1wooo,4cwx4|n27gjs
+T|5|dralthea|3|B0DNQ3Z2XY|1|345 50ml 2 PDRN Dr.Althea|45f||po0g,1kgtt,1kgtt,1uqfl,2501d,zxm8,5lhd,sjyy,228q2,suod,14e5b,1d1z0,2knq4|qace8q
+T|5|dralthea|4|B0GPPRTD32|1|147 50ml Dr.Altrhea|28k||,,,,,2w7t,kqg8,qnq0,kqg8,lew3,13rnl,11zpi,1jiyi|5v1u1c
+T|5|dralthea|5|B0GJCJVNYP|1|ABC 100ml|25s||,,,,,,1az4,8re6,elnm,er5j,knm5,ecz4,ecz4|qiotd9
+T|5|dralthea|6|B0D1J91PW4|2|21 Dr.Althea|24h||ccck,hnme,c923,lsu2,hnme,83uf,4hou,2i6n,dgdi,ddkh,jbhv,d2jl,hagc|17gwwz0
+X|1|romand|no-domain|1y1hf1w
+X|2|romand|no-domain|6csyl2
+X|3|romand|no-domain|1xah5o7
+X|4|romand|no-domain|6tj6vn
+A|5|romand|737|193|3cfp,1s2w,3ryu|387afn,1nnswb,3idb5n|5|17cthb3
+T|5|romand|1|B0BJP35P2X|24|rom nd HAN ALL BROW CARA (03 )|xm||mvnj9,e46ah,budi0,g9omz,bn4nv,gef5z,ftsoy,uk2w6,cqvem,gyixc,1ew9gv,hkigt,19j5j2|1xgk73j
+T|5|romand|2|B0B422GR3P|19|rom ndBetter Than Palette (04 ) []|1ke||92cp1,4qf87,51g60,5wvhv,3sv7l,3xukd,3egkc,65atk,5nok8,7692t,7zc1f,67ehv,cnorj|1h8rzvn
+T|5|romand|3|B0CP7VFLDC|41|rom nd GLASTING COLOR GLOSS (01 )|10o||4eouq,1v1xb,243or,2phxz,2ka6g,4mqwu,544ar,5apgy,4cczr,5fhqp,auxlb,4ow41,7lkca|egim0o
+T|5|romand|4|B0DLGXFTV5|48|[rom nd/] (03 )|tb||2phmc,1c9rt,1ujzb,21lt5,2mh0b,3g9es,4271g,4ylec,34y3v,45ip3,8415a,4h3in,9fqxw|o1h9sz
+T|5|romand|5|B0BP1DPDDH|22|GLASTING MELTING BALM (06 )|10o||5a2ux,31p5p,2ybun,44oln,4w7bi,43tsr,3n6c6,75y6s,4huqi,4tno3,6026l,3n4ve,8e58k|17y9k4h
+T|5|romand|6|B0GT9158JF|12|rom nd() JUICY FLASH LIP OIL (01 )|159||,,,,,8cfn,15wam,3obi4,2bnt0,2hnpx,4chxj,37d34,5xaz2|1gmg7yt
+X|6|romand|no-domain|847aj4
+X|8|romand|no-domain|188kux
+X|9|romand|no-domain|1t9tp4o
+X|1|manyo|no-domain|wtcrdl
+X|2|manyo|no-domain|ai9kbh
+X|3|manyo|no-domain|192v59a
+X|4|manyo|no-domain|10bo8wl
+A|5|manyo|59|45|los,a1o,h32|14i99p,i7pe9,ulw4m|2|1rtzvwt
+T|5|manyo|1|B0BX7W57VJ|11|MANYO() 200ml|1xg||27ebh,10yzl,60e5k,6i35k,8fc6b,9vft0,7fdku,gjikw,6pg8u,7njyf,g0qyo,7n1ky,fdbhe|16y3wjq
+T|5|manyo|2|B0GGH9DCKK|1|MANYO() 7 30ml 99%|276||,,,,2tyy,2epk5,441v0,5r9t0,441v0,5gp0o,8l3bc,2djv0,3yl3o|1ag8r8t
+T|5|manyo|3|B0G4W6QCXR|2|MANYO() 3.0 60ml|31q||,,6alm,wtty,1vhaq,36dtc,20omm,3kr6o,20omm,34e2c,4fjts,1mpys,207x8|ar4hnl
+T|5|manyo|4|B08ZMZTBS4|1|MANYO() (210ml) 93.69% 2|1wr||6dsfg,3tvg,s32p,17ekj,17ekj,24lh5,1g2ce,2a7ho,1al1m,13nnu,27bbo,16fia,22vlo|fswd2l
+T|5|manyo|5|B0DW433N45|4|MANYO 200ml|1wm||1l2p2,mcy8,1do3i,mw64,16iln,1bbwg,uo7e,1ze7s,pwsk,w6p7,1f5sv,15v4y,1qy0e|1rr9xry
+T|5|manyo|6|B0H1J597NV|1|MANYO() 200ml 99%|1p4||,,,,,,2g4r,mhdi,7hsi,71zr,1yjxi,azu0,jsi0|1l8uoyv
+X|6|manyo|no-domain|o3emz6
+X|8|manyo|no-domain|6n729w
+X|9|manyo|no-domain|141odtz
+X|1|tonymoly|no-domain|2398g8
+X|2|tonymoly|no-domain|1anfh6q
+X|3|tonymoly|no-domain|1kyg6tg
+X|4|tonymoly|no-domain|c7ljpz
+A|5|tonymoly|146|77|1cg,143,1nq|239zf,1pisy,2ey0z|57|14mkfad
+T|5|tonymoly|1|B0HM38NT9F|2|TONYMOLY () CICA|1g0||a5ut,a5ut,a5ut,a5ut,1n8c,16a1,6dqu,j58i,amwq,be0f,ki0r,60o0,n0h0|p6pcij
+T|5|tonymoly|2|B0GK7B1HX8|4|TONYMOLY () Brown 4g (Brown )|va||rv6,207m,207m,2a12,2xv6,65tz,5tlu,pzri,bnsi,6c2f,8f2f,3nnl,7bb6|eiojpb
+T|5|tonymoly|3|B0HLL924P8|4|TONYMOLY /// (19 )|18g||,,,,,,,,,,5p47,3evy,33dh|ek8d9z
+T|5|tonymoly|4|B00HQYA7IS|1|TONYMOLY () 24K 45ml|2gw||25gi,331m,4coy,3a4f,3100,2glj,361q,260t,29mq,1xov,37qt,3c2w,3c2w|1la6ssd
+T|5|tonymoly|5|B07BW9MCDG|1|TONYMOLY () 24K 24K 140ml|22g||rli,1ft6,2shm,1lor,1mto,qyb,1i94,1s5f,168b,3618,1kyx,3kcu,3kcu|ljk9qa
+T|5|tonymoly|6|B0G3P86T5N|1|TONYMOLY 10|1uo||,yws,15lx,kia,get,17cq,wld,1fc5,18kw,3non,1xg2,1znj,1p0r|1y78twi
+X|6|tonymoly|no-domain|1s1daqj
+X|8|tonymoly|no-domain|1yt5ypo
+X|9|tonymoly|no-domain|16timre
