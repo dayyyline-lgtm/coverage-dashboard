@@ -26,6 +26,12 @@
 python fetch_bl.py            # 오래된 순으로 MAX_PAGES 장
 python fetch_bl.py --all      # 전부(첫 수집 · 막히면 거기서 멈춘다)
 python fetch_bl.py --if-due   # 오늘 이미 받았으면 끝(kr_collect 용)
+python fetch_bl.py --dump F   # 크롬 수집 덤프(bl_collect.js)로 넣기 — 2026-12-13 부터 주 경로
+
+2026-12-13: 러너(GitHub Actions IP)에서 ImportYeti 가 403 을 준다(12/4 부터 · 전 페이지). 사용자 PC 크롬에서는 그대로 열린다.
+  → 주 경로 = 사용자 크롬에서 bl_collect.js(같은 출처 fetch 12장) → 덤프(get_page_text) → `--dump`.
+  덤프 한 줄 = S|페이지|기준일|YYYY-MM:건수,중량kg,TEU;…|L<본문 길이>  ·  끝 줄 END|n
+  러너 회차는 그대로 두되, 전부 403 이고 블록이 72시간 안쪽이면 실패로 적지 않는다(크롬 경로가 채우는 중).
 """
 import copy, datetime, json, re, sys, time, urllib.request
 
@@ -101,6 +107,28 @@ def parse(html):
     return out, f"{upd.group(3)}-{upd.group(1)}-{upd.group(2)}"
 
 
+def load_dump(path):
+    """bl_collect.js 덤프 → {페이지: (월별, 기준일)}. 줄 길이(L…)가 안 맞으면 그 줄을 버리고 알린다."""
+    got, bad = {}, []
+    for ln in open(path, encoding="utf-8").read().split("\n"):
+        ln = ln.strip()
+        if not ln.startswith("S|"):
+            continue
+        body, _, L = ln.rpartition("|L")
+        if not L.isdigit() or len(body) != int(L):
+            bad.append(body.split("|")[1] if "|" in body else ln[:30]); continue
+        _, pg, upd, rows = body.split("|", 3)
+        mon = {}
+        for it in rows.split(";"):
+            if not it:
+                continue
+            ym, v = it.split(":")
+            n, w, t = v.split(",")
+            mon[ym] = (int(n), round(int(w) / 1000, 1), int(t))
+        got[pg] = (mon, upd)
+    return got, bad
+
+
 def months_until(last):
     y, m = map(int, START.split("-"))
     ly, lm = map(int, last.split("-"))
@@ -136,6 +164,14 @@ def main():
     order = sorted(SOURCES, key=lambda s: (prev.get(s[1], {}).get("got") or "0000"))
     limit = len(order) if "--all" in sys.argv else MAX_PAGES
     got, blocked, fails = {}, False, []
+    if "--dump" in sys.argv:
+        got, bad = load_dump(sys.argv[sys.argv.index("--dump") + 1])
+        known = {s[1] for s in SOURCES}
+        got = {k: v for k, v in got.items() if k in known}
+        print(f"[B/L] 덤프 {len(got)}곳" + (f" · 길이 안 맞아 버림 {bad}" if bad else ""))
+        if not got:
+            print("[B/L] 덤프에 쓸 줄이 없음"); sys.exit(1)
+        order = []
     for st, path, label, memo in order[:limit]:
         try:
             mon, upd = parse(get(path))
@@ -151,6 +187,10 @@ def main():
         print(f"[B/L] {st:8} {path:36} 기준 {upd} · {len(mon)}개월 · 마지막 {last} {mon.get(last, ('', '', ''))}")
         nap(6)
 
+    if not got and fails and all("403" in f for f in fails) and old.get("asOf"):
+        age = (now - datetime.datetime.strptime(old["asOf"][:16], "%Y-%m-%d %H:%M").replace(tzinfo=KST)).total_seconds() / 3600
+        if age < 72:
+            print(f"[B/L] 러너 IP 403 — 크롬 경로 블록이 {age:.0f}시간 전 것이라 그대로 둔다"); return
     if not got and (blocked or fails):
         note_health("B/L 선적", ("조회 한도(빈 화면)" if blocked else "") + (" · " + "; ".join(fails[:3]) if fails else ""))
         print("[B/L] 하나도 못 받음"); sys.exit(1)

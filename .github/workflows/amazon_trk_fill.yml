@@ -1,0 +1,60 @@
+name: 아마존 7개국 Top100 — 트래커로 채우기
+
+# 2026-12-13 신설. Claude in Chrome 이 아마존 전 도메인을 막아('This site is not allowed due to safety restrictions')
+# 12/6 부터 아침 크롬 수집(AMZL · AMZSUB)이 멈췄다. 7개국 Top100 은 사용자 PC 트래커(매일 05:15 · history.csv push)가
+# 같은 목록 순위를 갖고 있어서(미국 100위 · 유럽·일본 50위 · 12/4·12/5 대조에서 겹친 자리 순위 전부 일치),
+# 트래커가 올리면 크롬 회차가 없는 날을 그걸로 채운다 → AMZL·KMJAMZ.trk 갱신 → 아침 알림 워크플로를 깨운다.
+# (GITHUB_TOKEN 으로 한 push 는 다른 워크플로의 push 트리거를 안 깨우므로 workflow_dispatch 로 직접 부른다.)
+on:
+  push:
+    branches: [main]
+    paths:
+      - "amazon-beauty-tracker/data/history.csv"
+  schedule:
+    - cron: "17 0 * * *"            # UTC 00:17 = KST 09:17 백업(트래커 push 트리거가 빠진 날)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: repo-write
+  cancel-in-progress: false
+
+jobs:
+  fill:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 트래커 목록 순위로 빈 날 채우기
+        run: python amazon-beauty-tracker/subcat/lists.py --from-trk
+      - name: 커밋
+        id: c
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          P="amazon-beauty-tracker/data/lists public/index.html"
+          if [ -z "$(git status --porcelain -- $P)" ]; then echo "변경 없음"; exit 0; fi
+          git add -- $P
+          git commit -m "아마존 7개국 Top100 — 트래커로 채움 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M KST')"
+          for i in 1 2 3 4 5; do
+            if git push; then echo "pushed=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+            git fetch origin main
+            git reset --hard origin/main
+            python amazon-beauty-tracker/subcat/lists.py --from-trk
+            git add -- $P
+            git diff --cached --quiet && exit 0
+            git commit -m "아마존 7개국 Top100 — 트래커로 채움 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M KST')"
+            sleep $((i * 3))
+          done
+          exit 1
+      - name: 아침 알림 깨우기
+        if: steps.c.outputs.pushed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run amazon_report.yml --ref main

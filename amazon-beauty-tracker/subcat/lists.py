@@ -6,6 +6,7 @@
   python lists.py /tmp/amzl/*.txt             검증 → 저장 → 블록 주입(AMZL · KMJAMZ.trk)
   python lists.py --inject                    저장된 데이터로 블록만 다시 만든다(push 거절 뒤 재주입용)
   python lists.py --today                     오늘(KST) 7개국이 다 ok 면 종료코드 0, 아니면 1 — 빠진 나라를 찍는다
+  python lists.py --from-trk                  크롬 수집이 없는 날을 PC 트래커(history.csv)의 목록 순위로 채운다(2026-12-13 ~)
   python lists.py --seed                      마스터(data/lists/skus.json)가 없을 때 미국 세부 카테고리 마스터로 시작한다
 
 덤프 형식은 lists.js 맨 위 주석. 여기서 하는 일:
@@ -359,7 +360,7 @@ def build_block(cfg):
         mx.append(m)
     last = max((x["ts"] for (d, _), x in dm.items() if d == dates[-1]), default="")
     return {"asOf": f"{dates[-1]} {last}".strip(), "v": 1, "mk": MK, "days": dates, "st": st, "mx": mx, "br": br, "c": c,
-            "note": "아마존 7개국 Best Sellers in Beauty Top100 — 아침 예약 작업(크롬 · lists.js). PC 트래커를 대신한다(2026-10-18)."}
+            "note": "아마존 7개국 Best Sellers in Beauty Top100 — 아침 예약 작업(크롬 · lists.js · 2026-10-18~12-05). 2026-12-06~ 는 크롬이 아마존을 막아 PC 트래커 목록 순위로 채운다(미국 100위 · 나머지 50위까지)."}
 
 
 def inject_amzl(block):
@@ -416,6 +417,63 @@ def seed():
     return 0
 
 
+def from_trk(cfg):
+    """2026-12-13: Claude in Chrome 이 아마존 전 도메인을 막는다('This site is not allowed due to safety restrictions' ·
+    12/6 아침 회차부터 수집이 멈춘 원인). 그래서 크롬 회차가 없는 (날짜, 나라)를 PC 트래커(사용자 PC · curl_cffi · 매일 05:15)
+    history.csv 의 목록 순위(list_rank)로 채운다. 트래커는 미국 Top100 · 유럽·일본 Top50 까지 읽는다 → 미국 ok · 나머지 part(50위까지).
+    12/4·12/5(둘 다 있는 날) 대조: 겹친 자리의 순위는 전부 같고, 트래커 쪽이 나라마다 0~4개 적다(트래커 브랜드 사전 밖 브랜드).
+    사전(config.brands) 밖 브랜드 줄은 버린다. days.csv read 칸 = 'trk'(출처 표시) · ts 07:00(트래커 회차 무렵). 크롬 회차가 있는 날은 손대지 않는다."""
+    dm = load_days()
+    names = {}
+    for b in cfg["brands"]:                     # 사전 이름 · 패턴 · 화면 키(트래커 시절 이름) 모두로 찾는다
+        for k in [b[0], screen_key(b[0])] + list(b[1] if len(b) > 1 and isinstance(b[1], list) else []):
+            names.setdefault(str(k).strip().lower(), b[0])
+    def cfg_name(b):
+        return names.get(b.strip().lower())
+    hist = TRACKER / "data" / "history.csv"
+    pos, ts = {}, {}
+    since = min((d for d, _ in dm), default="2026-10-18")
+    with open(hist, encoding="utf-8", newline="") as f:
+        for r in csv.DictReader(f):
+            d, mk = r["date"], r["market"]
+            if d < since or mk not in MK or not r["list_rank"] or (d, mk) in dm:
+                continue
+            b = cfg_name(r["brand"])
+            if not b:
+                continue
+            g = pos.setdefault((d, mk), {})
+            rk = int(r["list_rank"])
+            if r["asin"] not in g or rk < g[r["asin"]][0]:
+                g[r["asin"]] = (rk, b)
+    if not pos:
+        print("[AMZL trk] 채울 날 없음")
+        return []
+    changed = []
+    by_month = {}
+    for (d, mk), g in pos.items():
+        by_month.setdefault(d[:7], {})[(d, mk)] = [[d, mk, rk, a, b] for a, (rk, b) in sorted(g.items(), key=lambda x: x[1][0])]
+    for ym, add in by_month.items():
+        mp = DATA / f"{ym}.csv"
+        old = read_csv(mp)
+        keep = [r for r in old[1:] if r and (r[0], r[1]) not in add]
+        for rows in add.values():
+            keep += rows
+        keep.sort(key=lambda r: (r[0], MK.index(r[1]) if r[1] in MK else 99, int(r[2])))
+        if write_if_changed(mp, csv_text(["date", "market", "rank", "asin", "brand"], keep)):
+            changed.append(mp)
+    old = read_csv(DAYS)
+    cur = {(r[0], r[1]): r for r in old[1:] if len(r) >= 8}
+    for (d, mk), g in pos.items():
+        cap = 100 if mk == "US" else 50
+        cur[(d, mk)] = [d, mk, "07:00", "ok" if cap == 100 else "part", "trk", "", str(cap), str(len(g))]
+    rows = sorted(cur.values(), key=lambda r: (r[0], MK.index(r[1]) if r[1] in MK else 99))
+    if write_if_changed(DAYS, csv_text(["date", "market", "ts", "status", "read", "titled", "maxr", "kpos"], rows)):
+        changed.append(DAYS)
+    for d in sorted({d for d, _ in pos}):
+        print(f"[AMZL trk] {d} " + " ".join(f"{mk}{len(pos[(d, mk)])}" for mk in MK if (d, mk) in pos))
+    return changed
+
+
 def today_status():
     today = kst_now().strftime("%Y-%m-%d")
     dm = load_days()
@@ -432,6 +490,7 @@ def main():
     ap.add_argument("--inject", action="store_true")
     ap.add_argument("--today", action="store_true")
     ap.add_argument("--seed", action="store_true")
+    ap.add_argument("--from-trk", action="store_true")
     ap.add_argument("--no-inject", action="store_true")
     a = ap.parse_args()
     if a.today:
@@ -439,6 +498,11 @@ def main():
     if a.seed:
         return seed()
     cfg = load_json(CFG, None)
+    if a.from_trk:
+        ch = from_trk(cfg)
+        if ch and not a.no_inject:
+            inject_all(cfg)
+        return 0
     if a.inject and not a.files:
         block, changed = inject_all(cfg)
         print("블록 재주입:", "바뀜" if changed else "변화 없음")
