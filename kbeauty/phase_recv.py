@@ -98,10 +98,16 @@ def do_eu(t, date):
         sys.exit("'@@JPCA@@' 구분이 없다 — 유럽 5개국 + 일본·캐나다를 한 번에 보냈는지 볼 것")
     eu, jc = t.split("\n@@JPCA@@\n", 1)
     (PH / "eu").mkdir(exist_ok=True)
-    for name, body in ((f"{date}.txt", eu), (f"{date}-jpca.txt", jc)):
+    # 같은 날 두 번째 회차(빠진 나라만 이어받기 · 2026-12-13)는 아침 덤프를 덮지 않는다 — -rN 으로 따로 둔다(phase.build_mk 는 파일 이름 순으로 나라마다 나중 것을 쓴다)
+    sfx, n = "", 2
+    while (PH / "eu" / f"{date}{sfx}.txt").exists() or (PH / "eu" / f"{date}{sfx}-jpca.txt").exists():
+        sfx, n = f"-r{n}", n + 1
+    for name, body in ((f"{date}{sfx}.txt", eu), (f"{date}{sfx}-jpca.txt", jc)):
+        if not body.strip():
+            continue   # 이번 회차에 받은 나라가 없는 쪽(빈 덩어리)은 파일을 만들지 않는다
         (PH / "eu" / name).write_text(body.rstrip("\n") + "\n", encoding="utf-8", newline="\n")
     heads = [l for l in t.splitlines() if l.startswith("D|")]
-    print(f"[EU] eu/{date}.txt · eu/{date}-jpca.txt · 나라 {len(heads)}")
+    print(f"[EU] eu/{date}{sfx}.txt · eu/{date}{sfx}-jpca.txt · 나라 {len(heads)}")
     for l in heads:
         print("   ", l)
 

@@ -30,11 +30,15 @@
 */
 (function () {
   'use strict';
-  const W = window.__KW = {v: 7, state: 'idle', log: [], rows: {}, err: '', parts: {}};
+  const W = window.__KW = {v: 8, state: 'idle', log: [], rows: {}, err: '', parts: {}};
   // Finder 브랜드 필터는 앞 50개 표기만 먹는다(2026-11-09 실측 — 79개를 넣으니 주소·결과에 앞 50개만 남아 아누아·조선미녀·스킨1004·토리든·토니모리 등
   // 19개 브랜드가 통째로 빠졌다). 그래서 50개씩 나눠 묶음마다 A·B 를 부르고 상품을 합친다(같은 상품은 asin 으로 한 번).
   const MAXB = 50;
-  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // v8(2026-12-13): 탭이 뒤로 가거나 창이 가려지면 크롬이 setTimeout 을 1분 단위로 묶는다(집중 제한) — 클라우드 회차에서 캐나다 쪽 채우기가 400ms 잠이 1분씩 늘어져 한 나라에 55분 걸렸다.
+  //   keepa.js 와 같은 워커 타이머를 쓴다(워커가 막히면 그냥 setTimeout).
+  let wk = null; const pend = {}; let seq = 0;
+  try { wk = new Worker(URL.createObjectURL(new Blob(['onmessage=e=>setTimeout(()=>postMessage(e.data[0]),e.data[1])'], {type: 'text/javascript'}))); wk.onmessage = e => { const f = pend[e.data]; delete pend[e.data]; if (f) f(); }; } catch (e) { wk = null; }
+  const sleep = ms => wk ? new Promise(r => { const id = ++seq; pend[id] = r; wk.postMessage([id, ms]); }) : new Promise(r => setTimeout(r, ms));
   const DOMS = [1, 2, 3, 5, 4, 9, 8, 6], MK = {1: 'us', 2: 'uk', 3: 'de', 4: 'fr', 8: 'it', 9: 'es', 5: 'jp', 6: 'ca'};
   const NAMES = {1: 'United States', 2: 'United Kingdom', 3: 'Germany', 4: 'France', 5: 'Japan', 6: 'Canada', 8: 'Italy', 9: 'Spain'};
   const RANK_B = 300000, RANK_NB = 150000;
