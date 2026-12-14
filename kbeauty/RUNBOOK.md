@@ -138,6 +138,10 @@ haruharu·isntree 는 양쪽 다 0, MEDICUBE USA(KBCH 쪽 샵)는 FastMoss 자�
    17.5만 자 → 7만 자. 같은 샵·날은 나중 덤프가 이기고 w0 는 최솟값을 지키므로(ingest) 잘라도 된다(11/29 덤프도 잘라 실었다).
 4. `python3 kbeauty/ingest.py <파일>` → `python3 kbeauty/phase.py`(`[KBPH 경고]` 줄 확인) → `python3 kbeauty/push.py --phase`.
    ingest 는 받은 날(FH 날짜)과 그 뒤를 버린다 — 90일 창이 매주 겹치므로 같은 날은 나중 덤프가 이긴다(`phase.build_tt`).
+5. **진코스텍(추정) 틱톡샵 상품 16개**(2026-12-14 · 사용자 "진코스텍 트렌드 왜 업데이트가 안 돼" — 12/04 손으로 한 번 받고 아무 회차도 안 받아 카드 아래 틱톡샵 주별이 12/03 에서 멈춰 있었다):
+   같은 FastMoss 탭(4번 push 전에)에서 `kbeauty/fastmoss_jc.js` 를 1번처럼 raw 로 불러 붙이고 → `__JC.run()` → 1분마다 `__JC.st()` 가 `done … 줄 16/16` 까지(약 2분 · 상품당 8초)
+   → `__JC.show()` → get_page_text → `kbeauty/data/phase/add/<UTC 오늘>-tt-jc.txt` 에 그대로 저장 → 파일 len·h(`h=(h*31+charCode)%1000000007`)가 `__JC.st()` 와 같은지 → `python3 kbeauty/phase.py` 가
+   `[KBPH] 진코스텍(추정) 틱톡샵 상품 16개 · 90일 N개` 를 찍는지. 옛 파일은 지우지 않는다(가장 최근 파일만 읽는다). 'no-90-button'·'short' 가 난 상품은 그 줄이 빠진다 — 다시 `run()`.
 
 ## 1-c-3. FastMoss 판매 구조 · 시장 스냅샷 (2026-11-27 · 구독 있을 때만)
 
