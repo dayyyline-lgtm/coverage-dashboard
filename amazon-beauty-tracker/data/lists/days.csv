@@ -394,3 +394,6 @@ date,market,ts,status,read,titled,maxr,kpos
 2026-12-13,FR,07:00,part,trk,,50,12
 2026-12-13,ES,07:00,part,trk,,50,23
 2026-12-13,JP,07:00,part,trk,,50,11
+2026-12-15,US,07:00,ok,trk,,100,15
+2026-12-15,UK,07:00,part,trk,,50,12
+2026-12-15,JP,07:00,part,trk,,50,9
