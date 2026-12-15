@@ -44,8 +44,17 @@ def main():
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--phase", action="store_true", help="국면 주간 회차(KBPH) — 바로 배포하고 주간 브리핑 워크플로를 깨운다")
     a = ap.parse_args()
+    midweek = False
     if a.phase:
         a.deploy = True
+        # 2026-12-15: 주중 회차(화·목 18시 시작)는 화면만 갱신 — 배포 생략 표시(빌드 한도) · 브리핑 워크플로도 안 깨운다
+        try:
+            import phase_brief
+            midweek = phase_brief.round_start()[1] == "주중"
+        except Exception:
+            midweek = False
+        if midweek:
+            a.deploy = False
     try:
         import json
         meta = json.loads((HERE / "data" / "keepa_meta.json").read_text(encoding="utf-8"))
@@ -59,7 +68,7 @@ def main():
                 asof = _re.search(r'^const KBPH = \{"asOf":"([0-9-]+)"', (REPO / "public" / "index.html").read_text(encoding="utf-8"), _re.M).group(1)
             except Exception:
                 asof = ""
-            msg = f"K뷰티 국면 주간 {asof}"
+            msg = (f"K뷰티 국면 주중 {asof} " + SKIP) if midweek else f"K뷰티 국면 주간 {asof}"
         else:
             msg = f"K뷰티 채널 모델 {tag}" + ("" if a.deploy else " " + SKIP)
         git("add", "-A", "--", *PATHS)

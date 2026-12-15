@@ -11,7 +11,9 @@
 
   python3 kbeauty/phase_brief.py          # 메시지만 찍는다
   python3 kbeauty/phase_brief.py --send   # 텔레그램(TELEGRAM_BOT_TOKEN · TELEGRAM_CHAT_ID) — 같은 KBPH asOf 는 한 번만
-  python3 kbeauty/phase_brief.py --due    # 국면 수집할 차례면 종료코드 0(이번 주 일요일 이후 원재료가 없을 때) · 아니면 1
+  python3 kbeauty/phase_brief.py --due    # 국면 수집할 차례면 종료코드 0(이번 회차 — 토·화·목 18시 시작 — 이후 원재료가 없을 때) · 아니면 1
+  python3 kbeauty/phase_brief.py --fm-due # 틱톡샵 FastMoss 차례면 0(이번 회차 시작일 이후 덤프가 없을 때)
+  python3 kbeauty/phase_brief.py --round  # 지금 회차 시작·종류 — 주말 회차면 0 · 주중 회차면 1 (브리핑은 주말 회차만)
 """
 import argparse
 import datetime as dt
@@ -1134,23 +1136,52 @@ def send_rich(html, text):
     return send(text)
 
 
+# 2026-12-15 사용자 "주중에도 계속 돌아가게 — 지역별 주중에 두 번씩": 회차가 주 3번이다.
+#   주말 회차 = 토 18시(KST) 시작 · 브리핑은 이 회차만 보낸다
+#   주중 회차 = 화 18시 · 목 18시 시작 · 8개국(+틱톡샵)을 다시 받아 화면만 갱신(브리핑 없음 · 배포 생략 표시)
+# 8개국 한 회차 ≈ 한도의 2.7배라 회차 하나가 1.5~2일 걸린다 — 주 3회면 Keepa 한도(시간당 약 5%)를 거의 다 쓴다.
+ROUND_DAYS = {5: "주말", 1: "주중", 3: "주중"}   # weekday → 회차 종류 (토·화·목 18시 시작)
+ROUND_HOUR = 18
+
+
+def round_start(nowt=None):
+    """지금 진행 중인 회차의 시작(KST 날짜)과 종류 — 가장 최근의 토·화·목 18시."""
+    nowt = nowt or kst_now()
+    for back in range(8):
+        d = nowt.date() - dt.timedelta(days=back)
+        if d.weekday() in ROUND_DAYS and (back > 0 or nowt.hour >= ROUND_HOUR):
+            return d, ROUND_DAYS[d.weekday()]
+    raise RuntimeError("회차 시작을 못 찾음")
+
+
 def due():
-    """이번 주 일요일(KST, 2026-10-24부터 일요일 발송) 이후 미국 국면 원재료가 없으면 차례."""
-    nowt = kst_now()
-    now = nowt.date()
-    mon = now - dt.timedelta(days=(now.weekday() + 1) % 7)   # 가장 최근 일요일(오늘이 일요일이면 오늘)
-    # 2026-12-12: 회차는 토요일 18시(KST)에 시작한다 — 8개국이 한도 2.7배(약 6.9만 상품)라 하루에 안 들어가서
-    # 토 저녁 미국 → 일·월 남은 나라를 한도가 차는 대로(클라우드 예약 10·14·18·22시 + 로컬 06:50) 받는다.
-    if now.weekday() == 5 and nowt.hour >= 18:
-        mon = now + dt.timedelta(days=1)
+    """이번 회차(토·화·목 18시 시작) 이후 미국 국면 원재료가 없으면 차례.
+    파일 이름 = Keepa asOf(미국 날짜). KST 18시 = 미국 동부 04시라 회차 시작일과 미국 날짜가 같다 —
+    asOf ≥ 회차 시작일이면 이번 회차에 받은 것. (주말 회차는 예전 규칙 '이번 주 일요일 −1일 = 토요일'과 같다.)"""
+    r0, kind = round_start()
     files = sorted((HERE / "data" / "phase").glob("20??-??-??.json"))
     last = dt.date.fromisoformat(files[-1].name[:10]) if files else dt.date(2000, 1, 1)
-    # 파일 이름 = Keepa asOf(미국 날짜). 일요일 06:50 KST 회차는 미국이 아직 토요일이라 asOf 가 토요일로 찍힌다
-    # (2026-11-22 회차 → 2026-11-21.json). 토요일 회차는 로그인 점검만 하므로 토요일 asOf = 이번 주 일요일 회차로 본다.
-    # 전엔 last < 일요일 이라 월요일이 8개국을 처음부터 다시 돌고(미·영·독·일), 빠진 프·스·이·캐는 또 한도에 밀렸다.
-    got = last >= mon - dt.timedelta(days=1)
-    print(f"마지막 국면 원재료 {last} · 이번 주 일요일 {mon} → {'이미 받음' if got else '차례'}")
+    got = last >= r0
+    print(f"마지막 국면 원재료 {last} · 이번 회차({kind}) 시작 {r0} 18시 → {'이미 받음' if got else '차례'}")
     return not got
+
+
+def fm_due():
+    """이번 회차 시작일 이후(KST 날짜) 틱톡샵 FastMoss 덤프(data/phase/fm/*.txt)가 없으면 차례 — 종료코드 0."""
+    r0, kind = round_start()
+    fms = sorted((HERE / "data" / "phase" / "fm").glob("20??-??-??*.txt"))
+    last = fms[-1].name[:10] if fms else ""
+    got = bool(last) and last >= r0.isoformat()
+    print(f"마지막 FastMoss 덤프 {last or '없음'} · 이번 회차({kind}) 시작 {r0} → {'이미 받음' if got else '차례'}")
+    return not got
+
+
+def brief_round(asof):
+    """이 KBPH asOf(미국 날짜)가 주말 회차 것인가 — 토·일·월(주말 회차가 늦어져 월요일에 미국을 받은 경우)."""
+    try:
+        return dt.date.fromisoformat(asof[:10]).weekday() in (5, 6, 0)
+    except ValueError:
+        return True
 
 
 MKN = {"uk": "영국", "de": "독일", "fr": "프랑스", "it": "이탈리아", "es": "스페인", "jp": "일본", "ca": "캐나다"}
@@ -1174,11 +1205,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--send", action="store_true")
     ap.add_argument("--due", action="store_true")
+    ap.add_argument("--fm-due", action="store_true")
+    ap.add_argument("--round", action="store_true")
     ap.add_argument("--force", action="store_true", help="같은 asOf 라도 다시 보낸다")
     ap.add_argument("--html", help="리치 메시지 html 을 이 파일에 쓴다(점검용)")
     a = ap.parse_args()
     if a.due:
         return 0 if due() else 1
+    if a.fm_due:
+        return 0 if fm_due() else 1
+    if a.round:
+        r0, kind = round_start()
+        print(f"회차 {kind} · 시작 {r0} {ROUND_HOUR}시(KST)")
+        return 0 if kind == "주말" else 1
     d = load()
     prev = json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else None
     mk = fresh_mk(d)
@@ -1217,6 +1256,9 @@ def main():
         return 0
     if same and not redo:
         print(f"KBPH {d['asOf']} 는 이미 보냈다(새로 받은 시장 없음) — 안 보낸다")
+        return 0
+    if not same and not a.force and not brief_round(d["asOf"]):
+        print(f"KBPH {d['asOf']} 는 주중 회차(화·목) 원재료 — 브리핑은 주말 회차만 보낸다(2026-12-15) · 안 보낸다")
         return 0
     if send_rich(html, text):
         STATE.write_text(json.dumps({"asOf": d["asOf"], "sent": kst_now().isoformat(timespec="minutes"), "end": R["end"], "q": st,
