@@ -16,7 +16,7 @@
   PC 가 꺼져 있던 날은 그날 데이터가 없다 — 러너 쪽 시도(events/refresh)는 그대로 두므로
   아이템매니아가 대역을 열어 주는 날엔 그쪽이 저절로 이어받는다.
 """
-import datetime, glob, os, re, subprocess, sys, time
+import datetime, glob, json, os, re, subprocess, sys, time
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 KST = datetime.timezone(datetime.timedelta(hours=9))
@@ -106,6 +106,15 @@ def subcat():
             note_health(SUB_NAME, why)
         else:
             note_health(SUB_NAME, None)
+        try:                                     # 진행 상황 — 바깥(점검 예약 작업)에서 '돌고 있나'를 보게(2026-12-17)
+            pg = os.path.join(".cache", "subcat_progress.json")
+            if os.path.exists(pg):
+                d = json.load(open(pg, encoding="utf-8"))
+                d.update(rc=rc, why=why, run=now.isoformat(timespec="minutes"))
+                with open(os.path.join(SUB_DATA, "pc_progress.json"), "w", encoding="utf-8") as f:
+                    json.dump(d, f, ensure_ascii=False)
+        except Exception as e:
+            print("[세부 카테고리] 진행 기록 실패:", e)
         git("add", "public/index.html", "health.json", SUB_DATA, SUB + "config.json")
         if git("diff", "--cached", "--quiet").returncode == 0:
             break

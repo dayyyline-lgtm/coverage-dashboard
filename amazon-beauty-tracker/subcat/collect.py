@@ -288,6 +288,16 @@ def save_state(st):
     tmp = STATE.with_suffix(".tmp")
     tmp.write_text(json.dumps(st, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     tmp.replace(STATE)
+    # 진행 상황 — kr_collect.py 가 data/subcat/pc_progress.json 으로 올린다(2026-12-17 · 조각이 PC 안에만 있어 바깥에서 '도는지'를 못 봤다)
+    try:
+        ts = sorted(v["ts"] for v in st.get("res", {}).values())
+        tot = len((ingest.load_json(ingest.CFG, None) or {}).get("cats") or [])
+        prog = {"at": datetime.datetime.now(KST).isoformat(timespec="minutes"), "got": len(ts), "tot": tot,
+                "first": ts[0][:16] if ts else None, "last": ts[-1][:16] if ts else None,
+                "fail": len(st.get("fail") or {}), "blocks": st.get("blocks", 0), "until": (st.get("until") or "")[:16] or None}
+        (CACHE / "subcat_progress.json").write_text(json.dumps(prog, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
 
 
 def age_h(ts, now):
