@@ -3,10 +3,6 @@
   "t": "2026-12-17 05:42",
   "msg": "인증 실패(쇼핑인사이트 권한 없음) legacy 401 {\"errorMessage\":\"Scope Status Invalid : Authentication failed. (인증에 실"
  },
- "게임머니": {
-  "t": "2026-12-17 05:20",
-  "msg": "전부 실패: 제우스:오만의신 HTTPError HTTP Error 403: Forbidden; 아이온2 HTTPError HTTP Error 403: Forbidden; 리니지M HTTPError HTTP Error 403: F (종료코드 1)"
- },
  "대원미디어 모델": {
   "t": "2026-12-17 05:30",
   "msg": "관세청 수입: <urlopen error timed out>"
