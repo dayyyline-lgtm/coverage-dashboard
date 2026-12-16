@@ -1,6 +1,26 @@
 {
  "네이버 쇼핑인사이트": {
-  "t": "2026-12-16 05:31",
+  "t": "2026-12-17 05:42",
   "msg": "인증 실패(쇼핑인사이트 권한 없음) legacy 401 {\"errorMessage\":\"Scope Status Invalid : Authentication failed. (인증에 실"
+ },
+ "게임머니": {
+  "t": "2026-12-17 05:20",
+  "msg": "전부 실패: 제우스:오만의신 HTTPError HTTP Error 403: Forbidden; 아이온2 HTTPError HTTP Error 403: Forbidden; 리니지M HTTPError HTTP Error 403: F (종료코드 1)"
+ },
+ "대원미디어 모델": {
+  "t": "2026-12-17 05:30",
+  "msg": "관세청 수입: <urlopen error timed out>"
+ },
+ "느려짐:대원미디어 모델": {
+  "t": "2026-12-17 05:30",
+  "msg": "275초 걸렸습니다(제한 300초) — 곧 잘립니다"
+ },
+ "유럽 운송비": {
+  "t": "2026-12-17 05:42",
+  "msg": "WCI HTTPError: HTTP Error 429: "
+ },
+ "수출입": {
+  "t": "2026-12-17 05:53",
+  "msg": "시간 제한 8분 초과로 끊음 — 마지막 출력: 없음"
  }
 }
