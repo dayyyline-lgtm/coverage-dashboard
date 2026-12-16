@@ -314,6 +314,21 @@ jobs:
             echo "방한 관광 지난달치 있음(또는 25일 전) - 생략"
           fi
 
+      # 관세청 수출입 확정치 따라잡기(2026-12-16) — 본 수집은 05시 events.yml 인데 그 회차가 빠지면 하루씩 밀린다.
+      #   15일 뒤인데 지난달 값이 없으면 회차마다 1요청으로 공표 여부만 보고(--if-new), 나왔을 때만 전체를 받는다(약 2분).
+      - name: 수출입 확정치 따라잡기
+        if: steps.gate.outputs.go == '1'
+        timeout-minutes: 8
+        continue-on-error: true
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: |
+          if [ -n "$DATA_GO_KR_KEY" ] && python -c "import sys;from collector_health import trade_behind;sys.exit(0 if trade_behind() else 1)"; then
+            python runstep.py "수출입" fetch_trade.py --if-new
+          else
+            echo "수출입 지난달치 있음(또는 15일 전) - 생략"
+          fi
+
       # 한투 김명주 텔레그램 '주요 국가 아마존 뷰티 Top 100' (2026-09-29 · fetch_kmj.py → KMJAMZ).
       #   평일 KST 07:30 전후에 글이 올라온다(주말·연휴는 가끔). KMJAMZ.asOf 가 **마지막 글 날짜**라
       #   오늘 글이 아직 없으면 다음 회차가 다시 본다 — 평소 요청 1건(t.me/s 공개 미리보기 · 키 불필요).
@@ -348,7 +363,7 @@ jobs:
         run: python runstep.py "리비전 트래커" fetch_revision.py
 
       # 극장가 흥행(영화 흥행 탭) — 대원미디어 '극장판 치이카와'(9/30) + 흥행작 3편. KOBIS 웹 통계라 키 불필요.
-      #   매 회차: 실시간 예매 1건 + 어제·그제 일별 2건. 추적 기한(fetch_boxoffice.UNTIL)이 지나면 스스로 아무것도 안 한다.
+      #   매 회차: 실시간 예매 1건 + 어제·그제 일별 2건. 주인공 영화가 종영하면(최근 14일 평균 200명 미만) 스스로 멈춘다.
       #   3사 좌석(--seats)은 boxseats.yml 이 이 워크플로 완료에 얹혀 약 3시간마다 따로 돈다(수집 20분급이라 여기 못 붙인다).
       #   ⚠ continue-on-error — 러너에서 KOBIS 가 가끔 6분을 넘겨(2026-09-27 17시·09-28 09시) 이 스텝이 타임아웃되면
       #     **워크플로 전체가 실패해 그 시간 시세 커밋까지 통째로 빠졌다.** 지금은 수집기가 4분 예산에서 스스로 접고,

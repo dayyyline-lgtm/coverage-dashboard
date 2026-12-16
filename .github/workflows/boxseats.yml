@@ -30,7 +30,7 @@ name: 극장가 좌석 추적 (3사)
 # 당일 상영분은 그날 첫 수집으로 고정된다(fetch_boxoffice.merge_seats) — 지난 회차가 예매 API 에서 빠지므로
 #   여러 번 받으면 오늘 칸이 저녁으로 갈수록 쪼그라든다.
 #
-# 추적 기한(fetch_boxoffice.UNTIL · 11/15)이 지나면 수집기가 스스로 아무것도 안 한다.
+# 모든 영화가 개봉 42일을 넘기면 수집기가 스스로 아무것도 안 한다(fetch_boxoffice.seats_on · 2026-12-16 — 일별 관객은 종영까지 계속).
 on:
   workflow_run:
     workflows: ["시세 자동 갱신", "viewers"]

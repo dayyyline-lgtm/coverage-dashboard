@@ -154,6 +154,20 @@ def tourism_stale(html_path="public/index.html"):
     return False
 
 
+def trade_behind(html_path="public/index.html"):
+    """관세청 확정치(TRADE)에 **지난달 값이 아직 없나** — 매달 15일(공표일)부터만 본다. (2026-12-16)"""
+    now = datetime.datetime.now(KST)
+    if now.day < 15:
+        return False
+    import watchdog
+    prev = now.replace(day=1) - datetime.timedelta(days=1)
+    try:
+        got = watchdog.last_month("TRADE", watchdog.consts(open(html_path, encoding="utf-8").read())["TRADE"])
+    except Exception:
+        return True
+    return not got or got < (prev.year, prev.month)
+
+
 def trend_daily_stale(html_path="public/index.html"):
     """트렌드 **일별 축의 끝이 어제가 아닌가.** (2026-09-09)
 

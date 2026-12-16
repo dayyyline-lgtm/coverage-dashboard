@@ -28,6 +28,7 @@ STATE = "watchdog_state.json"
 HEALTH = "health.json"
 KST = datetime.timezone(datetime.timedelta(hours=9))
 RENOTIFY_H = 24          # 같은 문제를 다시 알리기까지 (하루 한 번으로 묶는다)
+NAG_DAYS = 3             # 사흘 매일 알린 뒤에는 한 주에 한 번만 — 매일 같은 알림은 새 고장을 묻는다(2026-12-16)
 
 # 문제가 이 시간 이상 이어져야 알린다.
 #   네이버가 잠깐 흔들리는 건 늘 있는 일이라, 즉시 쏘면 하루 몇 통씩 오고
@@ -116,6 +117,169 @@ LIMITS = {
     # asOf 는 블록이 바뀔 때만 움직인다 → 일주일 통째로 OTA 가 안 쌓였을 때만 알린다.
     "ADR":           ("호텔 ADR(Google 호텔 아침 크롬)", 24 * 7),
 }
+
+
+# ── 달마다 나오는 통계: 'asOf 가 며칠 묵었나'가 아니라 **'나왔어야 할 달이 들어왔나'**로 본다 (2026-12-16)
+#   수출입은 한도가 40일이라 11월 확정치가 엿새 빠져도 조용했다. 여기 숫자 = 그 달이 끝난 뒤 며칠이면 들어와 있어야 하나.
+MONTH_DUE = {
+    "TRADE":   ("관세청 수출입 확정치", 18),
+    "CASINO":  ("카지노 월 공시", 12),
+    "RETAIL":  ("산업부 유통업체 매출동향", 33),
+    "ECOS":    ("한은 소매업태 판매지수", 38),
+    "TOURISM": ("방한 관광객", 36),
+    "DEPTFRN": ("백화점 외국인 노출도", 36),
+    "SPOP":    ("서울 생활인구(외국인)", 40),
+}
+# ── 블록 안의 일부만 멈춘 것. 블록 asOf 는 다른 조각이 새로 찍어 줘서 겉으로는 멀쩡해 보인다.
+#   등록하지 않아도 gap_scan() 이 스스로 찾는다(나무위키가 9/18 에 멈춘 것을 석 달 몰랐다 · 2026-12-16).
+#   여기는 '멈춘 게 정상'이라 빼는 목록이다 — 정규식, 이유를 같이 적을 것.
+GAP_SKIP = [
+    r"^(MOVIE|MOVIE_SCREENS)\b",                      # 하츄핑 — 2026-09-21 수집을 일부러 멈춤
+    r"^(DART_EVENTS|PRELIM|PICK_HISTORY|PORTFOLIO|LOCKUP|TOURS|CONSHIST|REVISION|SAMLIP)\b",   # 사건·공시가 있을 때만 생기는 날짜
+    r"^LIVE\.(researches|consSnap)", r"^SPOTIFY\..*release", r"^TOPTOON\..*price",   # 리포트·신보·가격 변경일
+    r"^BOXOFFICE\.(comps|seats|seatPlan|ref|films)",  # 비교작 기록 · 좌석은 개봉 6주까지만
+    r"^SHOP\..*wb",                                   # 와일드베리즈 — 봇 차단으로 2026-09-21 중단(화면에 표시)
+    r"^KBPH\..*(bx|top\.since|\.tg)", r"^KBCH\.kp\.h30",   # 바이박스 억제 시작일 · 상품 등록일
+    r"^KGMODEL\.rk",                                  # 게임 순위 — 200위 밖이면 날짜가 안 생긴다
+    r"^FREIGHT\.man", r"^ADR\.(br|bu|reit)",          # 손으로 넣는 자료(아래 MANUAL 이 따로 본다)
+]
+# ── 사람이 손으로 넣는 자료 — 한도(일)를 넘기면 '다시 넣을 때'라고 알린다. (블록, 경로, 이름, 한도)
+MANUAL = [
+    ("FREIGHT", ("man", "kcci", "w"), "KCCI 해상운임(손 입력)", 45),
+    ("FREIGHT", ("man", "fr", "m"), "프랑스 트럭운임(손 입력)", 100),
+    ("FREIGHT", ("man", "timocom", "m"), "TIMOCOM 화물 비중(손 입력)", 100),
+]
+
+
+def _day(v):
+    """'2026-12-15' · '20261215' · '2026-12-15 08:30 KST' → date. 아니면 None."""
+    if not isinstance(v, str) or len(v) > 22:
+        return None
+    m = re.match(r"^(20\d\d)-(\d\d)-(\d\d)(?:\D|$)", v) or re.match(r"^(20[2-3]\d)(\d\d)(\d\d)$", v)
+    try:
+        return datetime.date(*map(int, m.groups())) if m else None
+    except ValueError:
+        return None
+
+
+def _ym(v):
+    """'202611' · '2026-11' · '26.11' · '2026-11-03' → (2026, 11)"""
+    m = isinstance(v, str) and (re.match(r"^(20\d\d)[-.]?(0[1-9]|1[0-2])(?:\D.*)?$", v) or re.match(r"^(2\d)\.(0[1-9]|1[0-2])$", v))
+    return (int(m.group(1)) % 100 + 2000, int(m.group(2))) if m else None
+
+
+def consts(html):
+    """index.html 의 JSON 상수 전부 {이름: 값}. JSON 이 아닌 것(주석 든 상수)은 건너뛴다."""
+    out = {}
+    for m in re.finditer(r"^const ([A-Z][A-Z0-9_]*)\s*=\s*([\[{].*[\]}])\s*;?\s*$", html, re.M):
+        try:
+            out[m.group(1)] = json.loads(m.group(2))
+        except ValueError:
+            pass
+    return out
+
+
+def last_month(key, d):
+    """그 블록에 **값이 실제로 든** 마지막 달. 달 칸만 있고 값이 비면(관세청 공표 전) 안 친다."""
+    if key == "TRADE":
+        it = (d.get("items") or [{}])[0]
+        e = ((it.get("byCountry") or [{}])[0]).get("exp") or []
+        ms = [m for m, v in zip(d.get("months") or [], e) if v is not None]
+        return _ym(ms[-1]) if ms else None
+    if key == "RETAIL":
+        return _ym(d.get("latest"))
+    if key in ("TOURISM", "DEPTFRN", "SPOP"):
+        return _ym((d.get("months") or [""])[-1])
+    if key == "ECOS":                                 # 같은 블록의 소비자물가는 한 달 빨라 따로 — 백화점 지수만 본다
+        ms = [k for k, v in (((d.get("s") or {}).get("I74B") or {}).get("v") or {}).items() if v is not None]
+        return _ym(max(ms)) if ms else None
+    best = None                                       # CASINO: 안쪽 어디든 달 키 중 가장 늦은 것
+    def walk(o):
+        nonlocal best
+        for k, v in (o.items() if isinstance(o, dict) else []):
+            y = _ym(k)
+            if y and v is not None:
+                best = max(best or y, y)
+            walk(v)
+    walk({k: v for k, v in d.items() if k != "asOf"})
+    return best
+
+
+def month_due(C, now):
+    bad = []
+    for key, (label, lag) in MONTH_DUE.items():
+        if key not in C:
+            continue
+        ref = (now - datetime.timedelta(days=lag)).date().replace(day=1) - datetime.timedelta(days=1)
+        want, got = (ref.year, ref.month), last_month(key, C[key])
+        if got and got < want:
+            bad.append((key, label, want, got))
+    return bad
+
+
+def gap_scan(C, now):
+    """날짜가 붙은 계열을 전부 훑어 **자기 평소 간격보다 오래 빈 것**을 찾는다 — 등록이 필요 없다.
+       묶음(여러 종목·여러 갤) 안에서는 가장 늦은 날만 본다: 하나가 빠지는 건 흔한 일이고, 다 같이 멈추는 게 고장이다."""
+    today = now.date()
+    found = {}
+    def walk(o, p):
+        if isinstance(o, dict):
+            # 종목·영화·브랜드로 갈린 사전 = 한 묶음(맨 위는 이름이 곧 뜻이라 안 묶는다)
+            many = "." in p and len(o) > 1 and (len(o) >= 15 or any(not k.isascii() for k in o)) or any(not k.isascii() for k in o)
+            for k, v in o.items():
+                d = _day(k)
+                if d:
+                    if v not in (None, [], {}):
+                        found.setdefault(p + ".날짜", set()).add(d)
+                else:
+                    walk(v, p + (".*" if many else "." + k))
+        elif isinstance(o, list):
+            for v in o:
+                if isinstance(v, str):
+                    d = _day(v)
+                    if d:
+                        found.setdefault(p + "[]", set()).add(d)
+                elif isinstance(v, (dict, list)):
+                    walk(v, p + "[]")
+        else:
+            d = _day(o)
+            if d:
+                found.setdefault(p, set()).add(d)
+    for name, v in C.items():
+        walk(v, name)
+    bad = []
+    # 조각마다 찍는 수집 시각(asOf)이 3주 넘게 묵은 것 — 쌓인 날이 적어 간격을 못 재는 조각까지 잡는다(나무위키가 그랬다)
+    for p, ds in sorted(found.items()):
+        if p.count(".") >= 2 and p.endswith(".asOf") and not any(re.search(x, p) for x in GAP_SKIP):
+            age = (today - max(ds)).days
+            if age > 21 and C.get(p.split(".")[0], {}).get("asOf", "")[:10] != max(ds).isoformat():
+                bad.append((p, max(ds), age, 1))
+    for p, ds in sorted(found.items()):
+        if any(re.search(x, p) for x in GAP_SKIP):
+            continue
+        ds = sorted(x for x in ds if x <= today + datetime.timedelta(days=1))[-13:]
+        if len(ds) < 8:
+            continue
+        gaps = sorted((b - a).days for a, b in zip(ds, ds[1:]))
+        med, age = gaps[len(gaps) // 2], (today - ds[-1]).days
+        if med <= 31 and age > max(5, 4 * med + 3):
+            bad.append((p, ds[-1], age, med))
+    return bad
+
+
+def manual_stale(C, now):
+    bad = []
+    for key, path, label, lim in MANUAL:
+        o = C.get(key)
+        for k in path:
+            o = (o or {}).get(k) if isinstance(o, dict) else None
+        last = max((x[0] for x in (o or []) if isinstance(x, list) and x and isinstance(x[0], str)), default="")
+        d, y = _day(last), _ym(last)
+        if not d and y:
+            d = datetime.date(y[0] + y[1] // 12, y[1] % 12 + 1, 1) - datetime.timedelta(days=1)
+        if d and (now.date() - d).days > lim:
+            bad.append((key, label, last, (now.date() - d).days))
+    return bad
 
 
 def parse_ts(s):
@@ -227,7 +391,10 @@ def blocks():
     out = {}
     for k, v in (d or {}).items():
         ts = parse_ts((v or {}).get("t") or "")
-        if ts and (now - ts).total_seconds() / 3600 <= 12:   # 12시간 지난 건 흘려보낸다
+        # 예전엔 12시간 지난 기록을 버렸다. 그런데 PERSIST_H 도 12시간이라 **하루 한 번 도는 수집의 실패는
+        #   알림 조건을 채우기 직전에 늘 사라졌다** — 쇼핑인사이트가 11/3 부터 매일 실패했는데 한 번도 안 울렸다(2026-12-16).
+        #   runstep 이 성공하면 기록을 지우므로, 남아 있다는 것 자체가 '그 뒤로 성공한 적이 없다'는 뜻이다.
+        if ts and (now - ts).total_seconds() / 3600 <= 36:
             out[k] = v
     return out
 
@@ -237,13 +404,29 @@ def main():
     html = open(HTML, encoding="utf-8").read()
     stale = freshness(html, now)
     blk = blocks()
+    C = consts(html)
+    stale_keys = {s[0] for s in stale}
 
     issues = {}
+    for key, label, want, got in month_due(C, now):
+        issues["month:" + label] = (f"📅 <b>{label}</b> {want[0]}년 {want[1]}월분이 아직 안 들어왔습니다 — "
+                                    f"화면은 <b>{got[0]}년 {got[1]}월</b>까지")
+    seen = set()
+    for p, last, age, med in gap_scan(C, now):
+        key = p.split(".")[0].split("[")[0]
+        top = ".".join(p.split(".")[:2]).rstrip("[]")
+        if key in stale_keys or top in seen:          # 블록째 멈춘 것은 아래 stale 이 말한다 · 같은 묶음은 한 줄
+            continue
+        seen.add(top)
+        issues["gap:" + top] = (f"🧩 <b>{LIMITS.get(key, (key,))[0]}</b> 안의 일부(<code>{p}</code>)가 멈췄습니다 — "
+                                f"마지막 <b>{last}</b> ({age}일 전 · 평소 {med}일 간격)")
+    for key, label, last, age in manual_stale(C, now):
+        issues["manual:" + label] = f"✍️ <b>{label}</b> 새로 넣을 때가 됐습니다 — 마지막 <b>{last}</b> ({age}일 전)"
     for key, label, age, lim in stale:
         issues["stale:" + key] = (f"🕒 <b>{label}</b> 갱신이 멈췄습니다 — "
                                   f"마지막 수집 <b>{age:.0f}시간 전</b> (정상 {lim:.0f}시간 이내)")
     for src, v in blk.items():
-        issues["block:" + src] = (f"🚫 <b>{src}</b> 수집이 막혔습니다 — "
+        issues["block:" + src] = (f"🚫 <b>{src}</b> 수집이 실패하고 있습니다 — "
                                   f"{(v.get('msg') or '')[:120]}")
     gap = letter_gap(now)
     if gap:
@@ -277,7 +460,8 @@ def main():
             continue
 
         last = parse_ts(prev.get("t") or "")
-        if last and (now - last).total_seconds() / 3600 < RENOTIFY_H:
+        wait = RENOTIFY_H if held < NAG_DAYS * 24 + PERSIST_H else 24 * 7 - 2
+        if last and (now - last).total_seconds() / 3600 < wait:
             keep[k]["t"] = prev["t"]   # 오늘 이미 알렸다
             continue
 

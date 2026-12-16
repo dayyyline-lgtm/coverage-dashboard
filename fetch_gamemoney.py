@@ -8,8 +8,11 @@
   컴투스 신작 '제우스: 오만의 신'(8/26 출시)이 이 방식의 첫 실전 대상이다.
 
 무엇을 받나
-  /_xml/gamemoney_avg.xml.php?gamecode=G&servercode=S&count=N
-    → <data date="2026/09/01" price="7790" amount="160" .../>  일별, N일치 (백필 60일 확인)
+  ★ 2026-12-15 사이트가 통째로 개편돼(Next.js) 옛 XML 주소가 404 가 됐다. 지금은 공개 페이지 두 장을 읽는다:
+      /game-info/money?gameCode=G  → 그 게임 전 서버의 어제 평균가(avgPrice · moneyMultiple)가 본문 JSON 에 들어 있다
+      /game-info/rank              → 거래순위 TOP30(todayData)
+    ⚠ 새 사이트의 /api/… 는 robots.txt 가 막아 두었다 — 쓰지 않는다. 그래서 **하루 한 점만** 받고 과거를 못 채운다(빠진 날은 빈다).
+  (옛 경로) /_xml/gamemoney_avg.xml.php?gamecode=G&servercode=S&count=N → 일별 N일치
   price = 게임머니 multiple(100·1,000·10,000)당 원.
   ⚠ amount 는 거래량이 아니다 — **전일 대비 가격 변동액**이다(2026-09-02 확인). 시세 페이지 JS 가
     amount_type(up/down/none)에 따라 ▲▼ 아이콘 옆에 찍는 값이고, 7,630→7,790 일 때 amount=160 이었다.
@@ -22,8 +25,7 @@
   리니지W 4763 · TL 5092). 서버가 바뀌면 그 파일에서 다시 찾는다.
 
 주의
-  · _ajax/ 경로는 봇 게이트가 있지만 _xml/ 는 urllib 로 열린다(Actions 에서 확인).
-    막히면 note_health 로 남긴다.
+  · 막히거나 페이지 구조가 바뀌면 note_health 로 남긴다.
   · 값이 그대로면 파일을 건드리지 않는다 — 비교는 deepcopy 한 원본과 한다(탑툰챗 사고 재발 방지).
 
   python fetch_gamemoney.py            # 수집·기록
@@ -41,9 +43,7 @@ except Exception:
 HTML = "public/index.html"
 KST = datetime.timezone(datetime.timedelta(hours=9))
 BASE = "https://www.itemmania.com"
-XML = BASE + "/_xml/gamemoney_avg.xml.php?gamecode={g}&servercode={s}&count={n}"
 DAYS = 400
-BACKFILL = 60              # 첫 수집 때 과거 N일 (사이트가 주는 최대치 확인: 60일 OK)
 
 # 종목 · 게임 · 대표 서버. 시세는 서버별 평균, a(등락)는 합.
 # 거래량은 시세 XML 에 없다 → 아래 fetch_rank() 의 거래순위 TOP30 이 그 대용이다.
@@ -63,62 +63,46 @@ GAMES = [
 ]
 
 
-def fetch_xml(code, server, n):
-    # ⚠ 헤더를 XML 요청답게 보낸다. 기본값이 `Accept: application/json` 인데, XML 을 달라면서
-    #   JSON 을 받겠다고 하는 조합은 사람 브라우저에선 안 나온다 — WAF 가 그걸로 봇을 가른다
-    #   (올리브영이 같은 이유로 403 이었다). 이 수집기는 Actions 에서 도입일부터 100% 실패했고
-    #   로컬(가정용 IP)에선 100% 성공했다 — IP 문제일 수도 있지만 헤더가 먼저 의심스럽다.
-    req = urllib.request.Request(
-        XML.format(g=code, s=server, n=n),
-        headers=ua(referer=BASE + "/game_info/money/",
-                   extra={"Accept": "application/xml, text/xml, */*; q=0.01",
-                          "X-Requested-With": "XMLHttpRequest",
-                          "Sec-Fetch-Dest": "empty", "Sec-Fetch-Mode": "cors",
-                          "Sec-Fetch-Site": "same-origin"}))
-    r = urllib.request.urlopen(req, timeout=30)
-    raw = r.read()
-    if r.headers.get("Content-Encoding") == "gzip":
-        raw = gzip.decompress(raw)
-    x = raw.decode("utf-8", "replace")
-    if "<quotation" not in x:
-        # 사유를 남긴다 — "XML 아님" 만으로는 봇 게이트인지 구조 변경인지 못 가른다.
-        why = ("봇 게이트(가짜 IP 프레임)" if "59.18.34.179" in x
-               else "HTML 응답(차단 페이지 추정)" if "<html" in x[:400].lower()
-               else "빈 응답" if not x.strip() else "예상 밖 형식")
-        raise RuntimeError(f"XML 아님 — {why} · 앞부분: {x[:80]!r}")
-    mult = int((re.search(r'multiple="(\d+)"', x) or [None, "1000"])[1])
-    rows = []
-    for d, p, a in re.findall(r'<data date="([\d/]+)" price="(\d+)" amount="(\d+)"', x):
-        rows.append((d.replace("/", "-"), int(p), int(a)))
-    return rows, mult
-
-
-RANK_URL = BASE + "/game_info/rank_game/"
-
-
-def fetch_rank():
-    """거래순위 TOP30 (오늘). 절대 거래 건수는 안 주고 순위만 준다 — 거래량의 대용.
-    페이지가 서버 렌더링이라 urllib 로 열린다(_ajax 봇 게이트와 무관). 반환: (날짜, [(순위, 게임명)…])"""
-    # 이쪽은 **HTML 페이지**라 문서 헤더로 보낸다(기본값 Accept: application/json 은 봇 신호다).
-    req = urllib.request.Request(RANK_URL, headers=ua(referer=BASE + "/", doc=True))
-    r = urllib.request.urlopen(req, timeout=30)
+def _page(path):
+    """공개 HTML 페이지 하나 → (Next.js 가 본문에 박아 둔 JSON 의 따옴표를 푼 글, 태그 벗긴 글)."""
+    r = urllib.request.urlopen(urllib.request.Request(BASE + path, headers=ua(referer=BASE + "/", doc=True)), timeout=30)
     raw = r.read()
     if r.headers.get("Content-Encoding") == "gzip":
         raw = gzip.decompress(raw)
     h = raw.decode("utf-8", "replace")
-    if "59.18.34.179" in h:
-        raise RuntimeError("봇 게이트")
-    m = re.search(r'id="today_rank".*?</table>', h, re.S)
+    txt = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>", "", h, flags=re.S)))
+    return h.replace('\\"', '"'), txt
+
+
+def fetch_prices(code):
+    """게임 하나의 서버별 평균가 — (날짜, {서버코드: 원}, 단위). 페이지 하나에 전 서버가 다 들어 있다."""
+    u, txt = _page(f"/game-info/money?gameCode={code}")
+    m = re.search(r"(\d{4})\.(\d{2})\.(\d{2}) 평균가", txt)
     if not m:
-        raise RuntimeError("today_rank 표 없음(구조 변경?)")
-    tb = m.group(0)
-    dm = re.search(r'class="top_label">(\d{4})\.\s*(\d{2})\.\s*(\d{2})', tb)
-    d = f"{dm.group(1)}-{dm.group(2)}-{dm.group(3)}" if dm else datetime.datetime.now(KST).strftime("%Y-%m-%d")
-    rows = re.findall(r'<td class="rank[^"]*">(\d+)</td>\s*<td class="game_name">\s*<span[^>]*>\s*([^<]+?)\s*<', tb)
-    top = [(int(rk), nm.strip()) for rk, nm in rows]
+        raise RuntimeError("시세 날짜를 못 찾음(페이지 구조 변경?)")
+    px, mult = {}, {}
+    for sc, p, mu in re.findall(r'"serverCode":"?(\d+)"?,"serverName":"[^"]*","avgPrice":(\d+),"moneyMultiple":(\d+)', u):
+        px[int(sc)], mult[int(sc)] = int(p), int(mu)
+    if not px:
+        raise RuntimeError("서버별 평균가를 못 찾음(페이지 구조 변경?)")
+    return "-".join(m.groups()), px, mult
+
+
+def fetch_rank():
+    """거래순위 TOP30 (오늘). 절대 거래 건수는 안 주고 순위만 준다 — 거래량의 대용. 반환: (날짜, [(순위, 게임명)…], 어제 순위)"""
+    u, _ = _page("/game-info/rank")
+    m = re.search(r'"todayDate":"(\d{4}-\d\d-\d\d)","todayData":(\[.*?\])', u)
+    if not m:
+        raise RuntimeError("오늘 순위를 못 찾음(페이지 구조 변경?)")
+    top = [(int(x["todayRank"]), x["gameName"].strip()) for x in json.loads(m.group(2)) if x.get("todayRank")]
     if len(top) < 10:
         raise RuntimeError(f"순위 {len(top)}개뿐(파싱 실패?)")
-    return d, top
+    y = re.search(r'"yesterdayData":(\[.*?\])', u)      # 같은 페이지에 어제 순위도 있다 — 어제 회차가 빠졌으면 이걸로 메운다
+    try:
+        prev = sorted((int(x["yesterdayRank"]), x["gameName"].strip()) for x in json.loads(y.group(1)) if x.get("yesterdayRank"))[:30]
+    except Exception:
+        prev = []
+    return m.group(1), sorted(top), prev
 
 
 def _put(html, name, obj):
@@ -182,37 +166,21 @@ def main():
     for g in GAMES:
         p = prev.get(g["code"]) or {"hist": []}
         hist = {h["d"]: h for h in (p.get("hist") or [])}
-        # 처음엔 백필, 이후엔 마지막 점 이후 + 여유 2일. 예전엔 늘 3일이라 PC 가 못 돈 기간이 영영 비었다
-        # (9/21~10/3 2주 공백이 3점만 남음 · 2026-10-04).
-        #   중간 구멍도 본다 — 사이트가 주는 창(BACKFILL일) 안에서 가장 오래된 빈 날까지 받아 오면 다음 회차에 메워진다.
-        if hist:
-            first = datetime.date.fromisoformat(min(hist))
-            hole = next((k for k in range(BACKFILL - 1, 0, -1)
-                         if (d := now.date() - datetime.timedelta(days=k)) >= first and d.isoformat() not in hist), 0)
-            n = min(BACKFILL, max(3, hole + 2))
-        else:
-            n = BACKFILL
-        per_day = {}                              # d -> [prices], [amounts]
-        mult = 1000
-        for sc, sname in g["servers"]:
-            try:
-                rows, mult = fetch_xml(g["code"], sc, n)
-            except Exception as e:
-                fails.append(f"{g['game']}/{sname} {type(e).__name__} {str(e)[:40]}")
-                if looks_blocked(e):
-                    note_health("게임머니", f"{g['game']} 차단 의심: {str(e)[:60]}")
-                continue
-            for d, price, amt in rows:
-                if price <= 0:
-                    continue
-                per_day.setdefault(d, [[], []])
-                per_day[d][0].append(price); per_day[d][1].append(amt)
-            nap(0.3)
-        if not per_day:
+        try:
+            d, px, mults = fetch_prices(g["code"])
+            ps = [px[sc] for sc, _ in g["servers"] if px.get(sc)]
+            if not ps:
+                raise RuntimeError("대표 서버 값이 없음 — 서버 코드 확인")
+            mult = mults[next(sc for sc, _ in g["servers"] if px.get(sc))]
+        except Exception as e:
+            fails.append(f"{g['game']} {type(e).__name__} {str(e)[:50]}")
             items.append(p if p.get("hist") else {**g, "hist": []}); continue
+        nap(1.0)
         ok_any = True
-        for d, (ps, as_) in per_day.items():
-            hist[d] = {"d": d, "p": round(sum(ps) / len(ps)), "a": sum(as_), "n": len(ps)}
+        avg = round(sum(ps) / len(ps))
+        # 등락(a) — 새 페이지는 전일 대비를 안 준다 → 하루 전 점이 있을 때만 그 차이 × 서버 수(옛 값도 서버별 등락의 합이었다)
+        y = hist.get((datetime.date.fromisoformat(d) - datetime.timedelta(days=1)).isoformat())
+        hist[d] = {"d": d, "p": avg, "a": abs(avg - y["p"]) * len(ps) if y else 0, "n": len(ps)}
         hs = [hist[k] for k in sorted(hist)][-DAYS:]
         items.append({"stock": g["stock"], "game": g["game"], "code": g["code"],
                       "servers": [s for _, s in g["servers"]], "mult": mult,
@@ -225,12 +193,16 @@ def main():
         print("[실패] 수집 0건"); sys.exit(1)
     if fails:
         print("  일부 실패:", "; ".join(fails))
+        note_health("게임머니", "일부 실패: " + "; ".join(fails)[:150])
     else:
         note_health("게임머니", None)
 
     ranks = [x for x in copy.deepcopy(old.get("ranks") or [])]
     try:
-        d, top = fetch_rank()
+        d, top, yd = fetch_rank()
+        y = (datetime.date.fromisoformat(d) - datetime.timedelta(days=1)).isoformat()
+        if len(yd) >= 10 and not any(x.get("d") == y for x in ranks):
+            ranks.append({"d": y, "top": [[r, n] for r, n in yd]})
         ranks = [x for x in ranks if x.get("d") != d] + [{"d": d, "top": [[r, n] for r, n in top]}]
         ranks = sorted(ranks, key=lambda x: x["d"])[-DAYS:]
         mine = {n: r for r, n in top if n in ("제우스:오만의신", "아이온2", "리니지M", "리니지W", "리니지클래식", "TL쓰론앤리버티")}

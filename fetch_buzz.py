@@ -184,15 +184,6 @@ def stock_of(text):
     return h[0][0] if h else None
 
 
-def fetch_namu():
-    """실시간 검색어 10개. 문자열 배열이 그대로 온다."""
-    j = json.loads(_get(NAMU_URL, ref="https://namu.wiki/"))
-    kw = [str(x).strip() for x in j if str(x).strip()]
-    if not kw:
-        raise ValueError("검색어 0개")
-    return kw
-
-
 def fetch_google():
     """급상승 검색어 [{kw, tr(대략 검색량 문자열), n(관련기사 수)}, ...]. RSS 라 파서가 필요 없다."""
     t = _get(GT_URL)
@@ -263,26 +254,9 @@ def main():
 
     fails = []
 
-    # ── 나무위키 실시간 검색어 ─────────────────────────────────────────
-    namu = old.get("namu") or {"src": "나무위키 실시간 검색어", "snap": [], "days": []}
-    try:
-        kw = fetch_namu()
-        snap = [s for s in namu.get("snap", []) if s.get("t") != stamp]
-        snap.append({"t": stamp, "kw": kw})
-        namu["snap"] = snap[-SNAPS:]
-        days = {d["d"]: d for d in namu.get("days", [])}
-        day = days.setdefault(today, {"d": today, "n": 0, "kw": {}, "t": []})
-        # 같은 회차(분 단위)가 이미 반영됐으면 두 번 세지 않는다 — 워커·cron 이중 발화 대비
-        if stamp not in (day.get("t") or []):
-            day["t"] = (day.get("t") or [])[-40:] + [stamp]
-            day["n"] = day.get("n", 0) + 1
-            for k in kw:
-                day["kw"][k] = day["kw"].get(k, 0) + 1
-        namu["days"] = sorted(days.values(), key=lambda x: x["d"])[-NAMU_DAYS:]
-        namu["asOf"] = stamp
-        print("[나무위키] %d개 · %s" % (len(kw), " · ".join(kw[:5])))
-    except Exception as e:
-        fails.append("나무위키: " + str(e)[:70])
+    # 나무위키 실시간 검색어는 접었다(2026-12-16) — 주소(search.namu.wiki)가 9/18 에 사라졌고,
+    #   새 주소(namu.wiki/api/…)는 robots.txt 가 자동 수집을 금지한다. 화면 칸은 자료가 없으면 저절로 안 뜬다.
+    namu = {}
 
     # ── 구글 트렌드 급상승(KR) ─────────────────────────────────────────
     # 셋 중 유일하게 검색량 규모가 붙는다. 나무위키와 같은 방식으로 '오늘 몇 회차에 걸렸나'를 센다.
@@ -401,10 +375,10 @@ def main():
     except Exception as e:
         fails.append("디시: " + str(e)[:70])
 
-    # 소스가 넷이다(구글·네이트·나무위키·디시). 하나둘 흔들리는 건 늘 있는 일이라
-    # **절반 넘게 죽을 때만** 기록한다 — 즉시 쏘면 진짜 고장을 무시하게 된다.
-    note_health("버즈(구글·네이트·나무위키·디시)", " | ".join(fails) if len(fails) >= 3 else None)
-    if len(fails) >= 4:
+    # 소스가 셋이다(구글·네이트·디시). 하나가 흔들리는 건 늘 있는 일이라 **둘 이상 죽을 때만** 바로 적는다.
+    #   하나가 오래 멈춘 것은 watchdog.gap_scan 이 조각별 asOf 로 잡는다.
+    note_health("버즈(구글·네이트·디시)", " | ".join(fails) if len(fails) >= 2 else None)
+    if len(fails) >= 3:
         print("[버즈] 전부 실패 — 기존 보존:", " | ".join(fails)); return
     if fails:
         print("  [실패]", " | ".join(fails))
@@ -424,7 +398,7 @@ def main():
             and _same(prev.get("namu", {}).get("days"), out["namu"].get("days"))             and _same(prev.get("gt", {}).get("days"), out["gt"].get("days"))             and _same(prev.get("nate", {}).get("snap"), out["nate"].get("snap")):
         print("[버즈] 변동 없음 — 건너뜀"); return
     open(HTML, "w", encoding="utf-8").write(_put(html_, "BUZZ", out))
-    print("[OK] BUZZ 갱신 · 소스 %d/4 · 갤 추적 %d개" % (4 - len(fails), len(dc.get("galls", []))))
+    print("[OK] BUZZ 갱신 · 소스 %d/3 · 갤 추적 %d개" % (3 - len(fails), len(dc.get("galls", []))))
 
 
 if __name__ == "__main__":

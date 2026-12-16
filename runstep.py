@@ -33,6 +33,15 @@
     ② 수집기가 이번 실행 중에 자기 사유를 적었으면 **그걸 살린다** — 종료코드만 덧붙인다.
     ③ 안 적었으면 **stderr 마지막 줄**(대개 예외 한 줄)을 사유로 쓴다.
 
+### 2026-12-16 — 시간 제한에 잘리면 아무 기록도 안 남았다
+
+  워크플로 스텝의 timeout-minutes 에 걸리면 GitHub 이 이 파일째 죽인다. 그러면 '실패'를 적을 사람이 없고,
+  continue-on-error 라 잡은 초록불이다. 수출입(관세청)이 그렇게 12/11~12/16 엿새를 잘렸는데 아무 흔적이 없었다.
+
+    ④ 시작할 때 **'끝나지 못함'을 먼저 적어 두고**, 끝나면 지운다 — 도중에 죽으면 그 기록이 그대로 남는다.
+    ⑤ 자기 스텝의 timeout-minutes 를 워크플로 파일에서 읽어 **20초 먼저 스스로 끊는다**(사유·출력이 남는다).
+    ⑥ 제한의 90% 를 넘겨 끝난 것은 '느려짐:이름' 으로 미리 알린다 — 잘리기 시작하기 전에 고치려고.
+
 쓰는 법
     python runstep.py 영화 fetch_movie.py
     python runstep.py 시세 refresh_live.py --deep
@@ -42,8 +51,10 @@
 """
 import json
 import os
+import re
 import subprocess
 import sys
+import time
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -69,21 +80,53 @@ def _tail(text, n=3, cap=150):
     return " / ".join(lines[-n:])[:cap]
 
 
+def step_limit(label):
+    """지금 도는 워크플로 스텝의 시간 제한(초). 모르면 None — PC 에서 돌 때는 20분으로 둔다."""
+    ref = os.environ.get("GITHUB_WORKFLOW_REF", "")
+    if not ref:
+        return 20 * 60
+    m = re.search(r"(\.github/workflows/[^@]+)@", ref)
+    try:
+        txt = open(m.group(1), encoding="utf-8").read()
+    except Exception:
+        return None
+    for blk in re.split(r"\n {6}- ", txt)[1:]:
+        if f'runstep.py "{label}"' in blk:
+            t = re.search(r"\n\s+timeout-minutes:\s*(\d+)", blk)
+            return int(t.group(1)) * 60 if t else None
+    return None
+
+
 def main():
     if len(sys.argv) < 3:
         print("사용법: python runstep.py <이름> <스크립트.py> [인자...]")
         return 0
 
     label, cmd = sys.argv[1], sys.argv[2:]
+    limit = step_limit(label)
+    # 먼저 '끝나지 못함'을 적어 둔다 — 여기서 죽으면 이게 남는다. 정상으로 끝나면 아래에서 지운다.
+    note_health(label, "실행 도중 끊김 — 시간 제한에 잘렸거나 강제 종료(끝까지 돌지 못함)")
     before = _note_of(label)
+    t0 = time.time()
 
     # 출력을 잡되 그대로 다시 찍는다 — Actions 로그는 예전과 같아야 한다.
     # ⚠ capture 라 자식이 끝난 뒤에 한꺼번에 찍힌다. 실시간 진행이 필요한 단계는
     #   runstep 을 쓰지 말고 직접 부를 것(지금은 전부 몇 분 안쪽이라 문제없다).
     env = dict(os.environ)
     env.setdefault("PYTHONIOENCODING", "utf-8")     # 러너 기본 인코딩에서 한글 print 가 죽는 일이 있다
-    r = subprocess.run([sys.executable] + cmd, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace", env=env)
+    try:
+        r = subprocess.run([sys.executable] + cmd, capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", env=env,
+                           timeout=(limit - 20) if limit and limit > 60 else None)
+    except subprocess.TimeoutExpired as e:
+        dec = lambda b: b.decode("utf-8", "replace") if isinstance(b, bytes) else (b or "")
+        out = dec(e.stdout)
+        sys.stdout.write(out); sys.stderr.write(dec(e.stderr))
+        msg = f"시간 제한 {limit // 60}분 초과로 끊음 — 마지막 출력: {_tail(out, 1, 80) or '없음'}"
+        print(f"  ! {label}: {msg} — 기록만 남기고 계속 진행합니다")
+        note_health(label, msg)
+        return 0
+    took = time.time() - t0
     if r.stdout:
         sys.stdout.write(r.stdout)
     if r.stderr:
@@ -96,6 +139,9 @@ def main():
         after = _note_of(label)
         if not after or (before and after == before):
             note_health(label, None)
+        slow = bool(limit and took > limit * 0.9)
+        note_health("느려짐:" + label,
+                    f"{took:.0f}초 걸렸습니다(제한 {limit}초) — 곧 잘립니다" if slow else None)
         return 0
 
     # 실패 — '왜' 를 최대한 살린다.

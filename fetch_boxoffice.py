@@ -23,7 +23,8 @@
      ⚠ CGV 는 GitHub 러너에서 403 이다(2026-09-13~). 그래서 --seats 는 **이 PC(한국 IP)에서만** 돌린다.
         러너(refresh.yml)는 ①② 만 — 요청 2~3건이라 가볍다.
 
-추적 기한(UNTIL) 이 지나면 아무것도 안 하고 끝난다 — 하츄핑 때처럼 끝난 영화를 계속 긁지 않게.
+멈추는 때는 **날짜가 아니라 관객으로** 정한다(2026-12-16 · ended()). 예전엔 UNTIL = 11/15(개봉 +6주)를 박아 뒀는데
+치이카와가 그날도 일간 1위(5.7만 명)라 한 달이 통째로 비었다. 좌석(--seats)만 개봉 6주까지 본다(seats_on()).
 
   python fetch_boxoffice.py                                  # ①② (러너 · 매 회차)
   python fetch_boxoffice.py --seats                          # ①②③ 한 번에 (이 PC · 20~30분)
@@ -45,7 +46,8 @@ except Exception:
 
 HTML = "public/index.html"
 KST = datetime.timezone(datetime.timedelta(hours=9))
-UNTIL = "2026-11-15"          # 치이카와 개봉 +6주 — 지나면 수집 중단(블록은 보관)
+END_DAYS, END_AUDI = 14, 200   # 주인공 영화가 최근 14일 내내 하루 평균 200명 밑이면 종영으로 보고 멈춘다
+SEAT_WINDOW = 42               # 3사 좌석은 개봉 예정 ~ 개봉 +42일만(개봉 전 예매를 보는 용도 · 서버 시간을 많이 쓴다)
 SCAN_FROM = "20260805"        # 가장 이른 개봉(오디세이) — 일별 백필의 시작
 BOOK_KEEP = 400
 
@@ -63,6 +65,27 @@ FILMS = [
      "open": "2026-08-05", "kw": ["오디세이"], "not": ["스페이스"], "dist": "유니버설"},
 ]
 BY_CODE = {f["kobis"]: f["title"] for f in FILMS}
+
+
+def ended(out):
+    """주인공(stock 이 있는 영화)이 전부 극장에서 내려갔나 — KOBIS 를 실제로 훑은 최근 END_DAYS 일만 본다.
+       그날 표에 없으면 0명이다. 훑은 날이 모자라거나 자료가 없으면 '아직 상영 중'(멈추지 않는 쪽이 안전하다)."""
+    scanned = sorted(out.get("scanned") or [])[-END_DAYS:]
+    if len(scanned) < END_DAYS:
+        return False
+    for f in FILMS:
+        if not f.get("stock"):
+            continue
+        if scanned[0] < f["open"].replace("-", ""):      # 개봉 전이거나 막 개봉
+            return False
+        by = {p["d"]: p["audi"] for p in (out.get("daily") or {}).get(f["title"], [])}
+        if sum(by.get(d, 0) for d in scanned) / len(scanned) >= END_AUDI:
+            return False
+    return True
+
+
+def seats_on(today):
+    return any((today - datetime.date.fromisoformat(f["open"])).days <= SEAT_WINDOW for f in FILMS)
 
 
 def norm(s):
@@ -668,8 +691,11 @@ def kobis_update(out, stamp, today, fails):
 def main():
     now = datetime.datetime.now(KST)
     today = now.date()
-    if today.isoformat() > UNTIL:
-        print(f"[극장가] 추적 기한({UNTIL}) 경과 — 수집 안 함"); return
+    if any(a == "--seats" or a.startswith("--merge=") for a in sys.argv) and not seats_on(today):
+        print(f"[극장가 좌석] 모든 영화가 개봉 {SEAT_WINDOW}일을 넘겼다 — 좌석은 안 받는다(일별 관객은 시세 회차가 계속)"); return
+    _old, _ = _block(open(HTML, encoding="utf-8").read())
+    if _old and ended(_old):
+        print(f"[극장가] 종영 판정(최근 {END_DAYS}일 평균 {END_AUDI}명 미만) — 수집 안 함"); note_health("극장가(KOBIS)", None); return
     stamp = now.strftime("%Y-%m-%d %H:%M")
     # 3사 전수는 20~30분 걸린다. 그 사이 원격이 움직이므로 PC 자동 실행(kr_boxoffice.py)은
     #   ① --seats --cache=파일 로 받기만 하고  ② 원격 최신으로 맞춘 뒤 --merge=파일 로 끼워 넣는다(재주입 규칙).
@@ -709,7 +735,10 @@ def main():
             print(f"  비교작 {len(cp)}편뿐 — 기존 값 유지")
 
     out["films"] = FILMS
-    out["until"] = UNTIL
+    # until = 종영으로 판정된 마지막 날. 상영 중이면 빈 값 — 화면·watchdog 이 계속 신선도를 본다.
+    out["until"] = (sorted(out["scanned"])[-1:] or [""])[0] if ended(out) else ""
+    if len(out["until"]) == 8:
+        u = out["until"]; out["until"] = f"{u[:4]}-{u[4:6]}-{u[6:]}"
     try:
         out["ref"] = ref_baseline()
     except Exception as e:
@@ -723,7 +752,7 @@ def main():
     cmp_new = {k: v for k, v in out.items() if k != "asOf"}
     if old and cmp_old == cmp_new:
         print("[극장가] 변동 없음 — 파일 유지"); return
-    res = {"asOf": stamp, "until": UNTIL, **{k: v for k, v in out.items() if k not in ("asOf", "until")}}
+    res = {"asOf": stamp, "until": out["until"], **{k: v for k, v in out.items() if k not in ("asOf", "until")}}
     if "--dry-run" in sys.argv:
         print(f"(dry-run · {len(json.dumps(res, ensure_ascii=False)):,}자)"); return
     # 3사 수집이 십수 분 걸리므로 쓰기 직전에 다시 읽어 이 블록만 갈아 끼운다(fetch_screens 와 같은 이유).

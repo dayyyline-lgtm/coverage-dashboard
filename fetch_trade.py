@@ -15,6 +15,9 @@ index.html 의  const TRADE = {...};  블록을 갱신합니다.
 """
 import urllib.request, urllib.parse, json, re, sys, os, time, datetime
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+
+from collector_health import note_health
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -316,6 +319,57 @@ def windows(months):
     return [months[i:i + 12] for i in range(0, len(months), 12)]
 
 
+FAILED = set()          # 끝내 못 받은 조각 — 'n:접두어' / 's:HS:시도'. 그 조각을 쓰는 품목은 지난 값을 그대로 둔다
+_SGG = {}               # (HS, 시도, 해) -> [(월, 시군구 이름, HS, 달러)]
+
+
+def _sgg_rows(key):
+    hs, sido, y = key
+    p = {"serviceKey": DATA_GO_KR_KEY, "strtYymm": f"{y}01", "endYymm": f"{y}12",
+         "hsSgn": hs, "sidoCd": sido, "numOfRows": "2000"}
+    url = SIGUNGU_API + "?" + urllib.parse.urlencode(p, safe="")
+    err = None
+    for k in range(3):     # SSL 핸드셰이크가 가끔 끊긴다 — 한 번 실패로 그 해 전체가 빠지면(26.12 시흥 2026 통째로 0) 화면이 급락처럼 보인다
+        try:
+            raw = urllib.request.urlopen(
+                urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=25).read()
+            root = ET.fromstring(raw)
+            break
+        except Exception as e:
+            err = e; time.sleep(3 * (k + 1))
+    else:
+        print(f"  시군구 시도 {sido} HS {hs} {y} 실패(3회): {str(err)[:50]}")
+        FAILED.add(f"s:{hs}:{sido}")
+        return []
+    rows = []
+    for it in root.iter("item"):
+        g = lambda t: (it.findtext(t) or "").strip()
+        ym = g("priodTitle").replace(".", "")          # 2024.05 -> 202405
+        if re.fullmatch(r"\d{6}", ym):
+            try:
+                rows.append((ym, g("sggNm"), g("hsSgn"), float(g("expUsdAmt").replace(",", "")) * 1000))   # 천달러->달러
+            except ValueError:
+                pass
+    return rows
+
+
+def prefetch_sigungu(months):
+    """지역 품목이 쓰는 (HS, 시도, 해)를 겹치지 않게 모아 4개씩 동시에 받는다.
+       2026-12-01 지역을 9개 늘린 뒤 품목마다 따로 부르느라 6분을 넘겼고, 워크플로 시간 제한에 잘려 12/11~12/16 엿새 동안
+       11월 확정치가 안 들어왔다 — 경기(41)·화장품 다섯 코드는 다섯 품목이 똑같이 다시 부르고 있었다."""
+    keys = set()
+    for ri in REGION_ITEMS:
+        for a in ri.get("areas") or [{"sidoCd": ri["sidoCd"]}]:
+            for sd in (a["sidoCd"] if isinstance(a["sidoCd"], (list, tuple)) else [a["sidoCd"]]):
+                for hs in ri["hs"]:
+                    keys |= {(hs, sd, y) for y in {m[:4] for m in months}}
+    t0 = time.time()
+    with ThreadPoolExecutor(4) as ex:
+        for k, rows in zip(sorted(keys), ex.map(_sgg_rows, sorted(keys))):
+            _SGG[k] = rows
+    print(f"  시군구 {len(keys)}건 {time.time() - t0:.0f}초" + (f" · 실패 {len(FAILED)}" if FAILED else ""))
+
+
 def fetch_sigungu_series(hs_list, sido_cd, sgg, months):
     """시군구 월별 수출액(달러) 시계열을 months 축에 맞춰 반환. 시군구 API는 6자리 HS·월별(priodTitle) 응답.
        hs_list 의 여러 세부코드를 합산한다.
@@ -328,29 +382,12 @@ def fetch_sigungu_series(hs_list, sido_cd, sgg, months):
     ym2v = {}
     for y in sorted({m[:4] for m in months}):          # 연 경계 누락 방지 — 연도별 조회
         for hs in hs_list:
-            p = {"serviceKey": DATA_GO_KR_KEY, "strtYymm": f"{y}01", "endYymm": f"{y}12",
-                 "hsSgn": hs, "sidoCd": sido_cd, "numOfRows": "2000"}
-            url = SIGUNGU_API + "?" + urllib.parse.urlencode(p, safe="")
-            raw = None
-            for k in range(3):     # SSL 핸드셰이크가 가끔 끊긴다 — 한 번 실패로 그 해 전체가 빠지면(26.12 시흥 2026 통째로 0) 화면이 급락처럼 보인다
-                try:
-                    raw = urllib.request.urlopen(
-                        urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read()
-                    break
-                except Exception as e:
-                    err = e; time.sleep(3 * (k + 1))
-            if raw is None:
-                print(f"  시군구 {sgg} {hs} {y} 실패(3회): {str(err)[:50]}"); continue
-            for it in ET.fromstring(raw).iter("item"):
-                g = lambda t: (it.findtext(t) or "").strip()
-                if sgg in g("sggNm") and g("hsSgn").startswith(hs):
-                    ym = g("priodTitle").replace(".", "")   # 2024.05 -> 202405
-                    if re.fullmatch(r"\d{6}", ym):
-                        try:
-                            ym2v[ym] = ym2v.get(ym, 0.0) + float(g("expUsdAmt").replace(",", "")) * 1000  # 천달러->달러
-                        except ValueError:
-                            pass
-            time.sleep(0.35)
+            key = (hs, sido_cd, y)
+            if key not in _SGG:
+                _SGG[key] = _sgg_rows(key)
+            for ym, nm, h, v in _SGG[key]:
+                if sgg in nm and h.startswith(hs):
+                    ym2v[ym] = ym2v.get(ym, 0.0) + v
     return [round(ym2v[m], 1) if m in ym2v else None for m in months]
 
 
@@ -369,6 +406,9 @@ def main():
             old_trade = None
 
     months = yymm_range(MONTHS)
+    if "--if-new" in sys.argv:             # 공표됐는지 1요청으로만 본다(refresh.yml 이 15일 뒤 회차마다 부른다)
+        if not call_bulk("2105", months[-1], months[-1]):
+            print(f"[수출입] {months[-1]} 아직 공표 전 — 다음 회차로"); return
     # hs 는 문자열 하나 또는 여러 개(합계 품목)다. 아래는 전부 튜플로 다룬다.
     # 예전엔 문자열만 가정해서 i["hs"][:4] 가 튜플에 걸리면 조용히 엉뚱한 값이 됐다.
     hs_of = lambda i: i["hs"] if isinstance(i["hs"], (list, tuple)) else (i["hs"],)
@@ -396,6 +436,7 @@ def main():
                 print(f"  HS {pref} {w[0]}~{w[-1]}: {len(rows):,}건")
             except Exception as e:
                 print(f"  HS {pref} {w[0]}~{w[-1]} 실패: {str(e)[:60]}")
+                FAILED.add("n:" + pref)
             time.sleep(0.4)
 
     if not raw:
@@ -416,16 +457,17 @@ def main():
         def _match(hs):
             return any(len(hs) == n and hs.startswith(s) for s, n in want)
 
+        # 응답 전체를 달마다 다시 훑던 것을 한 번만 훑는다(품목 21 × 나라 28 × 24달 × 5만 행 = 2분 넘게 걸렸다 · 2026-12-16)
+        acc = {}
+        for (ym, hs, cd), v in raw.items():
+            if country == "EU9":
+                if cd not in eu_codes: continue
+            elif country and cd != country: continue
+            if not _match(hs): continue
+            a = acc.setdefault(ym, [0.0, 0.0]); a[0] += v[0]; a[1] += v[1]
         for m in months:
-            tot = 0.0; wt = 0.0; hit = False
-            for (ym, hs, cd), v in raw.items():
-                if ym != m: continue
-                if not _match(hs): continue
-                if country == "":                     pass
-                elif country == "EU9":
-                    if cd not in eu_codes: continue
-                elif cd != country:                   continue
-                tot += v[0]; wt += v[1]; hit = True
+            hit = m in acc
+            tot, wt = acc.get(m, (0.0, 0.0))
             if not hit:
                 out.append(None)
             elif what == "asp":
@@ -465,6 +507,7 @@ def main():
         out["items"].append(entry)
 
     # 지역(시군구) 프록시 품목 — 단일 지역 시계열(국가 구분 없음)
+    prefetch_sigungu(months)
     for ri in REGION_ITEMS:
         # 공장이 여러 곳인 회사(2026-10-24 · 삼양 원주·밀양·익산 등)는 areas 로 합산한다
         areas = ri.get("areas") or [{"sidoCd": ri["sidoCd"], "sgg": ri["sgg"]}]
@@ -486,6 +529,26 @@ def main():
         out["items"].append({"hs": ri["hs"], "label": ri["label"], "note": ri["note"],
                              "region": True, "stock": meta.get("stock"), "natl": meta.get("natl"),
                              "byCountry": [{"code": "", "name": ri["sgg"], "exp": exp}]})
+
+    # 못 받은 조각을 쓰는 품목은 지난 값을 그대로 둔다 — 일부만 더한 값은 급락처럼 보인다(2026-12-16)
+    if FAILED and old_trade:
+        need = {i["label"]: {"n:" + _pref(h) for h in hs_of(i)} for i in ITEMS}
+        for ri in REGION_ITEMS:
+            sd = [s for a in (ri.get("areas") or [{"sidoCd": ri.get("sidoCd")}])
+                  for s in (a["sidoCd"] if isinstance(a["sidoCd"], (list, tuple)) else [a["sidoCd"]])]
+            need[ri["label"]] = {f"s:{h}:{s}" for h in ri["hs"] for s in sd} | (need.get(ri.get("natl_minus")) or set())
+        prev = {i["label"]: i for i in old_trade["items"]}
+        kept = []
+        for k, it in enumerate(out["items"]):
+            if need.get(it["label"], set()) & FAILED and it["label"] in prev:
+                p = json.loads(json.dumps(prev[it["label"]]))
+                for c in p["byCountry"]:
+                    for f in ("exp", "asp"):
+                        if f in c:
+                            m2v = dict(zip(old_trade["months"], c[f])); c[f] = [m2v.get(m) for m in months]
+                out["items"][k] = p; kept.append(it["label"])
+        msg = f"{len(FAILED)}조각 실패 — 지난 값 유지: " + " · ".join(kept)[:120]
+        print("  ⚠", msg); note_health("수출입", msg)
 
     # 값(월·품목) 변동이 없으면 asOf 만 바뀌므로 파일을 안 건드린다 —
     # 매일 돌려도 새 월이 뜨거나 기존 월이 현행화될 때만 커밋/배포된다.

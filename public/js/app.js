@@ -7150,7 +7150,7 @@ function renderBoxTab(){
     관객·스크린은 전일 확정치이고, 개봉 전 날짜의 관객은 유료 시사입니다. 3사 좌석은 온라인 예매분만(현장 판매 제외)이며,
     하츄핑 때 3사 합이 KOBIS 전국 예매의 약 89%였습니다. 9/24~26은 추석 연휴입니다.
     <b>암살자(들)의 하이브미디어코프는 하이브(HYBE)와 무관한 영화사</b>입니다.
-    KOBIS는 매시간 자동 수집(${BO.until||""}까지), 3사 좌석은 서버가 08~23시에 약 3시간마다 받습니다(러너에선 CGV가 막혀 대개 롯데·메가 기준).`;
+    KOBIS는 치이카와가 종영할 때까지 매시간 자동 수집합니다${BO.until?` (종영 판정 ${BO.until})`:""}. 3사 좌석은 개봉 전 예매를 보는 자료라 개봉 6주까지만 받았습니다(마지막 ${BO.seatsAt||"—"}).`;
 }
 
 function renderMovie(){
@@ -9862,7 +9862,7 @@ function renderBuzz(){
     `<p class="note" style="margin:0 0 10px">한국 인터넷에서 지금 뜨는 것 중 <b>상장사로 걸린 것만</b> · 갱신 ${fmtUpd(B.asOf)||"—"}</p>
     <div class="buzz-c" style="margin-bottom:10px">${listedHtml}</div>
     <details class="fold" style="margin-bottom:16px">
-      <summary>원본 목록 <span class="sub">구글 급상승 · 네이트 · 나무위키 · 디시 흥한갤 상위 20</span></summary>
+      <summary>원본 목록 <span class="sub">구글 급상승 · 네이트 · 디시 흥한갤 상위 20</span></summary>
       <div class="fold-b">${raw}
         <p class="note">종목 분류 이전의 '지금 무엇이 뜨나'. 네 소스 모두 <b>순간 스냅샷</b>이라 과거를 주지 않습니다(2026-09-07 수집 시작).
           검색어 셋 중 <b>규모가 붙는 건 구글뿐</b>이고(2000+·500+), 나머지는 순위만이라 1위가 얼마나 큰지는 알 수 없습니다.
