@@ -409,8 +409,15 @@ def load_prices():
                 out.setdefault(r[0], []).append((r[1], float(r[2])))
             except ValueError:
                 pass
-    for v in out.values():
+    for a, v in out.items():
         v.sort()
+        # 소수점이 빠진 카드 가격($9.99 → 999) — 크롬 수집기가 '1 offer from' 카드에서 그렇게 읽었다(2026-12-16 발견 · collect.py 는 고침).
+        #   정수 100달러 이상인데 같은 상품의 다른 날 가격 중앙값의 5배를 넘으면 버린다(진짜 100달러대 기기는 다른 날도 그 값이라 남는다).
+        if any(p >= 100 and p == int(p) for _, p in v):
+            rest = sorted(p for _, p in v if not (p >= 100 and p == int(p)))
+            if rest:
+                mid = rest[len(rest) // 2]
+                out[a] = [(d, p) for d, p in v if not (p >= 100 and p == int(p) and p > 5 * mid)]
     return out
 
 
