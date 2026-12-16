@@ -43,7 +43,8 @@
   const NAMES = {1: 'United States', 2: 'United Kingdom', 3: 'Germany', 4: 'France', 5: 'Japan', 6: 'Canada', 8: 'Italy', 9: 'Spain'};
   const RANK_B = 300000, RANK_NB = 150000;
   // 나라별 예상 행 수(A 행 + B 행) — 첫 통합 회차 전이라 옛 회사 채널 회차(10/20 · 브랜드×나라 전 상품) 크기로 넉넉히. 회차가 쌓이면 opt.exp 로 실측을 넘긴다.
-  const EXP = {1: 7700, 2: 2600, 3: 2100, 5: 2600, 4: 1700, 9: 1500, 8: 1600, 6: 1700}, PER_PCT = 260;
+  // 2026-12-16: 기본값을 최근 완전한 회차 실측(keepa_usage.csv a+b · 12/07~16)으로 — 옛 7700 이 남아 opt.exp 를 안 넘긴 회차가 한도 41% 로 미국(약 2만 행)을 시작했다가 0% 에서 끊겼다.
+  const EXP = {1: 20500, 2: 6400, 3: 5700, 5: 18800, 4: 4600, 9: 4300, 8: 4500, 6: 5000}, PER_PCT = 260;
   // 국면 브랜드 목록 — 미국 = phase_keepa.js 의 BRANDS · 유럽·캐나다 = + d'alba · centellian24 · 일본 = 가타카나 표기 포함(RUNBOOK 1-d)
   const US = (window.BRANDS || []).slice();
   const EU = US.concat(["d'alba", 'centellian24']);

@@ -375,6 +375,8 @@ Keepa·EchoTik 에 로그인하지 않는다(풀려 있으면 알림만). 사용
 - FastMoss = 이번 주(그 주 일요일 이후) `data/phase/fm/` 덤프가 없으면 1-c-4.
 - 덤프 옮기기는 get_page_text(받기 서버 없음 · 1-g 5번 '받기 서버가 없으면' · 1-c-4 3번). 푸시는 세션이 저장소를 붙여 직접 한다.
 - 로그인(Keepa·FastMoss)이 풀려 있으면 로그인하지 말고 알림만.
+- **`__KW.start` 에 `exp` 를 넘길 것**(2026-12-16 22시 회차 — 안 넘겨 옛 기본값 미국 7,700 으로 예산을 재는 바람에 한도 41% 에서 미국(실제 약 2만 행 ≈ 한도 80%)을 시작했다가 0% 에서 끊겼다 · 받은 것 없이 한도만 씀).
+  keepa_week.js 기본 EXP 를 실측(미 20,500 · 일 18,800 · 영 6,400 · 독 5,700 · 캐 5,000 · 프 4,600 · 이 4,500 · 스 4,300)으로 바꿨다 — 미국은 한도 약 83% 넘어야 시작한다.
 - **클라우드 세션에서 Keepa 수집기 붙이기(12/03~05 손 회차에서 된 방법)** — keepa.com 탭은 CSP 로 외부 fetch 가 막힌다. 그 탭에서
   `window.__src={}; addEventListener('message',e=>{if(e.data&&e.data.n&&typeof e.data.t==='string')__src[e.data.n]=e.data.t}); window.open('https://raw.githubusercontent.com/dayyyline-lgtm/coverage-dashboard/<커밋>/kbeauty/keepa.js','kwsrc')`
   → 열린 팝업 탭(tabs_context 로 id 확인)에서 `const t=document.querySelector('pre').textContent; window.opener.postMessage({n:'keepa.js',t},'*'); t.length` →
