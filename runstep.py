@@ -114,6 +114,7 @@ def main():
     #   runstep 을 쓰지 말고 직접 부를 것(지금은 전부 몇 분 안쪽이라 문제없다).
     env = dict(os.environ)
     env.setdefault("PYTHONIOENCODING", "utf-8")     # 러너 기본 인코딩에서 한글 print 가 죽는 일이 있다
+    env.setdefault("PYTHONUNBUFFERED", "1")         # 시간 제한에 잘려도 그때까지 찍은 줄이 남게(2026-12-17 수출입이 '마지막 출력: 없음'으로 잘렸다)
     try:
         r = subprocess.run([sys.executable] + cmd, capture_output=True, text=True,
                            encoding="utf-8", errors="replace", env=env,

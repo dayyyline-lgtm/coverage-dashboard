@@ -49,11 +49,9 @@ PART_OF = {"마스크팩 전체": "기타 화장품류", "마스크팩": "마스
            "샴푸": "헤어 총계", "린스": "헤어 총계"}
 
 
-# 시군구 프록시(커버 종목 직결)
-REGION = [
-    ("리쥬란(강릉 기타화장품)", "파마리서치"),
-    ("창상피복재(안성)", "티앤엘"),
-]
+# 시군구 프록시(커버 종목 직결)는 2026-12-17 부터 품목 레터 뒤에 테두리 표 한 장으로 따로 보낸다(build_proxy).
+#   예전엔 리쥬란·창상피복재 둘만 손으로 적어 두어, 그 뒤 붙인 20여 개(삼양·농심·에이피알·대원 수입 …)가 레터에 안 나왔다.
+#   지금은 TRADE 의 지역 품목(region · stock 이 있는 것)을 전부 읽는다 — fetch_trade.REGION_META 에 넣으면 저절로 실린다.
 
 
 def _const(html, name):
@@ -124,6 +122,63 @@ def _last_filled(trade):
     return max(filled) if filled else (months[-1] if months else "")
 
 
+def build_proxy(trade):
+    """커버 종목 지역 프록시 전부 — 리치 메시지 테두리 표(종목 · 지역·품목 · 최근월 · 전월비 · 전년비 · 3개월 전년비).
+       수출 = 제조장소 시군구 · 수입 = 납세의무자(수입사) 주소지. 값이 최근월보다 두 달 넘게 끊긴 줄은 '끊김'으로 적는다
+       (시군구 이름이 바뀌었거나 행정구역 개편 — fetch_trade 가 health 에도 남긴다)."""
+    months = trade.get("months") or []
+    mon = _last_filled(trade)
+    if mon not in months:
+        return "", ""
+    mi = months.index(mon)
+    rows, order = [], {}
+    for it in trade.get("items") or []:
+        if not (it.get("region") and it.get("stock")):
+            continue
+        order.setdefault(it["stock"], len(order))
+        exp = (it.get("byCountry") or [{}])[0].get("exp") or []
+        g = lambda i: exp[i] if 0 <= i < len(exp) and exp[i] else None
+        v, p, a = g(mi), g(mi - 1), g(mi - 12)
+        c3 = [g(mi - k) for k in range(3)]
+        a3 = [g(mi - 12 - k) for k in range(3)]
+        y3 = (sum(c3) / sum(a3) - 1) * 100 if all(c3) and all(a3) else None
+        last_i = max((i for i, x in enumerate(exp) if x), default=None)
+        rows.append({"stock": it["stock"], "lab": it["label"], "imp": it.get("flow") == "imp",
+                     "v": v, "mm": (v / p - 1) * 100 if (v and p) else None,
+                     "yy": (v / a - 1) * 100 if (v and a) else None, "y3": y3,
+                     "cut": last_i is not None and mi - last_i >= 2,
+                     "last": months[last_i] if last_i is not None else ""})
+    if not rows:
+        return "", ""
+    rows.sort(key=lambda r: order[r["stock"]])
+    mlab = f"{mon[:4]}.{mon[4:]}"
+    pc = lambda x: "—" if x is None else f"{x:+.0f}%"
+    bold = lambda x: (f"<b>{pc(x)}</b>" if x is not None and x >= 20 else pc(x))
+    th = lambda t, al="right": f'<th align="{al}">{t}</th>'
+    td = lambda t, al="right": f'<td align="{al}">{t}</td>'
+    h = [f"<h3>📍 커버 종목 지역 수출입 프록시 · {mlab} 확정</h3>",
+         "<table bordered><tr>" + th("종목", "left") + th("지역·품목", "left") + th(f"{mon[4:]}월 $M") + th("전월비")
+         + th("전년비") + th("3개월 전년비") + "</tr>"]
+    plain = [f"📍 커버 종목 지역 수출입 프록시 · {mlab} 확정"]
+    prev_stock = None
+    for r in rows:
+        lab = ("수입 · " if r["imp"] and "수입" not in r["lab"] else "") + r["lab"]
+        if r["cut"]:
+            vv, mm, yy, y3 = f"끊김({r['last'][2:4]}.{r['last'][4:]}~)", "—", "—", "—"
+        else:
+            vv = "—" if r["v"] is None else f"{r['v'] / 1e6:,.1f}"
+            mm, yy, y3 = pc(r["mm"]), bold(r["yy"]), bold(r["y3"])
+        stk = r["stock"] if r["stock"] != prev_stock else ""
+        prev_stock = r["stock"]
+        h.append("<tr>" + td(stk, "left") + td(lab, "left") + td(vv) + td(mm) + td(yy) + td(y3) + "</tr>")
+        plain.append(f"· {r['stock']} {lab} {vv} 전월비 {mm} 전년비 {re.sub('<[^>]+>', '', yy)}")
+    h.append("</table>")
+    h.append("<p><i>관세청 시군구 통관 · 달러 · 수출 = 제조장소 시군구 · 수입 = 수입사(납세의무자) 주소지 · "
+             "굵게 = 전년비 +20% 이상 · 회사 몫 전부가 아니라 방향을 보는 대리지표</i></p>")
+    plain.append("관세청 시군구 통관 · 수출 = 제조장소 · 수입 = 수입사 주소지")
+    return "\n".join(h), "\n".join(plain)
+
+
 def build(trade):
     mon = _last_filled(trade)
     mlab = f"{mon[:4]}.{mon[4:]}" if len(mon) == 6 else mon
@@ -146,9 +201,7 @@ def build(trade):
     b1 = block(ITEMS)
     if b1:
         parts.append("<b>품목(전국)</b>\n" + "\n".join(b1))
-    b2 = block(REGION)
-    if b2:
-        parts.append("<b>커버 종목 프록시(제조지 기준)</b>\n" + "\n".join(b2))
+    parts.append("<i>커버 종목 지역 프록시는 다음 메시지(표)</i>")
     parts.append(f"<i>수집 {trade.get('asOf','')}</i>")
     parts.append(DASH)
     return mon, "\n\n".join(parts)
@@ -423,6 +476,12 @@ def main():
 
     if dry:
         print("─" * 52); print(re.sub(r"<[^>]+>", "", msg)); print("─" * 52)
+        if not any(a in sys.argv for a in ("--prelim", "--flash")):
+            rich, plain = build_proxy(trade)
+            print(plain); print("─" * 52)
+            hp = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--html=")), None)
+            if hp and rich:
+                open(hp, "w", encoding="utf-8").write(rich); print(f"(표 HTML → {hp})")
         print(f"(dry-run · 최근월 {mon} · 직전발송 {prev or '없음'})")
         return
     if not force and mon == prev:
@@ -430,6 +489,10 @@ def main():
     if telegram_send.send(msg):
         json.dump({"month": mon}, open(STATE, "w", encoding="utf-8"), ensure_ascii=False)
         print(f"[OK] {mon} 수출 레터 발송")
+        if not any(a in sys.argv for a in ("--prelim", "--flash")):
+            rich, plain = build_proxy(trade)
+            if rich:
+                telegram_send.send_rich(rich, fallback=plain)
 
 
 if __name__ == "__main__":

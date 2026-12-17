@@ -402,20 +402,8 @@ jobs:
           python runstep.py "K뷰티 환율" kbeauty/fx.py
           python kbeauty/ingest.py --inject || true
 
-      # 수출입(관세청) — 10~26일에 매일 확인, fetch_trade 가 새 월/현행화 있을 때만 파일 변경.
-      # 9/15~9/23 은 30분 컷에 잘려 한 번도 못 돌았다 — 그래서 앞으로 당겼다.
-      - name: 월간 수출 갱신 (10~26일)
-        continue-on-error: true
-        timeout-minutes: 8
-        env:
-          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-        run: |
-          d=$(TZ=Asia/Seoul date +%d)
-          if [ "$d" -ge 10 ] && [ "$d" -le 26 ] && [ -n "$DATA_GO_KR_KEY" ]; then
-            python runstep.py "수출입" fetch_trade.py
-          else
-            echo "수출 확인 구간 아님 - 생략"
-          fi
+      # 수출입(관세청)은 2026-12-17 부터 trade.yml 이 따로 받는다(10~27일 06:23 · 수집 잡은 쓰기 잠금 밖에서 40분).
+      #   여기 8분 스텝은 API 가 느린 날 잘렸다(12/17 05시 '시간 제한 8분 초과'). 다시 이리로 옮기지 말 것.
 
       # ── 2부: 느리거나 선택적인 것 — 잘려도 1부는 남는다 ──────────────────────
 

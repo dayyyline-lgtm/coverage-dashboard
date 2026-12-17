@@ -32,6 +32,7 @@ on:
 
 permissions:
   contents: write
+  actions: write      # 수출입 따라잡기가 trade.yml 을 깨운다(2026-12-17)
 
 # public/index.html 을 쓰는 워크플로는 전부 같은 그룹에 둔다.
 # 따로 두었더니 둘이 동시에 돌아 커밋 단계에서 리베이스 충돌로 죽었다
@@ -314,17 +315,23 @@ jobs:
             echo "방한 관광 지난달치 있음(또는 25일 전) - 생략"
           fi
 
-      # 관세청 수출입 확정치 따라잡기(2026-12-16) — 본 수집은 05시 events.yml 인데 그 회차가 빠지면 하루씩 밀린다.
-      #   15일 뒤인데 지난달 값이 없으면 회차마다 1요청으로 공표 여부만 보고(--if-new), 나왔을 때만 전체를 받는다(약 2분).
+      # 관세청 수출입 확정치 따라잡기(2026-12-16 · 12-17 바꿈) — 15일 뒤인데 지난달 값이 없으면 회차마다 1요청으로
+      #   공표 여부만 보고(--probe), 나왔으면 trade.yml 을 깨운다. 전체 수집은 API 가 느린 날 15분 넘게 걸려
+      #   이 회차(쓰기 잠금 안 · 8분)에서 하면 잘리고 시세까지 밀린다 — 받기는 trade.yml 의 잠금 밖 수집 잡이 한다.
       - name: 수출입 확정치 따라잡기
         if: steps.gate.outputs.go == '1'
-        timeout-minutes: 8
+        timeout-minutes: 3
         continue-on-error: true
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           if [ -n "$DATA_GO_KR_KEY" ] && python -c "import sys;from collector_health import trade_behind;sys.exit(0 if trade_behind() else 1)"; then
-            python runstep.py "수출입" fetch_trade.py --if-new
+            if python fetch_trade.py --probe; then
+              busy=$(( $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/trade.yml/runs?status=in_progress" --jq '.total_count') + $(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/trade.yml/runs?status=queued" --jq '.total_count') ))
+              if [ "$busy" -gt 0 ]; then echo "trade.yml 이미 도는 중 - 기다림"
+              else gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/trade.yml/dispatches" -f ref=main && echo "trade.yml 깨움"; fi
+            fi
           else
             echo "수출입 지난달치 있음(또는 15일 전) - 생략"
           fi

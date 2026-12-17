@@ -1,56 +1,131 @@
 name: 수출입 갱신 (관세청)
 
+# 2026-12-17 수집 잡과 커밋 잡을 나눴다(boxseats.yml 과 같은 방식).
+#   관세청 API 가 느린 날은 전체가 8분을 넘는다 — 12/17 05시 events.yml 스텝이 8분 제한에 잘렸고,
+#   12/17 낮 손 실행은 15분 넘게 걸렸다. 그 시간 동안 index.html 쓰기 잠금(repo-write)을 쥐면 시세 회차가 줄을 서다 취소된다.
+#   → 받기(collect)는 잠금 밖에서 넉넉하게(40분), 끼우기(commit)만 잠금 안에서 원격 최신 위에.
+# 언제 도나
+#   · 매달 10~27일 KST 06:23 정기(월간 확정치는 15일 전후 · 앞뒤 달 현행화도 이때 들어온다)
+#   · refresh.yml 이 15일 뒤 '지난달 값이 아직 없는데 공표됐다'를 잡으면 이 워크플로를 깨운다(그날 한 시간 안에 화면에)
+#   · 손으로(workflow_dispatch)
 on:
   schedule:
-    # 매월 5일·20일 한국시간 07:00 (UTC 전일 22:00)
-    # 관세청은 월 단위 확정치라 자주 돌 이유가 없다. 다만 잠정치(10일 단위)가
-    # 중간에 갱신되므로 월 2회로 잡았다.
-    - cron: "0 22 4,19 * *"
+    - cron: "23 21 9-26 * *"      # UTC 9~26일 21:23 = KST 10~27일 06:23
   workflow_dispatch: {}
 
 permissions:
   contents: write
 
 concurrency:
-  # public/index.html 을 쓰는 워크플로는 한 그룹으로 묶어 동시 실행을 막는다.
-  # 따로 두면 커밋 단계에서 리베이스 충돌로 죽는다(실측 실패율 15%).
-  group: repo-write
+  group: trade-collect
   cancel-in-progress: false
 
 jobs:
-  trade:
+  collect:
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: 수출입 수집
+      - name: 수출입 수집(관세청 API)
+        timeout-minutes: 40
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
         run: |
-          if [ -z "$DATA_GO_KR_KEY" ]; then
-            echo "DATA_GO_KR_KEY 시크릿이 없습니다."
-            exit 1
-          fi
-          python fetch_trade.py
+          if [ -z "$DATA_GO_KR_KEY" ]; then echo "DATA_GO_KR_KEY 시크릿이 없습니다."; exit 1; fi
+          python runstep.py "수출입" fetch_trade.py --out=.cache/trade.json
 
-      - name: 변경분 커밋
+      # 수집 잡의 health.json 은 이 러너에서 사라진다 — 수출입 기록만 커밋 잡으로 넘긴다(없는 키 = 정상 복귀라 지운다)
+      - name: 상태 넘기기
+        if: always()
         run: |
+          mkdir -p .cache
+          python - <<'PY'
+          import json
+          try:
+              h = json.load(open("health.json", encoding="utf-8"))
+          except Exception:
+              h = {}
+          keys = ["수출입", "수출입 지역", "느려짐:수출입"]
+          json.dump({k: h.get(k) for k in keys}, open(".cache/health_part.json", "w", encoding="utf-8"), ensure_ascii=False)
+          print({k: (h.get(k) or {}).get("msg") for k in keys})
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: trade
+          path: .cache/
+          retention-days: 3
+          include-hidden-files: true
+
+  commit:
+    needs: collect
+    if: always() && needs.collect.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    concurrency:
+      group: repo-write
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/download-artifact@v4
+        id: dl
+        continue-on-error: true
+        with:
+          name: trade
+          path: .cache
+
+      - name: 원격 최신 위에 끼워 넣고 push
+        env:
+          PYTHONIOENCODING: utf-8
+        run: |
+          h=$(TZ=Asia/Seoul date +%H); d=$(TZ=Asia/Seoul date +%u); SKIP=""
+          # 평일 08~17시는 한 시간 안에 시세 회차가 배포하며 싣고 간다(빌드 아끼기)
+          if [ "$d" -le 5 ] && [ "$((10#$h))" -ge 8 ] && [ "$((10#$h))" -le 17 ]; then SKIP=" [CI Skip]"; fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- public/index.html; then
-            echo "변경 없음 - 커밋 생략"
-          else
-            git add public/index.html
-            git commit -m "수출입 갱신 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M KST')"
-            git pull --rebase
-            git push
-          fi
+          for i in 1 2 3 4 5; do
+            git fetch origin main && git reset --hard origin/main
+            python fetch_trade.py --inject=.cache/trade.json
+            python - <<'PY'
+          import json, os
+          p = ".cache/health_part.json"
+          if os.path.exists(p):
+              part = json.load(open(p, encoding="utf-8"))
+              try:
+                  h = json.load(open("health.json", encoding="utf-8"))
+              except Exception:
+                  h = {}
+              for k, v in part.items():
+                  if v is None: h.pop(k, None)
+                  else: h[k] = v
+              json.dump(h, open("health.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          PY
+            git add public/index.html health.json 2>/dev/null || true
+            if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+            S2="$SKIP"; git diff --cached --quiet -- public/index.html && S2=" [CI Skip]"   # 상태 기록만 바뀌었으면 빌드 안 함
+            git commit -m "수출입 갱신 $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M KST')${S2}"
+            if git push; then exit 0; fi
+            echo "push 밀림 - 원격 최신 위에서 다시 끼움 $i"
+          done
+          exit 1
 
       # 새 월이 잡혔으면 수출 레터를 텔레그램으로(trade_sent.json 로 월 1회만). 데일리와 분리된 발송.
+      #   2026-12-17~ 품목 레터 뒤에 커버 종목 지역 프록시 전부를 테두리 표 한 장으로 붙인다(trade_digest.py).
       - name: 월간 수출 레터
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -63,6 +138,6 @@ jobs:
           # 발송 기록이 저장된 적이 없어 trade.yml 이 돌 때마다 같은 확정 레터가 재발송됐다.
           git add trade_sent.json 2>/dev/null || true
           if ! git diff --cached --quiet -- trade_sent.json 2>/dev/null; then
-            git commit -m "수출 레터 발송상태 $(TZ=Asia/Seoul date +'%Y-%m KST')"
+            git commit -m "수출 레터 발송상태 $(TZ=Asia/Seoul date +'%Y-%m KST') [CI Skip]"
             git pull --rebase && git push
           fi

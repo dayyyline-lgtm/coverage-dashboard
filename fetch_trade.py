@@ -11,7 +11,14 @@ index.html 의  const TRADE = {...};  블록을 갱신합니다.
 키는 secrets_local.py 의 DATA_GO_KR_KEY (일반 인증키 Decoding)
 또는 환경변수 DATA_GO_KR_KEY.
 
-사용법:  python fetch_trade.py
+사용법:  python fetch_trade.py                       받아서 index.html 의 TRADE 블록을 바로 바꾼다(손으로 돌릴 때)
+        python fetch_trade.py --out=FILE            받기만 하고 결과를 FILE 에(trade.yml 수집 잡 — repo-write 밖)
+        python fetch_trade.py --inject=FILE         FILE 을 지금 index.html 에 끼운다(trade.yml 커밋 잡 — 원격 최신 위)
+        python fetch_trade.py --probe               지난달이 공표됐나 1요청으로만 본다(나왔으면 종료코드 0)
+
+2026-12-17 수집 잡과 커밋 잡을 나눴다. 관세청 API 가 느린 날은 전체가 8분을 넘는데(12/17 05시 회차가 8분 제한에 잘림),
+그 시간 동안 index.html 쓰기 잠금(repo-write)을 쥐면 시세 회차가 줄을 서다 취소된다. 그래서 받기는 잠금 밖에서
+넉넉한 시간으로, 끼우기만 잠금 안에서 한다(boxseats.yml 과 같은 방식).
 """
 import urllib.request, urllib.parse, json, re, sys, os, time, datetime
 import xml.etree.ElementTree as ET
@@ -448,7 +455,57 @@ def fetch_sigungu_series(hs_list, sido_cd, sgg, months, flow="exp"):
     return [round(ym2v[m], 1) if m in ym2v else None for m in months]
 
 
+def _area_gaps(label, areas, parts, months, last_i, failed):
+    """한 곳만 최근에 끊긴 것을 찾는다 — 시군구 이름이 바뀌었거나(2026-07 인천 서구 → 서해구·검단구)
+       관세청 API 가 새 행정구역을 안 주는 경우(2026-07 광주·전남 통합 뒤 광주 북구가 통째로 빠졌는데 아무도 몰랐다).
+       합계는 다른 곳 값이 있어 '전부 없음'에 안 걸리고 조용히 줄어든다. 그래서 곳마다 본다(2026-12-17)."""
+    if last_i is None:
+        return []
+    firsts = [next((i for i, v in enumerate(p) if v is not None), None) for p in parts]
+    out = []
+    for a, p in zip(areas, parts):
+        if failed(a):
+            continue                                    # 이번에 못 받은 조각 — 끊긴 게 아니다
+        idx = [i for i, v in enumerate(p) if v is not None]
+        if len(idx) < 6 or last_i - idx[-1] < 2:
+            continue
+        if len(idx) < 0.8 * (idx[-1] - idx[0] + 1):
+            continue                                    # 원래 띄엄띄엄 나오던 곳
+        if any(f is not None and idx[-1] < f <= idx[-1] + 2 for f in firsts):
+            continue                                    # 바로 다음 달부터 이어받은 이름이 있다(서구 → 서해구)
+        m = months[idx[-1]]
+        out.append(f"{label} · '{a.get('sgg') or a['sidoCd']}' {m[:4]}.{m[4:]} 뒤로 값 없음")
+    return out
+
+
+def write_block(out, why=""):
+    """index.html 의 TRADE 블록을 바꾼다. 값(월·품목)이 그대로면 asOf 만 바뀌므로 파일을 안 건드린다 —
+       매일 돌려도 새 월이 뜨거나 기존 월이 현행화될 때만 커밋/배포된다."""
+    html = open(HTML_PATH, encoding="utf-8").read()
+    m = re.search(r"const TRADE = (\{.*?\});", html, re.S)
+    try:
+        old = json.loads(m.group(1)) if m else None
+    except json.JSONDecodeError:
+        old = None
+    if old and {k: v for k, v in old.items() if k != "asOf"} == {k: v for k, v in out.items() if k != "asOf"}:
+        newest = max((mm for it in out["items"] for c in it.get("byCountry", [])
+                      for mm, v in zip(out["months"], c.get("exp") or []) if v is not None), default="?")
+        print(f"[SKIP] 수출 변동 없음(최신월 {newest}) — index.html 그대로 둠{why}"); return False
+    block = "const TRADE = " + json.dumps(out, ensure_ascii=False) + ";"
+    html = re.sub(r"const TRADE = \{.*?\};", lambda _: block, html, count=1, flags=re.S)   # 대체 문자열의 \ 를 풀지 않게 함수로
+    open(HTML_PATH, "w", encoding="utf-8").write(html)
+    print(f"\n[OK] 수출 데이터 반영 - {len(out['items'])}개 품목 x "
+          f"{len(out['items'][0]['byCountry'])}개 국가{why}")
+    return True
+
+
 def main():
+    inj = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--inject=")), None)
+    if inj:                                   # 커밋 잡 — 수집 잡이 받은 결과를 원격 최신 index.html 에 끼운다(네트워크 없음)
+        if not os.path.exists(inj):
+            print(f"{inj} 없음 — 수집 잡이 결과를 못 냈다(사유는 health.json '수출입')"); return
+        write_block(json.load(open(inj, encoding="utf-8")), " · 수집 잡 결과"); return
+    out_path = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--out=")), None)
     if not DATA_GO_KR_KEY:
         print("DATA_GO_KR_KEY 가 없습니다."); sys.exit(1)
 
@@ -463,7 +520,11 @@ def main():
             old_trade = None
 
     months = yymm_range(MONTHS)
-    if "--if-new" in sys.argv:             # 공표됐는지 1요청으로만 본다(refresh.yml 이 15일 뒤 회차마다 부른다)
+    if "--probe" in sys.argv:              # 공표됐나만 본다 — refresh.yml 이 15일 뒤 회차마다 부르고, 나왔으면 trade.yml 을 깨운다
+        got = call_bulk("2105", months[-1], months[-1])
+        print(f"[수출입] {months[-1]} {'공표됨' if got else '아직 공표 전'}")
+        sys.exit(0 if got else 1)
+    if "--if-new" in sys.argv:             # 공표됐는지 1요청으로만 본다(손으로 돌릴 때 — 안 나왔으면 아무것도 안 받는다)
         if not call_bulk("2105", months[-1], months[-1]):
             print(f"[수출입] {months[-1]} 아직 공표 전 — 다음 회차로"); return
     # hs 는 문자열 하나 또는 여러 개(합계 품목)다. 아래는 전부 튜플로 다룬다.
@@ -482,19 +543,29 @@ def main():
     print(f"조회 {months[0]} ~ {months[-1]} · HS {prefixes}")
 
     # (월, hs, 국가) -> [수출액, 수출중량]
+    # 2026-12-17 접두어 × 기간 조각을 4개씩 동시에 — 한 조각이 5만 행이라 API 가 느린 날 하나에 1분씩 걸린다(예전엔 차례로).
     raw = {}
-    for pref in prefixes:
-        for w in windows(months):
-            try:
-                rows = call_bulk(pref, w[0], w[-1])
-                for ym, hs, cd, exp, wgt in rows:
-                    cur = raw.get((ym, hs, cd)) or [0.0, 0.0]
-                    raw[(ym, hs, cd)] = [cur[0] + exp, cur[1] + wgt]
-                print(f"  HS {pref} {w[0]}~{w[-1]}: {len(rows):,}건")
-            except Exception as e:
-                print(f"  HS {pref} {w[0]}~{w[-1]} 실패: {str(e)[:60]}")
+    jobs = [(pref, w) for pref in prefixes for w in windows(months)]
+
+    def _bulk(job):
+        pref, w = job
+        try:
+            return job, call_bulk(pref, w[0], w[-1]), None
+        except Exception as e:
+            return job, None, e
+
+    t0 = time.time()
+    with ThreadPoolExecutor(4) as ex:
+        for (pref, w), rows, err in ex.map(_bulk, jobs):
+            if err is not None:
+                print(f"  HS {pref} {w[0]}~{w[-1]} 실패: {str(err)[:60]}", flush=True)
                 FAILED.add("n:" + pref)
-            time.sleep(0.4)
+                continue
+            for ym, hs, cd, exp, wgt in rows:
+                cur = raw.get((ym, hs, cd)) or [0.0, 0.0]
+                raw[(ym, hs, cd)] = [cur[0] + exp, cur[1] + wgt]
+            print(f"  HS {pref} {w[0]}~{w[-1]}: {len(rows):,}건", flush=True)
+    print(f"  전국 {len(jobs)}조각 {time.time() - t0:.0f}초", flush=True)
 
     if not raw:
         print("\n수집 실패. index.html 은 그대로 둡니다."); sys.exit(1)
@@ -565,6 +636,9 @@ def main():
 
     # 지역(시군구) 프록시 품목 — 단일 지역 시계열(국가 구분 없음)
     prefetch_sigungu(months)
+    # 전국 품목이 값을 가진 마지막 달 — 지역 한 곳이 이보다 두 달 넘게 일찍 끊겼으면 이름·행정구역을 의심한다
+    nat_last = max((i for it in out["items"] for i, v in enumerate(it["byCountry"][0]["exp"]) if v), default=None)
+    gap_msgs = []
     for ri in REGION_ITEMS:
         # 공장이 여러 곳인 회사(2026-10-24 · 삼양 원주·밀양·익산 등)는 areas 로 합산한다
         areas = ri.get("areas") or [{"sidoCd": ri["sidoCd"], "sgg": ri["sgg"]}]
@@ -573,6 +647,9 @@ def main():
         for a, p in zip(areas, parts):        # 한 곳이 통째로 비면 합계가 조용히 줄어든다 — 이름이 바뀐 시군구를 의심할 것
             if all(v is None for v in p):
                 print(f"  ⚠ {ri['label']} · {a['sidoCd']} '{a['sgg']}' 24개월 전부 없음 — 시도 코드·시군구 이름 확인")
+        sds = lambda a: a["sidoCd"] if isinstance(a["sidoCd"], (list, tuple)) else [a["sidoCd"]]
+        gap_msgs += _area_gaps(ri["label"], areas, parts, months, nat_last,
+                               lambda a: any(f"s:{h}:{s}" in FAILED for h in ri["hs"] for s in sds(a)))
         exp = [None if all(p[i] is None for p in parts) else round(sum(p[i] or 0 for p in parts), 1) for i in range(len(months))]
         if ri.get("natl_minus"):                # 전국 품목 − 지역(areas) — KT&G = 전국 궐련 − 사천
             nat = next(it for it in out["items"] if it["label"] == ri["natl_minus"])
@@ -613,20 +690,16 @@ def main():
         msg = f"{len(FAILED)}조각 실패 — 지난 값 유지: " + " · ".join(kept)[:120]
         print("  ⚠", msg); note_health("수출입", msg)
 
-    # 값(월·품목) 변동이 없으면 asOf 만 바뀌므로 파일을 안 건드린다 —
-    # 매일 돌려도 새 월이 뜨거나 기존 월이 현행화될 때만 커밋/배포된다.
-    if old_trade and {k: v for k, v in old_trade.items() if k != "asOf"} == \
-                     {k: v for k, v in out.items() if k != "asOf"}:
-        newest = max((m for it in out["items"] for c in it.get("byCountry", [])
-                      for m, v in zip(out["months"], c.get("exp") or []) if v is not None), default="?")
-        print(f"[SKIP] 수출 변동 없음(최신월 {newest}) — index.html 그대로 둠"); return
+    # 지역 한 곳만 끊긴 것 — watchdog 이 36시간 넘게 이어지면 알린다(곳 이름을 sgg 에 고치거나 areas 에 새 이름을 더하면 풀린다)
+    if gap_msgs:
+        print("  ⚠ " + "\n  ⚠ ".join(gap_msgs))
+    note_health("수출입 지역", ("시군구 이름·행정구역 개편 확인 — " + " · ".join(gap_msgs))[:300] if gap_msgs else None)
 
-    block = "const TRADE = " + json.dumps(out, ensure_ascii=False) + ";"
-    html = open(HTML_PATH, encoding="utf-8").read()
-    html = re.sub(r"const TRADE = \{.*?\};", block, html, count=1, flags=re.S)
-    open(HTML_PATH, "w", encoding="utf-8").write(html)
-    print(f"\n[OK] 수출 데이터 반영 - {len(out['items'])}개 품목 x "
-          f"{len(out['items'][0]['byCountry'])}개 국가")
+    if out_path:                              # 수집 잡 — 끼우기는 커밋 잡이 원격 최신 위에서 한다
+        os.makedirs(os.path.dirname(out_path) or ".", exist_ok=True)
+        json.dump(out, open(out_path, "w", encoding="utf-8"), ensure_ascii=False)
+        print(f"[OK] 결과 {out_path} — {len(out['items'])}개 품목 · {months[0]}~{months[-1]}"); return
+    write_block(out)
 
 
 if __name__ == "__main__":
