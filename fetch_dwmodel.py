@@ -301,27 +301,50 @@ def imports():
 REG_IMP = {"ysToy": (["950300"], "용산"), "jgNs": (["950450", "950490"], "중구"), "jgToy": (["950300"], "중구")}
 
 
-def region_imports():
-    """서울(11) 시군구 수입 — {"ysToy": {"2026-10": 2.096}, ...} ($M). 실패한 해가 있으면 예외(옛 값 유지)."""
-    import fetch_trade as FT
-    if not FT.DATA_GO_KR_KEY:
-        raise RuntimeError("DATA_GO_KR_KEY 없음")
+REG_LBL = {"ysToy": "캐릭터 완구 수입(용산)", "jgNs": "게임기·게임카드 수입(중구)", "jgToy": "완구 수입(중구 · 반다이)"}
+
+
+def region_imports(old_imp, html):
+    """서울(11) 시군구 수입 — {"ysToy": {"2026-10": 2.096}, ...} ($M).
+       2026-12-17 바꿈: 매일 관세청을 20번 부르지 않는다(이 스텝이 05시에 이미 275초/300초였다 — 관세청 API 가 느린 날).
+       최근 24개월은 TRADE 의 같은 시군구 수입 품목(trade.yml 이 받는다)에서 옮기고, 그 앞 달은 지난 값을 그대로 둔다(옛 달은 안 바뀐다).
+       지난 값에 통째로 빈 해가 있을 때만 그 해를 관세청에서 받는다(처음 한 번). 받다 실패하면 예외(옛 값 유지)."""
+    m = re.search(r"const TRADE = (\{.*?\});", html, re.S)
+    try:
+        trade = json.loads(m.group(1)) if m else {}
+    except json.JSONDecodeError:
+        trade = {}
+    months = trade.get("months") or []
+    by = {it["label"]: it for it in trade.get("items") or []}
+    out = {k: dict((old_imp or {}).get(k) or {}) for k in REG_IMP}
+    for k, lab in REG_LBL.items():
+        it = by.get(lab)
+        if not it:
+            continue
+        for ym, v in zip(months, it["byCountry"][0]["exp"]):
+            if v is not None:
+                out[k][f"{ym[:4]}-{ym[4:]}"] = round(v / 1e6, 3)
     now = datetime.datetime.now(KST)
-    years = [str(y) for y in range(int(IMP_FROM[:4]), now.year + 1)]
-    out = {k: {} for k in REG_IMP}
+    cache = {}
     for k, (hss, sgg) in REG_IMP.items():
-        for y in years:
+        for y in [str(y) for y in range(int(IMP_FROM[:4]), now.year + 1)]:
+            if any(mm.startswith(y + "-") for mm in out[k]):
+                continue
+            import fetch_trade as FT
+            if not FT.DATA_GO_KR_KEY:
+                raise RuntimeError("DATA_GO_KR_KEY 없음")
             for hs in hss:
-                rows = FT._sgg_rows((hs, "11", y))
-                if f"s:{hs}:11" in FT.FAILED:
-                    raise RuntimeError(f"시군구 {hs} {y} 실패")
-                for ym, nm, h, ve, vi in rows:
+                if (hs, y) not in cache:
+                    cache[(hs, y)] = FT._sgg_rows((hs, "11", y))
+                    if (hs, "11", y) in FT._SGG_FAIL:
+                        raise RuntimeError(f"시군구 {hs} {y} 실패")
+                for ym, nm, h, ve, vi in cache[(hs, y)]:
                     if sgg in nm and h.startswith(hs) and vi is not None:
                         key = f"{ym[:4]}-{ym[4:]}"
                         out[k][key] = out[k].get(key, 0) + vi / 1e6
     if not any(out.values()):
         raise RuntimeError("시군구 수입 값이 비었다(필드 이름 확인)")
-    return {k: {m: round(v, 3) for m, v in sorted(d.items())} for k, d in out.items()}
+    return {k: {mm: round(v, 3) for mm, v in sorted(d.items())} for k, d in out.items()}
 
 
 def main():
@@ -465,7 +488,7 @@ def main():
         warn.append("관세청 수입 일부 실패 — 이전 값 유지")
     imp = dict(imp)
     try:
-        imp.update(region_imports())
+        imp.update(region_imports(old.get("imp") or {}, html))
     except Exception as e:                                 # 시군구 수입은 곁가지 — 실패하면 지난 값을 남긴다
         for k in REG_IMP:
             if (old.get("imp") or {}).get(k):

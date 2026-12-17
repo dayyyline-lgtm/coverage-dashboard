@@ -230,7 +230,7 @@ jobs:
       # 대원미디어 분기 손익 재료(DART 연결 손익 + 주석 부문정보 + 관세청 일본 완구·중국 피규어 수입 = Shop 선행). 원문은 새 보고서만 받는다.
       - name: 대원미디어 손익 모델 재료
         continue-on-error: true
-        timeout-minutes: 5
+        timeout-minutes: 8      # 12/17 05시 275초/300초 — 관세청 API 가 느린 날 일본 완구·중국 피규어 수입만으로 한도에 닿았다
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
