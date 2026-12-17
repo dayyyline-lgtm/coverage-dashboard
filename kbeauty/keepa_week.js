@@ -12,6 +12,13 @@
      3) __KW.build('full'|'recent') → KBCH(__KBK.L) · 국면 미국(KBPH dump) · 유럽·일본·캐나다(KBPHEU.save) 를 한 번에 짓는다
      4) __KW.bundle() → 길이·검산값 · __KW.show(i) 로 나눠 띄워 get_page_text(줄바꿈은 '~') → 파일 → python3 kbeauty/week_recv.py <파일>
         (이 PC 받기 서버가 있으면 __send('kw_'+날짜, __KW.text) 로 한 번에)
+   v9 (2026-12-17 · 클라우드 회차 이탈리아 묶음 1 A 3·4쪽부터 전부 미국 결과 → 묶음마다 -1 · 사용자 "왜 실패야 해결해 봐"):
+     - 원인(같은 날 시험으로 확인): Finder 는 머리 줄 나라 버튼이 아니라 localStorage 'domain' 으로 질의한다.
+       회차 도중 localStorage domain 이 '1'(미국)로 바뀌자 버튼은 .it 인 채로 결과만 미국이 왔다(run1 이 domainId 가 다른 첫 줄을 4분 기다리다 -1).
+       시험: 버튼 .it 상태에서 localStorage domain=1 로 두면 zeroid 질의가 미국 19행 · 8 로 되돌리면 이탈리아 1행. 누가 1로 썼는지는 못 잡았다(같은 브라우저의 다른 keepa 탭·Keepa 설정 다시 읽기).
+     - 고침: setDomain 이 버튼과 localStorage 를 둘 다 맞춘다 · 질의 넣기 전마다 localStorage 를 본다(어긋나면 되돌리고 W.dflip +1) ·
+       표 첫 줄이 다른 나라면 4분 기다리지 않고 바로 되돌려 다시 넣는다(최대 3번) · 쪽을 채우다 다른 나라 줄이 보이면 그 질의를 처음부터 다시(최대 2번).
+       다른 탭이 domain 을 쓰면 storage 이벤트로 바로 되돌린다(W.dlog 에 남김).
    v7 (2026-12-04 · 사용자 "진코스텍 SKU만 모아서 진코스텍(추정)으로 · 국면 탭에도"):
      - 미국 묶음이 끝나면 질의 C 하나 더 — 제조사 칸 = Jincostech(phase_keepa.js KBPH_QUERY_JC · 12/04 실측 46개 · 한도 0.2% 안팎).
      - C 로만 받은 상품(바구니 밖 브랜드 · 배지·순위 조건 밖)은 국면 미국 계산(KBPH.fromObjs 셋째 인자)에만 넘긴다 — KBCH·브랜드 합에는 안 들어간다.
@@ -30,7 +37,7 @@
 */
 (function () {
   'use strict';
-  const W = window.__KW = {v: 8, state: 'idle', log: [], rows: {}, err: '', parts: {}};
+  const W = window.__KW = {v: 9, state: 'idle', log: [], rows: {}, err: '', parts: {}};
   // Finder 브랜드 필터는 앞 50개 표기만 먹는다(2026-11-09 실측 — 79개를 넣으니 주소·결과에 앞 50개만 남아 아누아·조선미녀·스킨1004·토리든·토니모리 등
   // 19개 브랜드가 통째로 빠졌다). 그래서 50개씩 나눠 묶음마다 A·B 를 부르고 상품을 합친다(같은 상품은 asin 으로 한 번).
   const MAXB = 50;
@@ -57,13 +64,33 @@
 
   const grid = () => { const c = document.querySelector('.ag-root-wrapper'); return (c && c.__agComponent && c.__agComponent.gridApi) || null; };
   const domain = () => { const b = document.querySelector('button.knav-mk[aria-current="true"]'); return b && b.getAttribute('data-domain') ? +b.getAttribute('data-domain') : 0; };
+  // v9: Finder 는 localStorage 'domain' 으로 질의한다(머리 줄 버튼과 따로 놀 수 있다) — 둘 다 맞춘다.
+  let wantD = 0;
+  const lsDom = () => { try { return +localStorage.getItem('domain') || 0; } catch (e) { return 0; } };
+  const fixLs = (d, why) => {
+    if (!d || lsDom() === d) return false;
+    const was = lsDom();
+    try { localStorage.setItem('domain', String(d)); } catch (e) {}
+    W.dflip = (W.dflip || 0) + 1;
+    W.dlog = (W.dlog || []).concat([new Date().toISOString().slice(11, 19) + ' ' + (why || '') + ' ' + was + '→' + d]).slice(-30);
+    return true;
+  };
+  if (!window.__kwDomWatch) {
+    window.__kwDomWatch = 1;
+    addEventListener('storage', e => { if (e.key === 'domain' && wantD && String(e.newValue) !== String(wantD)) fixLs(wantD, 'storage'); });
+  }
   const setDomain = async d => {
-    if (domain() === d) return true;
-    const b = document.querySelector('button.knav-mk[data-domain="' + d + '"]') || [...document.querySelectorAll('button.knav-mk')].find(x => x.textContent.includes(NAMES[d]));
-    if (!b) return false;
-    b.click();
-    for (let i = 0; i < 30; i++) { await sleep(300); if (domain() === d) { await sleep(800); return true; } }
-    return false;
+    wantD = d;
+    if (domain() !== d) {
+      const b = document.querySelector('button.knav-mk[data-domain="' + d + '"]') || [...document.querySelectorAll('button.knav-mk')].find(x => x.textContent.includes(NAMES[d]));
+      if (!b) return false;
+      b.click();
+      let ok = false;
+      for (let i = 0; i < 30; i++) { await sleep(300); if (domain() === d) { await sleep(800); ok = true; break; } }
+      if (!ok) return false;
+    }
+    if (lsDom() !== d) { try { localStorage.setItem('domain', String(d)); } catch (e) {} }
+    return lsDom() === d;
   };
   // 상품 객체에서 계산에 쓰는 칸만 남긴다(메모리 · 세 계산이 읽는 칸 전부)
   const slim = o => { const s = o.stats || {}, k = {}; ['current', 'avg30', 'avg90', 'avg180', 'avg365'].forEach(x => { if (s[x]) k[x] = s[x]; });
@@ -77,11 +104,12 @@
   // 표 서명(줄 수 · 첫 줄 asin · 쪽 수) — 앞 질의 결과가 아직 떠 있는지 가린다.
   const sig = () => { const g = grid(); if (!g) return ''; const n = g.getDisplayedRowCount(), r = n > 0 ? g.getDisplayedRowAtIndex(0) : null;
     return n + '|' + (r && r.data ? r.data.asin : '') + '|' + (g.paginationGetTotalPages ? g.paginationGetTotalPages() : ''); };
-  const run1 = async (d, q, tag, stopRank, want) => {
-    want = want || low(W.brands);
+  const run1 = async (d, q, tag, stopRank, want, again) => {
+    want = want || low(W.brands); again = again || 0;
+    fixLs(d, 'pre-' + tag);   // v9: 질의 넣기 전에 나라를 다시 본다
     const prev = sig();
     location.hash = '#!finder/' + encodeURIComponent(JSON.stringify(q));
-    let g = null, zero = 0;
+    let g = null, zero = 0, wrong = 0;
     for (let i = 0; ; i++) {
       await sleep(500); g = grid();
       if (i > 480) return {n: -1};   // v4: 45초 → 2분 · v6(2026-12-01): 2분 → 4분(11/30 밤 일본 회차 — Keepa 가 느려 첫 쪽이 1분 넘게 늦었다)
@@ -93,18 +121,27 @@
       if (prev && i < 24 && sig() === prev) continue;
       const n = g.getDisplayedRowCount(), r = n > 0 ? g.getDisplayedRowAtIndex(0) : null;
       if (r && r.data && r.data.asin && r.data.domainId === d && want.has(String(r.data.brand || '').toLowerCase())) break;
+      // v9: 다른 나라 결과인데 localStorage 나라도 어긋났으면 기다리지 말고 되돌려 다시 넣는다
+      if (r && r.data && r.data.asin && r.data.domainId !== d && lsDom() !== d) {
+        if (++wrong > 3) return {n: -1};
+        fixLs(d, 'grid-' + tag); await sleep(1000);
+        location.hash = '#!finder'; await sleep(1500); location.hash = '#!finder/' + encodeURIComponent(JSON.stringify(q));
+        W.reissue = (W.reissue || 0) + 1; i = 0; continue;
+      }
       zero = n === 0 ? zero + 1 : 0; if (zero >= 180) return {n: 0};   // v6: 빈 표 20초 → 90초(11/30 밤 일본 '거짓 0' — 빈 표인 채로 20초가 지나 0으로 적었다)
     }
     const M = W.rows[d] = W.rows[d] || {};
     const pages = Math.max(1, g.paginationGetTotalPages ? g.paginationGetTotalPages() : 1);
-    let got = 0, stop = false, short = 0;
+    let got = 0, stop = false, short = 0, flip = false;
     for (let p = 0; p < pages && !stop; p++) {
+      if (lsDom() !== d) { flip = true; break; }   // v9: 쪽을 채우는 중 나라가 바뀌었다 → 이 질의를 처음부터
       if (p > 0) g.paginationGoToPage(p);
       const st = p * 100, en = Math.min(st + 100, g.getDisplayedRowCount());
       let c = 0;
       // v4(2026-11-15): 쪽마다 20초 → 90초까지 기다린다. 한도를 많이 쓴 뒤엔 Keepa 가 쪽을 30~60초에 채워 20초에 끊으면 그 쪽이 통째로 빠지고 나라가 '불완전'이 됐다(11/15 아침 영국 · 저녁 영·프 — 같은 회차를 90초로 다시 돌리니 short 0).
-      const fill = async lim => { for (let k = 0; k < lim; k++) { c = 0; for (let i = st; i < en; i++) { const r = g.getDisplayedRowAtIndex(i); if (r && r.data && r.data.asin && r.data.domainId === d) c++; } if (c >= en - st) break; await sleep(400); } };
+      const fill = async lim => { for (let k = 0; k < lim; k++) { if (lsDom() !== d) return; c = 0; for (let i = st; i < en; i++) { const r = g.getDisplayedRowAtIndex(i); if (r && r.data && r.data.asin && r.data.domainId === d) c++; } if (c >= en - st) break; await sleep(400); } };
       await fill(225);
+      if (lsDom() !== d) { flip = true; break; }
       // v5(2026-11-30): 덜 찬 쪽은 옆 쪽에 갔다 돌아와 두 번 더 읽는다(쪽 하나가 통째로 안 오는 일이 있었다)
       for (let t = 0; t < 2 && c < en - st; t++) {
         g.paginationGoToPage(p > 0 ? p - 1 : Math.min(p + 1, pages - 1)); await sleep(2000);
@@ -120,6 +157,13 @@
       W.cur = MK[d] + ' ' + tag + ' ' + (p + 1) + '/' + pages;
     }
     if (pages > 1) g.paginationGoToPage(0);
+    if (!flip && lsDom() !== d) flip = true;
+    if (flip) {
+      fixLs(d, 'page-' + tag);
+      if (again >= 2) return {n: got, pages, short: short + 1};
+      await sleep(2000);
+      return run1(d, q, tag, stopRank, want, again + 1);
+    }
     return {n: got, pages, short};
   };
 
@@ -175,7 +219,7 @@
     })().catch(e => { W.err = String(e && e.message || e).slice(0, 120); W.state = 'done'; });
     return 'started · 나라 ' + doms.length + ' · 브랜드 표기 ' + W.brands.length;
   };
-  W.status = () => W.state + ' · ' + Math.round(((W.t1 || Date.now()) - (W.t0 || Date.now())) / 1000) + 's · ' + (W.cur || '') + ' · ' + W.log.join(' / ') + (W.err ? ' · ERR ' + W.err : '');
+  W.status = () => W.state + ' · ' + Math.round(((W.t1 || Date.now()) - (W.t0 || Date.now())) / 1000) + 's · ' + (W.cur || '') + ' · ' + W.log.join(' / ') + (W.err ? ' · ERR ' + W.err : '') + (W.dflip ? ' · 나라 되돌림 ' + W.dflip + '번' : '');
 
   // 세 계산을 한 번에 — mode = KBCH 의 'full'(36개월) | 'recent'(최근 두 완결 월 + 30일)
   W.build = mode => {
