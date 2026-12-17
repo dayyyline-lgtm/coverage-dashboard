@@ -22,9 +22,5 @@
  "B/L 선적": {
   "t": "2026-12-17 11:47",
   "msg": " · company/samyang-america: HTTPError HTTP Error 403: Forbidden; company/nongshim-america: HTTPError HTTP Error 403: Forbidden; supplier/nongshim: HTTPError HTTP Error 403: Forbidden (종료코드 1)"
- },
- "극장가(KOBIS)": {
-  "t": "2026-12-17 18:29",
-  "msg": "예매 URLError · 일별 20261215 · 시간 예산 소진"
  }
 }
