@@ -15,6 +15,8 @@
        nsHw = 중국산 게임기 '기타'(9504.50-9000 — 스위치 본체·조이콘 등 · TV 전용인 PS5·엑스박스는 -1000 이라 빠진다)
        nsSw = 일본산 9504.90-9090 '기타' = **스위치 실물 게임카드**(2026-09-29 확인 — 일본의 대한국 HS950450 수출과 월별 상관 0.84 ·
               연간 비율 0.98~1.17 · 일본이 개수를 적은 달 개당 24~30달러·47~117g = 포장 게임). 한국 결정사례는 없어 데이터로 한 추론이다.
+       ysToy = 서울 용산구 완구 9503 수입(시군구 API · 수입은 납세의무자 주소지 = 대원 본사) — IR Shop+카드와 분기 상관 0.93 (2026-12-17)
+       jgNs  = 서울 중구 9504.50+9504.90 수입(한국닌텐도 본사) · jgToy = 중구 9503 수입(반다이남코코리아) — 화면 '선행지표' 줄만, 추정식엔 안 쓴다
   det  {"2026Q3": {rt:{유형:[라이선스/콘텐츠,유통,방송,출판,조정,합계]}, cg:{상품,제품,방송,…,합계}, sg:{인건비,임차료,…,합계}}}
        연결 주석 '부문 × 매출 유형'(수익) · 매출원가 구성 · 판관비 구성 — 누적 차분(2026-11-17 사용자 "DART 뜯어서 IS 세세히").
        **유통의 '제품매출' = 자체 제작 카드(TCG)** — IR 의 TCG(DW_IR)보다 작다(수입 카드 상품이 빠진다 · 1Q25 만 같았다).
@@ -294,6 +296,34 @@ def imports():
     return {nm: {k: round(v, 3) for k, v in sorted(d.items())} for nm, d in out.items()}
 
 
+# 시군구 수입(납세의무자 주소지 기준 · 2026-12-17) — 대원 본사(용산)·한국닌텐도(중구)·반다이남코코리아(중구)가 들여오는 물량.
+#   위 국가별 수입(전국)과 달리 회사 본사 구로 좁혀진다. 화면엔 '선행지표' 줄로만 싣고 Shop·닌텐도 추정식은 그대로다(실전 검정에서 지금 식이 더 낫다).
+REG_IMP = {"ysToy": (["950300"], "용산"), "jgNs": (["950450", "950490"], "중구"), "jgToy": (["950300"], "중구")}
+
+
+def region_imports():
+    """서울(11) 시군구 수입 — {"ysToy": {"2026-10": 2.096}, ...} ($M). 실패한 해가 있으면 예외(옛 값 유지)."""
+    import fetch_trade as FT
+    if not FT.DATA_GO_KR_KEY:
+        raise RuntimeError("DATA_GO_KR_KEY 없음")
+    now = datetime.datetime.now(KST)
+    years = [str(y) for y in range(int(IMP_FROM[:4]), now.year + 1)]
+    out = {k: {} for k in REG_IMP}
+    for k, (hss, sgg) in REG_IMP.items():
+        for y in years:
+            for hs in hss:
+                rows = FT._sgg_rows((hs, "11", y))
+                if f"s:{hs}:11" in FT.FAILED:
+                    raise RuntimeError(f"시군구 {hs} {y} 실패")
+                for ym, nm, h, ve, vi in rows:
+                    if sgg in nm and h.startswith(hs) and vi is not None:
+                        key = f"{ym[:4]}-{ym[4:]}"
+                        out[k][key] = out[k].get(key, 0) + vi / 1e6
+    if not any(out.values()):
+        raise RuntimeError("시군구 수입 값이 비었다(필드 이름 확인)")
+    return {k: {m: round(v, 3) for m, v in sorted(d.items())} for k, d in out.items()}
+
+
 def main():
     html = open(HTML, encoding="utf-8").read()
     old = {}
@@ -433,6 +463,14 @@ def main():
     if old.get("imp") and len(imp.get("jpToy", {})) < len(old["imp"].get("jpToy", {})):
         imp = old["imp"]                                   # 일부 창만 받아진 날 — 옛 값을 지킨다
         warn.append("관세청 수입 일부 실패 — 이전 값 유지")
+    imp = dict(imp)
+    try:
+        imp.update(region_imports())
+    except Exception as e:                                 # 시군구 수입은 곁가지 — 실패하면 지난 값을 남긴다
+        for k in REG_IMP:
+            if (old.get("imp") or {}).get(k):
+                imp[k] = old["imp"][k]
+        warn.append(f"시군구 수입: {str(e)[:40]}")
 
     if not fin or not seg:
         note_health("대원미디어 모델", ("재료 수집 실패: " + " · ".join(dead + warn))[:160])
@@ -462,6 +500,7 @@ def main():
         ks = sorted(imp["jpToy"])[-4:]
         print("  수입($M) 일본 완구", {k: imp["jpToy"][k] for k in ks}, "· 중국 피규어", {k: imp["cnFig"].get(k) for k in ks})
         print("  수입($M) 닌텐도 본체(중국)", {k: imp.get("nsHw", {}).get(k) for k in ks}, "· 게임카드(일본)", {k: imp.get("nsSw", {}).get(k) for k in ks})
+        print("  시군구 수입($M) 용산 완구", {k: imp.get("ysToy", {}).get(k) for k in ks}, "· 중구 게임기", {k: imp.get("jgNs", {}).get(k) for k in ks})
     if all(old.get(k) == out.get(k) for k in ("fin", "seg", "det", "src", "reclass", "imp")):
         print("변동 없음 — index.html 그대로 둠")
         return

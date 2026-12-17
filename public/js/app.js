@@ -2531,12 +2531,13 @@ const topicsOf0=n=>{
       extra.forEach((ym,k)=>{ const i=last+1+k, v=rawR[i]; if(v==null) return; const y=i>=12?rawR[i-12]:null;
         note+=` · ${mm(ym)} 잠정 ${usd(v)}`+(y?`(전년동월비 ${(v/y-1)*100>=0?"+":""}${((v/y-1)*100).toFixed(0)}%)`:""); });
     }
-    const name=`${it.label} 수출`;
+    const isImp=it.flow==="imp";                            // 2026-12-17 수입 프록시(대원미디어 용산·중구) — 이름·설명만 다르고 그리는 법은 같다
+    const name=isImp?it.label:`${it.label} 수출`;
     TREND.groups[name]={
       products, productsGoogle:products, months:MM.map(mm), estMask:est, estLab:"관세청 잠정치(확정 15일경)",
       naver:ser, google:ser, rawSer:raw, only:"naver", freq:"month", selfNorm:true,
       unit:"만달러(월)", unitShort:"만달러",
-      srcName:`관세청 시군구별 수출(HS ${Array.isArray(it.hs)?it.hs.join("+"):it.hs}) · 100 = 각 계열 기간 최고 · `+(it.note||""),
+      srcName:`관세청 시군구별 ${isImp?"수입(납세의무자 주소지 기준)":"수출"}(HS ${Array.isArray(it.hs)?it.hs.join("+"):it.hs}) · 100 = 각 계열 기간 최고 · `+(it.note||""),
       reviewNote:note
     };
     (TREND_STOCK[it.stock]=TREND_STOCK[it.stock]||[]).push(name);
@@ -6429,7 +6430,7 @@ const DW_IR={   // [닌텐도, TCG, Shop] 십억원 — 회사 IR(신한 9/3 표
   "2023Q1":[35.82,4.62,8.38], "2023Q2":[47.29,4.91,10.12], "2023Q3":[20.65,2.84,9.69], "2023Q4":[33.36,3.85,9.50],
   "2024Q1":[25.72,4.00,11.50], "2024Q2":[19.27,5.13,11.90], "2024Q3":[13.79,4.69,14.84], "2024Q4":[14.80,3.92,11.35],
   "2025Q1":[11.4,4.8,14.6], "2025Q2":[41.0,6.5,14.8], "2025Q3":[37.7,5.5,17.6], "2025Q4":[48.2,5.0,19.4],
-  "2026Q1":[46.3,5.0,22.5], "2026Q2":[54.1,9.6,31.7],
+  "2026Q1":[46.3,5.0,22.5], "2026Q2":[54.1,9.6,31.7], "2026Q3":[46.2,7.3,41.2],   // 3Q26 = IR북(11/25) 닌텐도 462.0 · 카드 73.3 · Shop~유통 411.9억
 };
 const DW_SEG={lc:"라이선스/콘텐츠", ds:"유통", bc:"방송", pb:"출판", adj:"조정"};
 const DW_ASM0={scn:"기준",
@@ -6759,7 +6760,22 @@ function renderDwModel(){
     {t:"전환율 (닌텐도 매출 ÷ 수입 · 억원/$M)", m:"nr", r:"x", g:"imp"},
     {t:"수입 모델 닌텐도 (십억 · 앞 2분기 전환율)", m:"nm", i:1, g:"imp"},
     {t:"실제 닌텐도(IR) − 모델", m:"nres", i:1, g:"imp"},
+    {t:"용산 완구 수입 ($M · 대원 본사 납세 · 같은 분기)", m:"ys", i:1, g:"imp"},
+    {t:"전년비", m:"ysy", r:"x", g:"imp"},
+    {t:"중구 게임기·게임카드 수입 ($M · 한국닌텐도 · 같은 분기)", m:"jgn", i:1, g:"imp"},
+    {t:"전년비", m:"jgny", r:"x", g:"imp"},
+    {t:"중구 완구 수입 ($M · 반다이남코코리아 · 경쟁)", m:"jgt", i:1, g:"imp"},
+    {t:"전년비", m:"jgty", r:"x", g:"imp"},
   ];
+  // 시군구 수입 줄(2026-12-17) — DWMODEL.imp 의 ysToy·jgNs·jgToy($M · 월). 분기 = 세 달 합, 연간 = 열두 달 합(빠진 달이 있으면 비움).
+  //   진행 분기는 받은 달만 더하고 * — 전년비도 작년 같은 달끼리만(부분 분기를 완결 분기와 견주지 않는다).
+  const RGI=(typeof DWMODEL!=="undefined"&&DWMODEL.imp)||{}, RGK={ys:"ysToy", jgn:"jgNs", jgt:"jgToy"};
+  const rgMs=o=>o.yr?[...Array(12)].map((_,i)=>`${o.q}-${String(i+1).padStart(2,"0")}`)
+    :[1,2,3].map(i=>`${o.q.slice(0,4)}-${String((+o.q.slice(-1)-1)*3+i).padStart(2,"0")}`);
+  const rgVal=(o,m)=>{ const src=RGI[RGK[m]]||{}, ms=rgMs(o), got=ms.filter(k=>src[k]!=null);
+    if(!got.length) return null; const py=k=>`${+k.slice(0,4)-1}${k.slice(4)}`;
+    const v=got.reduce((t,k)=>t+src[k],0), pg=got.filter(k=>src[py(k)]!=null), p=pg.length===got.length?got.reduce((t,k)=>t+src[py(k)],0):null;
+    return {v, p, n:got.length, of:ms.length, last:got[got.length-1]}; };
   // 닌텐도 선행지표 줄 — 분기만(본체 6개월 창은 겹쳐서 연간 합이 무의미). 실적 분기의 모델값은 그 분기 앞 2분기 전환율로 낸 '그때 예측'
   const NN=P._nin, nq=o=>(NN&&!o.yr)?NN.inp[o.q]:null;
   // Shop 선행지표 줄 — 분기는 dwShop 의 입력, 연간은 네 분기 합(하나라도 없으면 비움)
@@ -6802,6 +6818,12 @@ function renderDwModel(){
         if(row.m==="nm"){ const val=e?(o.act?e.v0:e.v):null; v=e?fmt(val,1)+((I.hwN<6||I.swN<3)?`<sup style="color:var(--warn)">*</sup>`:""):"—"; if(e) tip=`물량 $${fmt(I.x,1)}M × 전환율 ${fmt(e.c.v*10,2)}억/$M (${e.c.qs.map(c2QLab).join("·")} 평균)${(!o.act&&e.adj)?` − 선판매 되돌림 ${fmt(-e.adj,1)}`:""}`; }
         else { const d=(e&&NN.full(o.q))?DW_IR[o.q][0]-e.v0:null; v=d==null?"—":`<span class="${cls(d)}">${sign(d,1)}</span>`; if(d!=null) tip="그 분기 앞 2분기 전환율로 낸 예측과 실제의 차이(실전 검정)"; } } }
     else if(row.m==="jpy"||row.m==="cny"){ const k=row.m==="jpy"?"jp":"cn", c=iv(o,k), p=o.yr?iv({q:String(+o.q-1),yr:1},k):qv(c2QAdd(o.q,-4),k); v=(c!=null&&p)?pct(c/p-1,0):"—"; }
+    else if(RGK[row.m]){ const r=rgVal(o,row.m);
+      v=r?fmt(r.v,1)+(r.n<r.of?`<sup style="color:var(--warn)">*</sup>`:""):"—";
+      if(r) tip=`관세청 시군구 수입(서울 ${row.m==="ys"?"용산구":"중구"} · HS ${row.m==="jgn"?"9504.50+9504.90":"9503"}) — 수입은 납세의무자 주소지(회사 본사) 기준`
+        +(r.n<r.of?` · ${r.n}/${r.of}개월(~${r.last})까지 합`:"")+(row.m==="ys"?" · IR Shop+카드와 분기 상관 0.93":row.m==="jgn"?" · IR 닌텐도와 상관 0.73(전년비 1분기 선행 0.89)":""); }
+    else if(row.m&&RGK[row.m.replace(/y$/,"")]){ const r=rgVal(o,row.m.replace(/y$/,"")); v=(r&&r.p)?pct(r.v/r.p-1,0):"—";
+      if(r&&r.p&&r.n<r.of) tip=`작년 같은 ${r.n}개월과 비교`; }
     else if(row.m==="aud"){ v=o.mvAud?man(o.mvAud):"—"; }
     else if(row.m==="eps"){ v=(o.yr&&shares)?(o.npp>0?fmt0(o.npp*1e9/shares):`<span class="down">적자</span>`):"";
       if(o.yr&&shares) tip=`${lab(o)} 지배주주 순이익 ${fmt(o.npp*10,0)}억 ÷ 주식수 ${fmt0(shares)}주 (시총 ÷ 주가)`; }
@@ -10329,7 +10351,7 @@ window.addEventListener("resize",()=>{
       const codes=String(it.hs||"").split("+").filter(Boolean);
       hsEl.innerHTML = codes.length
         ? `HS ${codes.map(x=>`<code>${x}</code>`).join(" + ")}`
-          + (it.region?` · 제조지 기준`:"")
+          + (it.region?(it.flow==="imp"?` · 수입 · 납세의무자 주소지 기준`:` · 제조지 기준`):"")
           + (it.note?`<br><span style="opacity:.85">${it.note}</span>`:"")
         : (it.note||"");
     }
@@ -10400,16 +10422,16 @@ window.addEventListener("resize",()=>{
     // 테이블
     makeTable(document.getElementById("tradeTable"),[
       {key:"L",label:period==="m"?"월":"분기",l:true,render:r=>r.L},
-      {key:"v",label:"수출액(백만달러)",render:r=>r.v==null?"—":fmt(r.v,1)},
+      {key:"v",label:it.flow==="imp"?"수입액(백만달러)":"수출액(백만달러)",render:r=>r.v==null?"—":fmt(r.v,1)},
       {key:"y",label:"YoY",render:r=>r.y==null?"—":`<span class="${cls(r.y)}">${sign(r.y,1)}%</span>`},
     ], labels.map((L,i)=>({L,v:shown[i]||null,y:yoy[i]})), {key:"L",dir:-1});
     const eu9=(TRADE.items[itemIdx].byCountry.find(c=>c.code==="EU9")||{});
     const regionItem=TRADE.items[itemIdx].region;
     document.getElementById("tradeNote").innerHTML=
-      `단위 백만달러(FOB 신고금액). YoY는 ${period==="m"?"전년 동월":"전년 동분기"} 대비, `+
+      `단위 백만달러(${TRADE.items[itemIdx].flow==="imp"?"수입 과세가격 · CIF":"FOB 신고금액"}). YoY는 ${period==="m"?"전년 동월":"전년 동분기"} 대비, `+
       `<b>축 -60~+180% 고정</b>(비교 일관성 · 범위 밖은 ▲▼로 표시). `+
       (regionItem
-        ? `제조장소 우편번호 기준 지역 집계(${TRADE.items[itemIdx].byCountry[0].name}) — 국가 구분 없음. `
+        ? `${TRADE.items[itemIdx].flow==="imp"?"납세의무자 주소지(수입한 회사 본사)":"제조장소 우편번호"} 기준 지역 집계(${TRADE.items[itemIdx].byCountry[0].name}) — 국가 구분 없음. `
         : `유럽 9개국은 ${eu9.members?.join("·")||"영국·프랑스·독일·네덜란드·폴란드·이탈리아·스페인·스웨덴·벨기에"} 합계. `)+
       `수집 ${TRADE.asOf}`;
   }

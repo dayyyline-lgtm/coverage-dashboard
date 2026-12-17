@@ -106,6 +106,20 @@ REGION_ITEMS = [
      "note": "에스엠(성수 본사) 실물 음반(852349) 수출 — 성동구 다른 회사도 섞인다. 에스엠 음반 매출과 분기 상관 0.82(25.1~26.3), 크기는 음반 매출의 1/10 안팎."},
     {"label": "음반(마포)", "hs": ["852349"], "sidoCd": "11", "sgg": "마포",
      "note": "와이지엔터(합정 본사·YG PLUS) 실물 음반(852349) 수출 — 마포 다른 레이블도 섞인다. YG 상제품 매출과 분기 상관 0.77(24.1~26.3)."},
+    # ── 2026-12-17 수입 프록시 — 대원미디어 (사용자 "이거 기반으로 대시보드 대원미디어에 붙여줘야") ────────────────
+    #   수입의 지역은 「납세의무자 주소지」다(수출은 제조장소) — 수입한 회사 본사 시군구로 잡힌다.
+    #   용산 = 대원미디어 본사(한강대로23길) · 중구 = 한국닌텐도(통일로 AIA타워 · 대원이 총판으로 받는 물량) · 반다이남코코리아(서소문로).
+    #   검산(분기 · 2023Q1~2026Q3): 용산 950300 ↔ 대원 IR Shop+카드 상관 0.93 · 10단위 9503.00-2130(사람형 피규어 · K-stat) ↔ Shop 0.97 ·
+    #   중구 950450+950490 ↔ IR 닌텐도 0.73(YoY 는 1분기 선행 0.89). 용산엔 하이브(한강대로 42)도 있어 아티스트 인형이 조금 섞일 수 있다.
+    #   Shop 매출 추정은 지금 수입 모델(일본 완구 선행 + 중국 피규어)이 실전 검정에서 더 낫다(평균 오차 2.95 vs 용산 단독 3.11 십억) — 용산은 확인 지표로 둔다.
+    {"label": "캐릭터 완구 수입(용산)", "hs": ["950300"], "sidoCd": "11", "sgg": "용산", "flow": "imp",
+     "note": "대원미디어(용산 본사) 완구(9503) 수입 — 이치방쿠지 경품·피규어·봉제·캡슐토이 등 Shop~유통 상품. 수입은 납세의무자 주소지 기준이라 본사 구로 잡힌다. "
+             "IR Shop+카드 매출과 분기 상관 0.93(23.1~26.3). 같은 구의 하이브 등 다른 회사 물량이 조금 섞인다."},
+    {"label": "게임기·게임카드 수입(중구)", "hs": ["950450", "950490"], "sidoCd": "11", "sgg": "중구", "flow": "imp",
+     "note": "한국닌텐도(중구 본사) 게임기(9504.50 · 스위치 본체)+기타 게임용구·부속(9504.90 · 게임카드 추정) 수입 — 대원이 총판으로 받는 닌텐도 물량의 앞단. "
+             "중구가 전국 게임기 수입의 약 70%. IR 닌텐도 매출과 분기 상관 0.73 · 전년비는 한 분기 선행 0.89."},
+    {"label": "완구 수입(중구 · 반다이)", "hs": ["950300"], "sidoCd": "11", "sgg": "중구", "flow": "imp",
+     "note": "반다이남코코리아(중구 서소문로) 완구(9503) 수입 — 캡슐토이·건프라·다마고치. 대원 하비 유통의 경쟁이자 국내 하비 시장 온도계(2026 1~11월 +58%)."},
 ]
 # 지역 프록시 → 종목 · 같은 HS 의 전국 계열(비중 계산용). 화면(트렌드 탭)이 이걸로 종목에 붙인다.
 #   여기 한 곳에만 둔다 — 화면에 사전을 또 두면 갈라진다.
@@ -128,6 +142,9 @@ REGION_META = {
     "궐련(대전 대덕·영주·광주 북구)": {"stock": "KT&G", "natl": "궐련"},
     "음반(성동)":               {"stock": "에스엠",     "natl": None},
     "음반(마포)":               {"stock": "와이지엔터", "natl": None},
+    "캐릭터 완구 수입(용산)":    {"stock": "대원미디어", "natl": None},
+    "게임기·게임카드 수입(중구)": {"stock": "대원미디어", "natl": None},
+    "완구 수입(중구 · 반다이)":  {"stock": "대원미디어", "natl": None},
 }
 
 try:
@@ -320,7 +337,7 @@ def windows(months):
 
 
 FAILED = set()          # 끝내 못 받은 조각 — 'n:접두어' / 's:HS:시도'. 그 조각을 쓰는 품목은 지난 값을 그대로 둔다
-_SGG = {}               # (HS, 시도, 해) -> [(월, 시군구 이름, HS, 달러)]
+_SGG = {}               # (HS, 시도, 해) -> [(월, 시군구 이름, HS, 수출 달러, 수입 달러)]
 
 
 def _sgg_rows(key):
@@ -347,9 +364,14 @@ def _sgg_rows(key):
         ym = g("priodTitle").replace(".", "")          # 2024.05 -> 202405
         if re.fullmatch(r"\d{6}", ym):
             try:
-                rows.append((ym, g("sggNm"), g("hsSgn"), float(g("expUsdAmt").replace(",", "")) * 1000))   # 천달러->달러
+                ex = float(g("expUsdAmt").replace(",", "")) * 1000            # 천달러->달러
             except ValueError:
-                pass
+                continue
+            try:                                                            # 수입(과세가격 미화 · 납세의무자 주소지 기준) — 2026-12-17 대원미디어 용산·중구
+                im = float((g("impUsdAmt") or g("impDlr")).replace(",", "")) * 1000
+            except ValueError:
+                im = None
+            rows.append((ym, g("sggNm"), g("hsSgn"), ex, im))
     return rows
 
 
@@ -370,13 +392,13 @@ def prefetch_sigungu(months):
     print(f"  시군구 {len(keys)}건 {time.time() - t0:.0f}초" + (f" · 실패 {len(FAILED)}" if FAILED else ""))
 
 
-def fetch_sigungu_series(hs_list, sido_cd, sgg, months):
+def fetch_sigungu_series(hs_list, sido_cd, sgg, months, flow="exp"):
     """시군구 월별 수출액(달러) 시계열을 months 축에 맞춰 반환. 시군구 API는 6자리 HS·월별(priodTitle) 응답.
        hs_list 의 여러 세부코드를 합산한다.
        sido_cd 가 목록이면(행정구역 개편으로 코드가 바뀐 곳) 코드마다 불러 달마다 큰 값을 쓴다 —
        옛·새 코드가 같은 달을 같이 주면 같은 값이라 겹쳐 더하지 않는다. sgg="" 는 그 시도 전체(세종)."""
     if isinstance(sido_cd, (list, tuple)):
-        parts = [fetch_sigungu_series(hs_list, c, sgg, months) for c in sido_cd]
+        parts = [fetch_sigungu_series(hs_list, c, sgg, months, flow) for c in sido_cd]
         return [None if all(p[i] is None for p in parts) else max(p[i] or 0 for p in parts)
                 for i in range(len(months))]
     ym2v = {}
@@ -385,7 +407,10 @@ def fetch_sigungu_series(hs_list, sido_cd, sgg, months):
             key = (hs, sido_cd, y)
             if key not in _SGG:
                 _SGG[key] = _sgg_rows(key)
-            for ym, nm, h, v in _SGG[key]:
+            for ym, nm, h, ve, vi in _SGG[key]:
+                v = vi if flow == "imp" else ve
+                if v is None:
+                    continue
                 if sgg in nm and h.startswith(hs):
                     ym2v[ym] = ym2v.get(ym, 0.0) + v
     return [round(ym2v[m], 1) if m in ym2v else None for m in months]
@@ -511,7 +536,8 @@ def main():
     for ri in REGION_ITEMS:
         # 공장이 여러 곳인 회사(2026-10-24 · 삼양 원주·밀양·익산 등)는 areas 로 합산한다
         areas = ri.get("areas") or [{"sidoCd": ri["sidoCd"], "sgg": ri["sgg"]}]
-        parts = [fetch_sigungu_series(ri["hs"], a["sidoCd"], a["sgg"], months) for a in areas]
+        flow = ri.get("flow", "exp")            # "imp" = 수입(납세의무자 주소지) — 값은 화면 호환을 위해 같은 exp 칸에 싣고 item.flow 로 가른다
+        parts = [fetch_sigungu_series(ri["hs"], a["sidoCd"], a["sgg"], months, flow) for a in areas]
         for a, p in zip(areas, parts):        # 한 곳이 통째로 비면 합계가 조용히 줄어든다 — 이름이 바뀐 시군구를 의심할 것
             if all(v is None for v in p):
                 print(f"  ⚠ {ri['label']} · {a['sidoCd']} '{a['sgg']}' 24개월 전부 없음 — 시도 코드·시군구 이름 확인")
@@ -526,9 +552,14 @@ def main():
         last = next((v for v in reversed(exp) if v), None)
         print(f"  {ri['label']:<20} {ri['sgg']} 최근 {last/1e6 if last else 0:,.1f} 백만달러")
         meta = REGION_META.get(ri["label"], {})
-        out["items"].append({"hs": ri["hs"], "label": ri["label"], "note": ri["note"],
-                             "region": True, "stock": meta.get("stock"), "natl": meta.get("natl"),
-                             "byCountry": [{"code": "", "name": ri["sgg"], "exp": exp}]})
+        entry = {"hs": ri["hs"], "label": ri["label"], "note": ri["note"],
+                 "region": True, "stock": meta.get("stock"), "natl": meta.get("natl"),
+                 "byCountry": [{"code": "", "name": ri["sgg"], "exp": exp}]}
+        if flow == "imp":
+            entry["flow"] = "imp"
+            if all(v is None for v in exp):          # 필드 이름이 다르면 조용히 0 이 된다 — 사유를 남긴다
+                note_health("수출입", f"{ri['label']} 수입 값이 전부 비었다 — 시군구 API 의 수입 필드 이름 확인(impUsdAmt)")
+        out["items"].append(entry)
 
     # 못 받은 조각을 쓰는 품목은 지난 값을 그대로 둔다 — 일부만 더한 값은 급락처럼 보인다(2026-12-16)
     if FAILED and old_trade:
