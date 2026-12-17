@@ -2532,7 +2532,7 @@ const topicsOf0=n=>{
         note+=` · ${mm(ym)} 잠정 ${usd(v)}`+(y?`(전년동월비 ${(v/y-1)*100>=0?"+":""}${((v/y-1)*100).toFixed(0)}%)`:""); });
     }
     const isImp=it.flow==="imp";                            // 2026-12-17 수입 프록시(대원미디어 용산·중구) — 이름·설명만 다르고 그리는 법은 같다
-    const name=isImp?it.label:`${it.label} 수출`;
+    const name=(isImp||/수출/.test(it.label))?it.label:`${it.label} 수출`;   // '정관장 수출(부여)'처럼 이름에 이미 있으면 안 붙인다
     TREND.groups[name]={
       products, productsGoogle:products, months:MM.map(mm), estMask:est, estLab:"관세청 잠정치(확정 15일경)",
       naver:ser, google:ser, rawSer:raw, only:"naver", freq:"month", selfNorm:true,
