@@ -1,10 +1,13 @@
-/* 수출 잠정치 수집기 — Epic Finance(bigfinance.co.kr) 크롬 탭에서 실행 (2026-12-01)
+/* 수출 잠정치 수집기 — Epic Finance(bigfinance.co.kr) 크롬 탭에서 실행 (2026-12-01 · 부분월 2026-12-17)
    로그인된 bigfinance.co.kr 탭에서 이 파일 내용을 javascript_tool 로 붙여 넣고:
-     await __EP.run("202612")      // 대상 월(완월 잠정 = 다음 달 1일 낮부터)
-     __EP.chunk(0), __EP.chunk(1) … // 결과 JSON 을 900자씩(도구 출력이 1천 자에서 잘린다)
-   받은 조각을 이어 붙여 파일로 → python3 prelim_epic.py --dump <파일>
+     await __EP.run("202611")                // 완월(다음 달 1일 낮부터) — 그룹 20 + 세부 품목 + 지역 22
+     await __EP.run("202612", 10, "202611")  // 1~10일 누계(11일부터) · 20 = 1~20일(21일부터) · 셋째 = 검산할 확정 달(TRADE 마지막 달)
+     __EP.chunk(0), __EP.chunk(1) …          // 결과 JSON 을 900자씩(도구 출력이 1천 자에서 잘린다)
+   받은 조각을 이어 붙여 파일로 → python3 prelim_epic.py --dump <파일>   (무엇을 돌릴지는 python3 prelim_epic.py --plan)
    ⚠ 커스텀 그룹은 미래에셋 공용 계정의 것이다 — 이 스크립트는 읽기만 한다(그룹을 만들거나 지우지 않는다).
-   ⚠ 값은 달러 원값 · 그룹 차트는 순별 누계(10·20·말일) — 대상 월 '말일' 점만 쓴다(1~20일 누적은 완월이 아니다). */
+   ⚠ 값은 달러 원값. 그룹 차트는 순별 누계(10·20·말일)라 부분월은 그룹·세부 품목만 된다 —
+     지역(시군구)은 Epic 이 '지역별 월 잠정수출'(월말 점)만 줘서 부분월 회차는 지역을 건너뛴다(2026-12-17 확인).
+   값 배열 = [대상 기간, 검산 달 말일] · 부분월이면 셋째에 작년 같은 기간(1~10일·1~20일) — 화면이 같은 기간끼리 전년비를 낸다. */
 (function(){
   // 대시보드 TRADE.items label → Epic 커스텀 그룹 id(여럿이면 합). 2026-12-01 26.10 확정치와 ±0.8% 안 확인.
   const G={"화장품 전체":[1372],"기초":[1622],"라면":[2353],"가공유":[3156],"케이크":[8679],
@@ -34,17 +37,22 @@
   const j=u=>fetch(u,{credentials:"include"}).then(r=>{ if(!r.ok) throw new Error(r.status+" "+u); return r.json(); });
   const mEnd=ym=>{ const y=+ym.slice(0,4), m=+ym.slice(4); return ym+String(new Date(y,m,0).getDate()).padStart(2,"0"); };
   const prevYm=ym=>{ let y=+ym.slice(0,4), m=+ym.slice(4)-1; if(!m){m=12;y--;} return y+String(m).padStart(2,"0"); };
-  const out={v:1,at:new Date().toISOString(),ym:null,prev:null,g:{},r:{},ind:{},miss:[]};
+  const lyYm=ym=>String(+ym.slice(0,4)-1)+ym.slice(4);
+  const out={v:2,at:new Date().toISOString(),ym:null,prev:null,d:null,g:{},r:{},ind:{},miss:[],note:null};
   window.__EP={out,
-    async run(ym){
-      out.ym=ym; out.prev=prevYm(ym); const e1=mEnd(ym), e0=mEnd(out.prev);
+    async run(ym, day, chk){
+      day=day?+day:null; if(day&&day!==10&&day!==20) throw new Error("day 는 10·20 만 (완월은 비워 둔다)");
+      Object.assign(out,{at:new Date().toISOString(),g:{},r:{},ind:{},miss:[],note:null});   // 같은 탭에서 두 번 돌려도 앞 회차 값이 안 섞이게
+      out.ym=ym; out.d=day; out.prev=chk||prevYm(ym);
+      const dd=x=>x+String(day).padStart(2,"0");
+      const e1=day?dd(ym):mEnd(ym), e0=mEnd(out.prev), eL=day?dd(lyYm(ym)):null;
       const ids=[...new Set(Object.values(G).flat())], cache={};
       for(const id of ids){ cache[id]={};
         for(const c of CC.concat(id===8679?["CA"]:[])){
           try{ const r=await j(`/api/launch-data/trade/custom/groups/${id}/dollar/chart?countryCode=${c}`);
             const a=Array.isArray(r.chartData)?r.chartData:(Array.isArray(r)?r:[]);
             const at=d=>{ const p=a.find(x=>String(x[0])===d); return p?p[1]:null; };
-            cache[id][c||"T"]=[at(e1),at(e0)];
+            cache[id][c||"T"]=day?[at(e1),at(e0),at(eL)]:[at(e1),at(e0)];
           }catch(err){ out.miss.push(`g${id}/${c}: ${err.message}`); }
           await wait(120);
         }
@@ -53,13 +61,14 @@
         for(const c of CC.concat(lab==="케이크"?["CA"]:[])){ const k=c||"T";
           const rows=gs.map(id=>cache[id][k]); if(rows.some(x=>!x)) continue;
           const s=i=>rows.every(x=>x[i]==null)?null:rows.reduce((t,x)=>t+(x[i]||0),0);
-          o[k]=[s(0),s(1)];
+          o[k]=day?[s(0),s(1),s(2)]:[s(0),s(1)];
         }
         out.g[lab]=o;
       }
       // 지역: 시군구마다 따로 불러 더한다(addressCodes 여러 개를 한 번에 주면 합치는지 확인 안 됨)
       const addr={};
-      for(const [lab,hs,areas] of R){ let cur=0,prv=0,nC=0,nP=0;
+      if(day) out.note="부분월 — 지역(시군구)은 Epic 이 월 잠정만 줘서 건너뜀";
+      else for(const [lab,hs,areas] of R){ let cur=0,prv=0,nC=0,nP=0;
         for(const h of hs){
           if(!addr[h]){ try{ addr[h]=await j(`/api/launch-data/trade/hscodes/addresses?hsCode=${h}`); }catch(err){ addr[h]=[]; out.miss.push(`addr ${h}: ${err.message}`); } }
           for(const ar of areas){
@@ -81,7 +90,9 @@
         const h0=(r.headers||[])[0]||"", want=`${e1.slice(0,4)}.${e1.slice(4,6)}.${e1.slice(6)}`;
         if(h0!==want) out.miss.push(`industries 머리 ${h0} ≠ ${want}`);
         else for(const ind of r.values||[]) for(const row of ind.dataRows||[])
-          if(row.productName==="화장품: 기타 화장품류") out.ind["기타 화장품류"]=[row.values[0],row.values[3]];
+          if(row.productName==="화장품: 기타 화장품류")
+            out.ind["기타 화장품류"]=day?[row.values[0],null,row.values[1]]   // 머리 = [이번, 작년 같은 기간, YoY, 전월 같은 기간 …]
+              :[row.values[0], out.prev===prevYm(ym)?row.values[3]:null];
       }catch(err){ out.miss.push(`industries: ${err.message}`); }
       out.json=null; const s=JSON.stringify({...out,json:undefined});
       window.__EPs=s; return `완료 · ${s.length}자 · ${Math.ceil(s.length/900)}조각 · 누락 ${out.miss.length}`;
