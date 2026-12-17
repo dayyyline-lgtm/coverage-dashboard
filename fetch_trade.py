@@ -377,6 +377,7 @@ def windows(months):
 
 FAILED = set()          # 끝내 못 받은 조각 — 'n:접두어' / 's:HS:시도'. 그 조각을 쓰는 품목은 지난 값을 그대로 둔다
 _SGG = {}               # (HS, 시도, 해) -> [(월, 시군구 이름, HS, 수출 달러, 수입 달러)]
+_SGG_FAIL = set()       # 이번 실행에서 못 받은 (HS, 시도, 해) — 동시 받기가 끝난 뒤 하나씩 다시 받는다
 
 
 def _sgg_rows(key):
@@ -396,7 +397,9 @@ def _sgg_rows(key):
     else:
         print(f"  시군구 시도 {sido} HS {hs} {y} 실패(3회): {str(err)[:50]}")
         FAILED.add(f"s:{hs}:{sido}")
+        _SGG_FAIL.add(key)
         return []
+    _SGG_FAIL.discard(key)
     rows = []
     for it in root.iter("item"):
         g = lambda t: (it.findtext(t) or "").strip()
@@ -428,7 +431,19 @@ def prefetch_sigungu(months):
     with ThreadPoolExecutor(4) as ex:
         for k, rows in zip(sorted(keys), ex.map(_sgg_rows, sorted(keys))):
             _SGG[k] = rows
-    print(f"  시군구 {len(keys)}건 {time.time() - t0:.0f}초" + (f" · 실패 {len(FAILED)}" if FAILED else ""))
+    print(f"  시군구 {len(keys)}건 {time.time() - t0:.0f}초" + (f" · 실패 {len(_SGG_FAIL)}" if _SGG_FAIL else ""), flush=True)
+    # 동시에 4개씩 부르면 API 가 연결을 끊는 일이 잦다(12/17 153건 중 12건 'Remote end closed connection').
+    # 끝난 뒤 못 받은 것만 하나씩, 간격을 두고 다시 받는다 — 그래도 못 받은 (HS, 시도)만 '지난 값 유지'로 남긴다.
+    if _SGG_FAIL:
+        n0, t1 = len(_SGG_FAIL), time.time()
+        time.sleep(5)
+        for k in sorted(_SGG_FAIL):
+            _SGG[k] = _sgg_rows(k)
+            time.sleep(1.5)
+        still = {f"s:{h}:{sd}" for h, sd, _ in _SGG_FAIL}
+        for f in [f for f in FAILED if f.startswith("s:") and f not in still]:
+            FAILED.discard(f)
+        print(f"  시군구 다시 받기 {n0}건 {time.time() - t1:.0f}초 → 남은 실패 {len(_SGG_FAIL)}", flush=True)
 
 
 def fetch_sigungu_series(hs_list, sido_cd, sgg, months, flow="exp"):
