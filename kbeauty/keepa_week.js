@@ -19,6 +19,7 @@
      - 고침: setDomain 이 버튼과 localStorage 를 둘 다 맞춘다 · 질의 넣기 전마다 localStorage 를 본다(어긋나면 되돌리고 W.dflip +1) ·
        표 첫 줄이 다른 나라면 4분 기다리지 않고 바로 되돌려 다시 넣는다(최대 3번) · 쪽을 채우다 다른 나라 줄이 보이면 그 질의를 처음부터 다시(최대 2번).
        다른 탭이 domain 을 쓰면 storage 이벤트로 바로 되돌린다(W.dlog 에 남김).
+     - 같은 날: 덜 찬 쪽이 있어도 나라 전체에서 빠진 줄이 max(5, A+B 의 0.5%) 이하면 '불완전'으로 버리지 않는다(Keepa 줄 수가 실제보다 1~2줄 많은 쪽 때문에 나라 하나를 통째로 버렸다).
    v7 (2026-12-04 · 사용자 "진코스텍 SKU만 모아서 진코스텍(추정)으로 · 국면 탭에도"):
      - 미국 묶음이 끝나면 질의 C 하나 더 — 제조사 칸 = Jincostech(phase_keepa.js KBPH_QUERY_JC · 12/04 실측 46개 · 한도 0.2% 안팎).
      - C 로만 받은 상품(바구니 밖 브랜드 · 배지·순위 조건 밖)은 국면 미국 계산(KBPH.fromObjs 셋째 인자)에만 넘긴다 — KBCH·브랜드 합에는 안 들어간다.
@@ -182,7 +183,7 @@
         if (W.spent + exp[d] > budget) { W.log.push(MK[d] + ' 건너뜀(예산 ' + Math.round(budget - W.spent) + ' < 예상 ' + exp[d] + ')'); W.use[MK[d]] = {skip: 1}; continue; }
         if (!(await setDomain(d))) { W.log.push(MK[d] + ' domain-fail'); W.use[MK[d]] = {fail: 'domain'}; continue; }
         // 묶음마다 A·B. 뒤 묶음(작은 브랜드)은 그 나라에 상품이 없어 0개일 수 있다 — 0 이 '실패'인지는 첫 묶음과 나라 합계로만 본다.
-        const a = {n: 0, short: 0}, b = {n: 0, short: 0}; let first = null, fail = 0;
+        const a = {n: 0, short: 0}, b = {n: 0, short: 0}; let first = null, fail = 0; const miss0 = W.miss || 0;
         for (let ci = 0; ci < W.chunks.length; ci++) {
           const ch = W.chunks[ci], want = low(ch), tg = W.chunks.length > 1 ? (ci + 1) + '/' + W.chunks.length : '';
           const base = {productType: {values: ['0'], filterType: 'set'}, brand: {filterType: 'autocomplete', filter: ch.join('###'), type: 'isOneOf'}};
@@ -207,10 +208,13 @@
         }
         const M = W.rows[d] || {}, all = Object.values(M), sec = Math.round((Date.now() - t0) / 1000);
         W.spent += a.n + b.n + (d === 1 ? Math.max(0, W.jc || 0) : 0);
-        const bad = fail || first.a <= 0 || first.b <= 0 || a.n <= 0 || b.n <= 0 || a.short || b.short;
+        // v9: 덜 찬 쪽이 있어도 빠진 줄이 몇 개뿐이면 받은 것으로 본다 — Keepa 가 줄 수를 실제보다 1~2줄 많게 세는 쪽이 있다(12/13 캐나다 2줄 · 12/17 이탈리아 B 3쪽 5줄).
+        //   빠진 줄 ≤ max(5, A+B 의 0.5%) 면 통과(그 줄은 계산에서 빠진다 — 브랜드 합 0.5% 안쪽). 그보다 많으면 예전처럼 '불완전'.
+        const missC = (W.miss || 0) - miss0, missOk = missC <= Math.max(5, 0.005 * (a.n + b.n));
+        const bad = fail || first.a <= 0 || first.b <= 0 || a.n <= 0 || b.n <= 0 || ((a.short || b.short) && !missOk);
         if (bad) W.bad[d] = 1;
         W.use[MK[d]] = {a: a.n, b: b.n, u: all.length, s: sec, bad: bad ? 1 : 0};
-        W.log.push(MK[d] + ' A ' + a.n + ' B ' + b.n + ' 합 ' + all.length + ' (B만 ' + all.filter(e => !e.a).length + ') ' + sec + 's' + (bad ? ' 불완전' : ''));
+        W.log.push(MK[d] + ' A ' + a.n + ' B ' + b.n + ' 합 ' + all.length + ' (B만 ' + all.filter(e => !e.a).length + ') ' + sec + 's' + (missC ? ' 빠진 줄 ' + missC : '') + (bad ? ' 불완전' : ''));
         for (const r of [a, b]) zeros = r.n <= 0 ? zeros + 1 : 0;   // 질의 연속 0개 수(나라를 넘어 이어 센다)
         if (zeros >= 2) { W.log.push('멈춤 — 두 질의 연속 0개(한도 소진 의심)'); break; }
         await sleep(1500);
