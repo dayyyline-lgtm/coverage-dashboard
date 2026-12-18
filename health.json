@@ -1,14 +1,14 @@
 {
  "네이버 쇼핑인사이트": {
-  "t": "2026-12-18 05:35",
+  "t": "2026-12-19 06:00",
   "msg": "인증 실패(쇼핑인사이트 권한 없음) legacy 401 {\"errorMessage\":\"Scope Status Invalid : Authentication failed. (인증에 실"
  },
  "B/L 선적": {
   "t": "2026-12-18 10:45",
   "msg": " · company/samyang-america: HTTPError HTTP Error 403: Forbidden; company/nongshim-america: HTTPError HTTP Error 403: Forbidden; supplier/nongshim: HTTPError HTTP Error 403: Forbidden (종료코드 1)"
  },
- "채용공고": {
-  "t": "2026-12-18 05:44",
-  "msg": "56/56 실패: 에이피알: HTTP Error 404: Not Found (종료코드 1)"
+ "게임머니": {
+  "t": "2026-12-19 05:53",
+  "msg": "전부 실패: 제우스:오만의신 HTTPError HTTP Error 403: Forbidden; 아이온2 HTTPError HTTP Error 403: Forbidden; 리니지M HTTPError HTTP Error 403: F (종료코드 1)"
  }
 }
