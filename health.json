@@ -3,10 +3,6 @@
   "t": "2026-12-18 05:35",
   "msg": "인증 실패(쇼핑인사이트 권한 없음) legacy 401 {\"errorMessage\":\"Scope Status Invalid : Authentication failed. (인증에 실"
  },
- "아마존 세부 카테고리(PC)": {
-  "t": "2026-12-18 08:30",
-  "msg": "[세부 카테고리] 막힌 뒤 쉬는 중 — 2026-12-18T08:30 까지"
- },
  "B/L 선적": {
   "t": "2026-12-18 10:45",
   "msg": " · company/samyang-america: HTTPError HTTP Error 403: Forbidden; company/nongshim-america: HTTPError HTTP Error 403: Forbidden; supplier/nongshim: HTTPError HTTP Error 403: Forbidden (종료코드 1)"
