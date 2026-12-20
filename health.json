@@ -6,5 +6,9 @@
  "B/L 선적": {
   "t": "2026-12-19 10:40",
   "msg": " · company/samyang-america: HTTPError HTTP Error 403: Forbidden; company/nongshim-america: HTTPError HTTP Error 403: Forbidden; supplier/nongshim: HTTPError HTTP Error 403: Forbidden (종료코드 1)"
+ },
+ "수출입": {
+  "t": "2026-12-20 09:03",
+  "msg": "1조각 실패 — 지난 값 유지: 화장품(송파)"
  }
 }
