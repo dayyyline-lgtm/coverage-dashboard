@@ -10,5 +10,9 @@
  "수출입": {
   "t": "2026-12-20 09:03",
   "msg": "1조각 실패 — 지난 값 유지: 화장품(송파)"
+ },
+ "문체부 방한관광 보도자료": {
+  "t": "2026-12-20 16:57",
+  "msg": "게시판을 못 엶: RuntimeError: pressList.jsp: URLError: <urlopen error timed out>"
  }
 }
