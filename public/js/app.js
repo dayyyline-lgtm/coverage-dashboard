@@ -12811,9 +12811,14 @@ function KBB(){
     let rw=all?(U0.rw&&rwT0?U0.rw.map(a=>a.slice()):null):(rwT0?Array.from({length:7},()=>Array(9).fill(0)):null);
     haveW.forEach(m=>{ const x=M[m].b[k]; if(rw&&x.rw) rw=rw.map((a,i)=>a.map((y,j)=>y+((x.rw[i]||[])[j]||0))); else rw=null;
       if(r30&&x.r30) r30=r30.map((y,i)=>y+(x.r30[i]||0)); else r30=null; });
+    // 미용기기 몫(2026-12-20 · dv = 브랜드 u·v 안의 기기 부분) — 기기 자료가 있는 나라만 더하고 어느 나라가 들어갔는지 dvm 에 적는다
+    //   tu·tv = 기기 자료가 있는 나라들만의 브랜드 합 — 기기 몫(%)은 이것을 분모로(기기 자료가 아직 미국뿐인데 8개국 합으로 나누면 몫이 작게 보인다)
+    let dv=all&&U0.dv?{u:U0.dv.u.slice(), v:U0.dv.v.slice(), n:U0.dv.n||0, tu:U0.u.slice(), tv:(U0.v||Z()).slice()}:null; const dvm=all&&U0.dv?["us"]:[];
     have.forEach(m=>{ const x=M[m].b[k], c=M[m].cur; nsku+=x.n;
-      for(let j=0;j<n;j++){ u[j]+=x.u[j]||0; const ym=KBPH.months[j]; v[j]+=(x.v[j]||0)*(kbFx(c,ym)||0)/(kbFx("USD",ym)||1); } });
-    const U=KBPH.b[k]||(KBPH.meta||{})[k]||{ko:k}; b[k]={ko:U.ko, co:U.co, sup:U.sup, op:U.op, u, v, nsku, mks:all?["us"].concat(have):have, ...(r30?{r30}:{}), ...(rw?{rw}:{})};
+      for(let j=0;j<n;j++){ u[j]+=x.u[j]||0; const ym=KBPH.months[j]; v[j]+=(x.v[j]||0)*(kbFx(c,ym)||0)/(kbFx("USD",ym)||1); }
+      if(x.dv){ dv=dv||{u:Z(), v:Z(), n:0, tu:Z(), tv:Z()}; dvm.push(m); dv.n+=x.dv.n||0;
+        for(let j=0;j<n;j++){ const ym=KBPH.months[j], r=(kbFx(c,ym)||0)/(kbFx("USD",ym)||1); dv.u[j]+=x.dv.u[j]||0; dv.v[j]+=(x.dv.v[j]||0)*r; dv.tu[j]+=x.u[j]||0; dv.tv[j]+=(x.v[j]||0)*r; } } });
+    const U=KBPH.b[k]||(KBPH.meta||{})[k]||{ko:k}; b[k]={ko:U.ko, co:U.co, sup:U.sup, op:U.op, u, v, nsku, mks:all?["us"].concat(have):have, ...(r30?{r30}:{}), ...(rw?{rw}:{}), ...(dv?{dv:{...dv, mks:dvm}}:{})};
   });
   const nm_=m=>(COS_MK.find(x=>x[0]===m)||[0,m])[1];
   const v={...KBPH, b, tt:ttFor(cosMk), rw:rwT0&&Object.values(b).some(x=>x.rw)?{t:rwT0, s:(KBPH.rw||{}).s||14}:null, mkLab:all?"전 지역":cosMkLab(), mks:all?["us"].concat(ms):ms, rwOut, src:`Keepa Product Finder · 아마존 ${(all?["us"].concat(ms):ms).map(nm_).join("·")}`};
@@ -12839,7 +12844,9 @@ function KBV(){
   // 앞 모아보기가 이미 가져간 멤버는 빼고(겹쳐 두 번 더하지 않게) · 두 채널을 합쳐 멤버가 둘 이상이면 채널마다 있는 멤버만 더한다(한 채널에 하나뿐이면 그 브랜드가 합 이름을 단다)
   on.forEach(g=>{ const all=cosGrpMem(g), am=all.filter(k=>k in b), mem=all.filter(k=>k in b||(tb&&k in tb)); if(mem.length<2) return;
     gm[g.k]={ko:g.k, co:g.co, op:g.op||"", sup:"", mem, grp:g.id};
-    if(am.length) b=merge(b, am, g.k, ()=>({...gm[g.k], u:add(am.map(k=>P.b[k].u)), v:am.every(k=>P.b[k].v)?add(am.map(k=>P.b[k].v)):undefined, r30:am.every(k=>P.b[k].r30)?add(am.map(k=>P.b[k].r30)):undefined, rw:add2(am.map(k=>P.b[k].rw))}));
+    if(am.length) b=merge(b, am, g.k, ()=>{ const dm=am.filter(k=>P.b[k].dv);   // 미용기기 몫(2026-12-20) — 기기가 있는 멤버만 더한다
+      return {...gm[g.k], u:add(am.map(k=>P.b[k].u)), v:am.every(k=>P.b[k].v)?add(am.map(k=>P.b[k].v)):undefined, r30:am.every(k=>P.b[k].r30)?add(am.map(k=>P.b[k].r30)):undefined, rw:add2(am.map(k=>P.b[k].rw)),
+        ...(dm.length?{dv:{u:add(dm.map(k=>P.b[k].dv.u)), v:add(dm.map(k=>P.b[k].dv.v)), tu:add(dm.map(k=>P.b[k].dv.tu||P.b[k].u)), tv:add(dm.map(k=>P.b[k].dv.tv||P.b[k].v)), n:dm.reduce((t,k)=>t+(P.b[k].dv.n||0),0), mks:[...new Set([].concat(...dm.map(k=>P.b[k].dv.mks||["us"])))], mem:dm}}:{})}; });
     if(tb){ const tm=mem.filter(k=>tb[k]);
       if(tm.length) tb=merge(tb, tm, g.k, ()=>{ const B=tm.map(k=>P.tt.b[k]);
         return {n:[].concat(...B.map(x=>x.n||[])), u:add(B.map(x=>x.u)), v:add(B.map(x=>x.v)), mu:add(B.map(x=>x.mu)), mv:add(B.map(x=>x.mv)), r30:B.every(x=>x.r30)?add(B.map(x=>x.r30)):undefined, rw:add2(B.map(x=>x.rw)), fx:B.reduce((t,x)=>t+(+x.fx||0),0), mem:tm}; }); } });
@@ -13142,7 +13149,7 @@ function renderCosPhase(){
       <div class="cp-bar" style="margin-top:8px"><div class="seg">${[["u","판매량"],["krw","판매액(억원)"]].map(([v,t])=>`<button data-cvu="${v}" class="${cosVU===v?"active":""}">${t}</button>`).join("")}</div></div>
       <div class="asd-duo" style="margin-top:6px"><div class="chart-box"><div class="asd-h">${attr(R.ko)} · 아마존 ${cosVU==="u"?"판매량":"판매액"} · 같은 달 3개년<span class="sub">Keepa · ${cosVU==="u"?"판매량(배지 · 순위로 구간 보정)":"판매량 × 그달 가격 · 원화 = 그달 평균 환율"} · % = YoY</span></div><div id="cpA"></div></div>
         ${CT?`<div class="chart-box"><div class="asd-h">${attr(R.ko)} · 틱톡샵 ${cosVU==="u"?"판매량":"판매액"} · 월별<span class="sub">FastMoss · ${KBV().tt.start.slice(5).replace("-","/")}~ · % = MoM (YoY 없음)</span></div><div id="cpT"></div></div>`:""}</div>
-      ${cosMonthValHtml(R.k)}${CT?cosTtXHtml(R):""}</div>`;
+      ${cosMonthValHtml(R.k)}${cosDevHtml(R.k)}${CT?cosTtXHtml(R):""}</div>`;
   }
 
   // ── 표 ──
@@ -13281,6 +13288,7 @@ function renderCosPhase(){
   //   아마존 진행 달은 배지 30일 평균이라 이미 월치 · 틱톡샵 진행 달은 일할 환산 → 합친 진행 달은 예측(옅게). 4월 틱톡샵은 앞부분 추정.
   const CB=CT?cosComb():null;
   if(R) cosMonthValDraw(R.k);
+  if(R) cosDevDraw(R.k);
   if(R&&CT) cosTtSocDraw(R.k);
   if(CT) cosTtMktDraw();
   if(US.v==="stk"&&US.p==="m"&&document.getElementById("cpU")){   // 브랜드 쌓기 · 월별 — 채널(합산·아마존·틱톡샵) × 단위(억원·$M·판매량·비중) 하나로(2026-10-24)
@@ -13639,6 +13647,49 @@ function cosMonthValHtml(k){
       <div class="seg">${btn.map(([v,t])=>`<button data-cmv="${v}" class="${cosMV===v?"active":""}">${t}</button>`).join("")}</div></div>
     <div id="cpMV"></div>
     <details class="fold" data-fold="cosMVtbl"${fo} style="margin-top:6px"><summary>표로 보기 <span class="g">월 · 판매량 · YoY · 판매액 · 단가 · 원/$ · 원화</span></summary>${cosMonthValTbl(k)}</details></div>`;
+}
+/* 미용기기 나눔(2026-12-20 · 사용자 "미용기기도 같이 가능인가 — 메디큐브같은건 미용기기도 있는데" → "다같이해봐")
+   KBPH.b[k].dv = 브랜드 아마존 판매량·판매액(u·v) 안의 미용기기 몫 — 수집기가 상품마다 아마존 품목 유형(itemTypeKeyword)·카테고리·제목으로 가린다(phase_keepa.js KDEV).
+   기기가 하나라도 잡힌 브랜드만 이 칸이 뜬다. 판매량 몫은 작아도(메디큐브 2% 안팎) 값이 비싸 판매액 몫은 크다. */
+let cosDvU=(()=>{ try{ return localStorage.getItem("cosDvU")||"krw"; }catch(e){ return "krw"; } })();
+function cosDevStat(k){
+  const V=KBV(), b=V&&V.b&&V.b[k]; if(!b||!b.dv||!b.v) return null;
+  const M=V.months, L=M.length-1, last=M[L], e=M.indexOf(kbPhEnd())>=0?M.indexOf(kbPhEnd()):L-1;
+  const s=(a,i0,i1)=>{ let t=0; for(let j=i0;j<=i1;j++) t+=a[j]||0; return t; };
+  const TU=b.dv.tu||b.u, TV=b.dv.tv||b.v;   // 분모 = 기기 자료가 있는 나라들의 브랜드 합
+  const d3=s(b.dv.v,e-2,e), t3=s(TV,e-2,e), dy=e>=14?s(b.dv.v,e-14,e-12):0, du3=s(b.dv.u,e-2,e);
+  const mks=b.dv.mks||["us"], nm=m=>(COS_MK.find(x=>x[0]===m)||[0,m])[1];
+  return {b, TU, TV, M, L, e, last, d3, t3, sh:t3?d3/t3:null, yoy:dy>0?d3/dy-1:null, du3, cur:`${+M[e-2].slice(5)}~${+M[e].slice(5)}월`, mkL:mks.map(nm).join("·"), mks,
+    top:(b.dv.top||(KBPH.b[k]&&KBPH.b[k].dv&&KBPH.b[k].dv.top)||null), mem:b.dv.mem||null};
+}
+function cosDevHtml(k){
+  const S=cosDevStat(k); if(!S) return "";
+  const pre=(typeof KBPH!=="undefined"&&KBPH.dvPre)?`<div class="note" style="margin:4px 0 0">${attr(KBPH.dvPre)}</div>`:"";
+  const won=x=>{ const v=x*(kbFx("USD",S.M[S.e])||1400)/1e8; return v>=100?Math.round(v)+"억":v.toFixed(1)+"억"; };
+  return `<div class="chart-box" style="margin-top:10px"><div class="asd-h">${attr(cosMeta(k).ko||k)} · 아마존 미용기기 · 화장품<span class="sub">Keepa · 아마존 ${attr(S.mkL)} · 기기 = 아마존 품목 유형·카테고리로 가린 뷰티 디바이스${S.top?` · 대표 ${attr(S.top.t)}`:""}</span></div>
+    <div class="cp-kvs" style="margin-top:4px">
+      <div class="cp-kv"><div class="cp-k">기기 판매액 · ${S.cur}</div><div class="cp-v">${won(S.d3)} <span class="g">($${(S.d3/1e6).toFixed(1)}M)</span></div><div class="cp-s">${S.yoy!=null?`YoY <b style="color:${S.yoy>=0?"var(--up)":"var(--down)"}">${S.yoy>=0?"+":""}${Math.round(S.yoy*100)}%</b>`:"YoY —"}</div></div>
+      <div class="cp-kv"><div class="cp-k">브랜드 아마존 판매액 중 기기 · ${S.cur}</div><div class="cp-v">${S.sh!=null?(S.sh*100).toFixed(1)+"%":"—"}</div><div class="cp-s">판매량 기준 ${(()=>{ let t=0; for(let j=S.e-2;j<=S.e;j++) t+=S.TU[j]||0; return t?(S.du3/t*100).toFixed(1)+"%":"—"; })()}</div></div>
+    </div>
+    <div class="cp-bar" style="margin-top:6px"><div class="seg">${[["krw","판매액 억원"],["u","판매량"]].map(([v,t])=>`<button data-cdvu="${v}" class="${cosDvU===v?"active":""}">${t}</button>`).join("")}</div></div>
+    <div id="cpDV"></div>${pre}</div>`;
+}
+function cosDevDraw(k){
+  const el=document.getElementById("cpDV"); if(!el) return;
+  const box=el.closest(".chart-box");
+  box.querySelectorAll("[data-cdvu]").forEach(b=>b.onclick=()=>{ cosDvU=b.dataset.cdvu; cosSv("cosDvU",cosDvU);
+    box.querySelectorAll("[data-cdvu]").forEach(x=>x.classList.toggle("active",x===b)); cosDevDraw(k); });
+  try{
+    const S=cosDevStat(k); if(!S) throw new Error("기기 자료 없음");
+    const n0=Math.max(0,S.M.length-13), ms=S.M.slice(n0), pi=ms.indexOf((KBV().partial)||S.last), u=cosDvU==="u";
+    const AE=pi>=0?cosAmzAct(ms[pi]):null, f=AE?AE.f:1;
+    const cv=(x,m)=>u?x:x*(kbFx("USD",m)||1400)/1e8;
+    const dev=ms.map((m,j)=>cv(((u?S.b.dv.u:S.b.dv.v)[n0+j])||0,m)), all=ms.map((m,j)=>cv(((u?S.TU:S.TV)[n0+j])||0,m)), cos=all.map((x,j)=>Math.max(0,x-dev[j]));
+    const F=u?cosNum:(v=>(v>=100||v===0?Math.round(v):v>=10?v.toFixed(0):v.toFixed(1))+"억");
+    cosStackAbs(el,{labs:ms.map(m=>`${m.slice(2,4)}.${m.slice(5)}`), full:ms.map(m=>`${m.slice(0,4)}년 ${+m.slice(5)}월`), pi, legend:true, fmt:F, unit:u?"개":"", pctLab:"합계 MoM",
+      rows:[{name:"화장품 등",col:"color-mix(in srgb, var(--accent) 45%, var(--panel))",v:cos,act:cos.map((x,j)=>j===pi?x*f:x)},{name:"미용기기",col:"var(--accent)",v:dev,act:dev.map((x,j)=>j===pi?x*f:x)}],
+      note:`기기 몫 ${ms.map((m,j)=>all[j]?`${+m.slice(5)}월 ${Math.round(dev[j]/all[j]*100)}%`:"").filter(Boolean).slice(-4).join(" · ")} · ${u?"판매량 = 배지(순위로 구간 보정)":"판매액 = SKU 판매량 × 그달 가격 · 원화 = 그달 ECB 평균 원/달러"}${pi>=0?` · ${ms[pi].slice(5)}월 = 최근 30일`:""}`});
+  }catch(err){ console.error("미용기기 차트",err); el.innerHTML=`<p class="note">미용기기 차트를 그리지 못했다.</p>`; }
 }
 function cosMVHead(D){ const q=cosMVP==="q";
   return `${attr(D.ko)} · ${q?"분기별":"월별"} 판매량 · 판매액 · 단가<span class="sub">${q?"진행 분기 = 지금까지(실선) + 분기말까지 일할 환산(점선)":"최근 13개월"} · 아마존 ${attr(D.mkLab)}${D.T?" · "+cosTtLab():""} · 원화 = 그달 평균 환율</span>`; }

@@ -23,6 +23,19 @@ const APR_IR={
 };
 const APR_FXW={USD:0.62, EUR:0.21, JPY:0.17};      // 환율 바구니(2Q26 지역 매출 비중 — kbeauty/ir.json)
 const APR_ASM0={e4:null, g4:null, g27:20, gD27:null, adF:20, cmF:17, frF:9, cogsB:null, usd:null, eur:null, refund:0};
+// 아마존 미용기기 판매액(2026-12-20 · 사용자 "미용기기도 같이 — 다같이해봐") — 국면 자료(KBPH)의 브랜드 dv(아마존 판매액 중 기기 몫)를
+//   에이피알 브랜드(메디큐브·에이프릴스킨)·나라마다 그달 ECB 평균 원화로 바꿔 분기로 더한다(십억원). 회사 '뷰티 디바이스' 매출(국내·오프라인·자사몰 포함)과 견주는 참고 줄.
+//   분기 석 달이 다 있는 분기만 · 진행 달은 최근 30일(배지)이라 한 달치로 본다.
+function aprAmzDevQ(){
+  if(typeof KBPH==="undefined"||!KBPH.b||typeof kbFx!=="function") return null;
+  if(aprAmzDevQ.c&&aprAmzDevQ.c.src===KBPH) return aprAmzDevQ.c.v;
+  const M=KBPH.months, BR=["medicube","aprilskin"], out={};
+  const put=(dv,cur,mk)=>{ if(!dv) return; M.forEach((ym,j)=>{ const x=dv.v[j]||0; if(!x) return; const r=kbFx(cur,ym); if(!r) return;
+    const q=ym.slice(0,4)+"Q"+(Math.floor((+ym.slice(5)-1)/3)+1), o=out[q]=out[q]||{w:0,m:new Set(),mk:new Set()}; o.w+=x*r; o.m.add(ym); o.mk.add(mk); }); };
+  BR.forEach(k=>{ put((KBPH.b[k]||{}).dv,"USD","미국"); Object.entries(KBPH.mk||{}).forEach(([m,c])=>put(((c.b||{})[k]||{}).dv,c.cur,m)); });
+  const v={}; Object.entries(out).forEach(([q,o])=>{ const ms=M.filter(ym=>ym.slice(0,4)===q.slice(0,4)&&Math.floor((+ym.slice(5)-1)/3)+1===+q.slice(-1)); if(ms.length===3) v[q]={b:o.w/1e9, mk:[...o.mk], part:ms.includes(KBPH.partial)}; });
+  aprAmzDevQ.c={src:KBPH, v}; return v;
+}
 function aprAsmGet(){ try{ const a=JSON.parse(localStorage.getItem("aprAsm")||"{}")||{}; return {...APR_ASM0, ...a}; }catch(e){ return {...APR_ASM0}; } }
 function aprAsmSave(a){ try{ const o={}; Object.keys(a).forEach(k=>{ if(a[k]!=null&&a[k]!==APR_ASM0[k]) o[k]=a[k]; }); localStorage.setItem("aprAsm", JSON.stringify(o)); }catch(e){} }
 
@@ -200,7 +213,9 @@ function renderAprModel(host){
   const osgOf=o=>o.sg?(o.sg.osg!=null?o.sg.osg:o.sga-o.sg.ad-o.sg.cm-o.sg.fr):null;
   const ROWS=[
     {t:"매출액", k:"rev", em:1, tg:"rev"}, {t:"YoY", r:"yoy"}, {t:"QoQ", r:"qoq"},
-    {t:"화장품", g:"rev", v:o=>o.seg.화장품}, {t:"뷰티 디바이스", g:"rev", v:o=>o.seg.디바이스}, {t:"기타", g:"rev", v:o=>o.seg.기타},
+    {t:"화장품", g:"rev", v:o=>o.seg.화장품}, {t:"뷰티 디바이스", g:"rev", v:o=>o.seg.디바이스}, {t:"└ 아마존 기기 판매액(Keepa · 참고)", g:"rev", sm:1,
+      v:o=>{ const D=aprAmzDevQ(); if(!D) return null; if(!o.yr) return D[o.q]?D[o.q].b:null; const qs=[1,2,3,4].map(i=>D[o.q+"Q"+i]); return qs.every(Boolean)?qs.reduce((t,x)=>t+x.b,0):null; },
+      tip:o=>{ const x=(aprAmzDevQ()||{})[o.q]; return x?`메디큐브·에이프릴스킨 아마존(${x.mk.join("·")}) 기기 판매액 = 기기 SKU 판매량(배지 · 순위로 구간 보정) × 그달 가격 · 원화 = 그달 ECB 평균${x.part?" · 이번 달 = 최근 30일":""} — 회사 매출(국내·자사몰·오프라인 포함 · 순매출)과 정의가 다르다`:""; }}, {t:"기타", g:"rev", v:o=>o.seg.기타},
     {t:"해외", g:"rev", v:o=>o.reg.R해외, tip:o=>o.why&&o.why.ov}, {t:"국내", g:"rev", v:o=>o.reg.R한국}, {t:"해외 비중", g:"rev", p:o=>o.reg.R해외!=null&&o.rev?o.reg.R해외/o.rev:null},
     {t:"해외 · 고정 환율(2025 평균)", g:"rev", v:o=>o.yr?null:B.fc[o.q], tip:o=>o.why&&o.why.f, sm:1},
     {t:"원/달러 · 원/유로(분기 평균)", g:"rev", h:o=>o.yr?"":`${fmt0(B.fx.usd(o.q))} · ${fmt0(B.fx.eur(o.q))}`, sm:1},

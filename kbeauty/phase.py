@@ -160,6 +160,8 @@ def build(path):
         if b.get("rw"):   # 3달·1달 창(2026-10-27 · 기준점 14일 간격 7개 × 0·30·60·90·120·150·365·395·425일 전 배지 아랫값 합) — r30 과 같은 배수
             b["rw"] = [[round(y * rk) for y in a] for a in b["rw"]]
     out = {"asOf": d["asOf"], "src": d["src"], "months": d["months"], "partial": d.get("partial"), "b": d["b"]}
+    if d.get("dvPre"):
+        out["dvPre"] = d["dvPre"]   # 미용기기 몫을 일부 브랜드만 먼저 붙인 회차(2026-12-20 · 화면 문구)
     if fix:
         out["fix"] = fix   # 옛 세트 곡선을 뺀 회차(legacy_fix · 2026-11-24)
     if sfix:
