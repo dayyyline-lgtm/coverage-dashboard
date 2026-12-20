@@ -1,6 +1,6 @@
 {
  "네이버 쇼핑인사이트": {
-  "t": "2026-12-20 06:11",
+  "t": "2026-12-21 05:25",
   "msg": "인증 실패(쇼핑인사이트 권한 없음) legacy 401 {\"errorMessage\":\"Scope Status Invalid : Authentication failed. (인증에 실"
  },
  "B/L 선적": {
@@ -11,8 +11,8 @@
   "t": "2026-12-20 09:03",
   "msg": "1조각 실패 — 지난 값 유지: 화장품(송파)"
  },
- "문체부 방한관광 보도자료": {
-  "t": "2026-12-20 16:57",
-  "msg": "게시판을 못 엶: RuntimeError: pressList.jsp: URLError: <urlopen error timed out>"
+ "게임머니": {
+  "t": "2026-12-21 05:18",
+  "msg": "전부 실패: 제우스:오만의신 HTTPError HTTP Error 403: Forbidden; 아이온2 HTTPError HTTP Error 403: Forbidden; 리니지M HTTPError HTTP Error 403: F (종료코드 1)"
  }
 }
