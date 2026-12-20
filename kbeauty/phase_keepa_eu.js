@@ -26,7 +26,7 @@ window.KBPHEU={}; if(!window.KBPH||!window.KBPH.dump) window.KBPH=window.KBPHEU;
   K.collect=function(){ (window.__kwNodes?(f=>window.__kwNodes.forEach(d=>f({data:d}))):(f=>api().forEachNode(f)))(n=>{ const d=n.data; if(!d||!d.asin) return; const s=d.stats||{}; const rb=(d.brand||'').toLowerCase();
     // 일본 표기 'コースアールエックス(cosrx)' 처럼 괄호 안 라틴 이름이 있으면 그걸 키로 · センテリアン24 는 괄호가 없다(2026-10-22)
     const pm=rb.match(/\(([^)]+)\)\s*$/), N7=window.NEW27V||{}, key=/センテリアン/.test(rb)?'centellian 24':pm?(MAP[pm[1]]||N7[pm[1]]||pm[1]):(MAP[rb]||N7[rb]||rb);   // N7 = 2026-11-27 틱톡샵에만 있던 한국 브랜드(phase_keepa.js NEW27V)
-    K.rows[d.asin]={a:d.asin,p:d.parentAsin||d.asin,rb,b:key,t:(d.title||'').slice(0,70),msh:d.monthlySoldHistory||[],pr:K.prices(s),hr:d.historicalSalesRankAverages||[],r30:(s.avg30&&s.avg30[3])||-1,rc:(s.current&&s.current[3])||-1,cat:d.salesRankReference||0}; }); };
+    K.rows[d.asin]={a:d.asin,p:d.parentAsin||d.asin,rb,b:key,dv:(window.KDEV&&window.KDEV(d))?1:0,t:(d.title||'').slice(0,70),msh:d.monthlySoldHistory||[],pr:K.prices(s),hr:d.historicalSalesRankAverages||[],r30:(s.avg30&&s.avg30[3])||-1,rc:(s.current&&s.current[3])||-1,cat:d.salesRankReference||0}; }); };
   K.run=function(){ (async()=>{ const sl=ms=>new Promise(r=>setTimeout(r,ms)); K.collect(); const tp=api().paginationGetTotalPages(); K.tp=tp;
     for(let p=1;p<tp;p++){ const b=Object.keys(K.rows).length; api().paginationGoToPage(p);
       for(let w=0;w<40;w++){ await sl(500); K.collect(); if(Object.keys(K.rows).length>b+60) break; }
@@ -81,8 +81,9 @@ window.KBPHEU={}; if(!window.KBPH||!window.KBPH.dump) window.KBPH=window.KBPHEU;
     const B={}, rows=Object.values(K.rows).filter(r=>{ if(!N27.has(r.rb)||r.cat===BC) return true; const W=window.NEW27_W||/./, RK=window.NEW27_RISK||[]; return (r.cat<=0||!RK.includes(r.rb))&&W.test(r.t); }).filter(r=>!(NB26.includes(r.b)&&NX.test(r.t))).filter(r=>r.b!=='clio'||r.rb==='clio professional'||(/^clio\b/i.test(r.t)&&!/yogurt|fishing|shower|kayak|grab bar|tarp|clip|foot rest|rod |hot chocolate/i.test(r.t)));
     rows.forEach(r=>{ r.mf=ms(r.msh); r.m=r.mf.slice(); });
     K.fit=K.refine(rows,months);
-    rows.forEach(r=>{ const m=r.m, o=B[r.b]=B[r.b]||{u:Array(36).fill(0),v:Array(36).fill(0),n:0}; o.n++;
-      for(let j=0;j<36;j++){ o.u[j]+=m[j]; o.v[j]+=m[j]*K.px(r,j,months); } });
+    rows.forEach(r=>{ const m=r.m, o=B[r.b]=B[r.b]||{u:Array(36).fill(0),v:Array(36).fill(0),n:0,du:Array(36).fill(0),dv:Array(36).fill(0),dn:0}; o.n++;
+      for(let j=0;j<36;j++){ o.u[j]+=m[j]; o.v[j]+=m[j]*K.px(r,j,months); }
+      if(r.dv){ o.dn++; for(let j=0;j<36;j++){ o.du[j]+=m[j]; o.dv[j]+=m[j]*K.px(r,j,months); } } });   // 미용기기 몫(2026-12-20 · phase_keepa.js KDEV) — 브랜드 줄 일곱째·여덟째 칸
     // 최근 30일 창(2026-10-24 · 미국판과 같은 식) — 브랜드 줄 다섯째 칸 = [오늘 · 30일 전 · 365일 전 · 395일 전] 배지 아랫값 합(36진수 · 검산값엔 안 넣는다)
     const atK=(h,t)=>{ let v=0; for(let i=0;i<h.length;i+=2){ if(KM(h[i])>t) break; v=Math.max(h[i+1],0); } return v; };
     const R30=[0,30,365,395].map(x=>now-x*86400000);
@@ -94,7 +95,7 @@ window.KBPHEU={}; if(!window.KBPH||!window.KBPH.dump) window.KBPH=window.KBPHEU;
     let h=0;
     Object.keys(B).sort().forEach(k=>{ const o=B[k], v=o.v.map(x=>Math.round(x/100));
       o.u.forEach((x,i)=>{ h=(h+x*(i+1))%1000003; }); v.forEach((x,i)=>{ h=(h+x*(i+7))%1000003; });
-      L.push(k+'|'+o.n+'|'+o.u.map(x=>x.toString(36)).join(',')+'|'+v.map(x=>x.toString(36)).join(',')+'|'+(o.r||[0,0,0,0]).map(x=>x.toString(36)).join(',')+'|'+(o.w||[]).map(x=>x.toString(36)).join(',')); });
+      L.push(k+'|'+o.n+'|'+o.u.map(x=>x.toString(36)).join(',')+'|'+v.map(x=>x.toString(36)).join(',')+'|'+(o.r||[0,0,0,0]).map(x=>x.toString(36)).join(',')+'|'+(o.w||[]).map(x=>x.toString(36)).join(',')+(o.dn&&o.du.some(x=>x>0)?'|'+o.du.map(x=>x.toString(36)).join(',')+'|'+o.dv.map(x=>Math.round(x/100).toString(36)).join(','):'')); });   // 기기 칸은 검산값에 안 넣는다
     L.push('H|'+h);
     const t=L.join('\n'); sessionStorage.setItem('kbeu_'+d,t); return d+' brands '+Object.keys(B).length+' rows '+rows.length+' len '+t.length+' h '+h; };
 })(window.KBPHEU);

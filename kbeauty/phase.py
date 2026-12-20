@@ -296,6 +296,15 @@ def _eu_hash(b):
     return h
 
 
+def _eu_dv(p, n):
+    """유럽·일본·캐나다 덤프 브랜드 줄의 일곱째·여덟째 칸 — 미용기기 판매량·판매액(36진수 · 2026-12-20)."""
+    u = [int(x, 36) for x in p[6].split(",")]
+    v = [int(x, 36) for x in p[7].split(",")]
+    if len(u) != n or len(v) != n:
+        raise SystemExit(f"유럽 {p[0]} 기기 칸 길이 {len(u)}/{len(v)}")
+    return {"u": u, "v": v}
+
+
 def build_mk(d):
     files = sorted((SRC / "eu").glob("20??-??-??*.txt"))
     if not files:
@@ -350,11 +359,15 @@ def build_mk(d):
                 if len(w) != 63:
                     raise SystemExit(f"유럽 {p[0]} rw 길이 {len(w)} ≠ 63")
                 cur["b"][p[0]]["rw"] = [w[i * 9:(i + 1) * 9] for i in range(7)]
+            if len(p) > 7 and p[6]:   # 미용기기 몫(2026-12-20 · phase_keepa_eu.js 일곱째·여덟째 칸 = 기기 판매량·판매액 · 브랜드 u·v 안에 들어 있는 부분)
+                cur["b"][p[0]]["dv"] = _eu_dv(p, len(d["months"]))
     # 덤프의 v 는 Keepa 가격(최소 단위)을 100 으로 나눈 값 — 엔화는 최소 단위가 1엔이라 다시 100 을 곱한다
     for m, c in out.items():
         if c["cur"] == "JPY":
             for x in c["b"].values():
                 x["v"] = [y * 100 for y in x["v"]]
+                if x.get("dv"):
+                    x["dv"]["v"] = [y * 100 for y in x["dv"]["v"]]
     # 배지 구간 보정(phase_keepa_eu.js · D 줄 끝 'r')을 안 거친 나라는 수준만 맞춘다(2026-10-22 · Keepa 하루 한도로 독·프·이·스·캐나다를 못 다시 받았다).
     #   보정값 ÷ 아랫값이 시장마다 거의 같다(최근 12개 완결 달 · 미국 1.21 · 영국 1.20 · 일본 1.21) — 브랜드별 미국 배수보다 시장 상수가 영국·일본 브랜드 배수를 더 잘 맞혔다
     #   (중앙 오차 4~6% vs 7%). 상수라 그 나라 안의 비중·QoQ·YoY 는 안 바뀌고, 전 지역 합산·판매액의 나라 사이 수준만 맞는다. 다음 회차에 'r' 덤프가 오면 저절로 빠진다.
@@ -368,6 +381,8 @@ def build_mk(d):
         for x in c["b"].values():
             x["u"] = [round(y * k) for y in x["u"]]
             x["v"] = [round(y * k) for y in x["v"]]
+            if x.get("dv"):
+                x["dv"] = {**x["dv"], "u": [round(y * k) for y in x["dv"]["u"]], "v": [round(y * k) for y in x["dv"]["v"]]}
     # 나중에 받은 브랜드 끼우기 — 검산값은 그 브랜드들만으로 · 보정('r') 안 된 덤프면 위와 같은 시장 상수 k · 이미 있는 브랜드는 덩어리 쪽이 이긴다
     for m, lst in adds.items():
         c = out.get(m)
@@ -399,15 +414,21 @@ def build_mk(d):
                     if len(w) != 63:
                         raise SystemExit(f"유럽 추가분 {p[0]} rw 길이 {len(w)} ≠ 63")
                     x["rw"] = [w[i * 9:(i + 1) * 9] for i in range(7)]
+                if len(p) > 7 and p[6]:
+                    x["dv"] = _eu_dv(p, len(d["months"]))
                 nb[p[0]] = x
             for kk, x in nb.items():
                 if kk in c["b"]:
                     continue
                 if c["cur"] == "JPY":
                     x["v"] = [y * 100 for y in x["v"]]
+                    if x.get("dv"):
+                        x["dv"]["v"] = [y * 100 for y in x["dv"]["v"]]
                 if not ref:
                     x["u"] = [round(y * k) for y in x["u"]]
                     x["v"] = [round(y * k) for y in x["v"]]
+                    if x.get("dv"):
+                        x["dv"] = {**x["dv"], "u": [round(y * k) for y in x["dv"]["u"]], "v": [round(y * k) for y in x["dv"]["v"]]}
                 c["b"][kk] = x
             c["add"] = sorted(set(c.get("add", [])) | set(nb))
             print(f"  [mk] {m} 추가분 {fn} 브랜드 {len(nb)}개 끼움{'' if ref else ' (보정 없음 → 시장 상수 ' + str(k) + ')'}")

@@ -59,6 +59,16 @@ var KBPH_QUERY_NB={f:{productType:{values:["0"],filterType:"set"},brand:{filterT
 var JC_MAN=['jincostech','jincostech co., ltd.','jincostech co., ltd','jincostech co.,ltd','jincostech co.,ltd.','jincostech co ltd','jincostech inc.','jincostech corp.'];
 var KBPH_QUERY_JC={f:{productType:{values:["0"],filterType:"set"},manufacturer:{filterType:"autocomplete",filter:JC_MAN.join("###"),type:"isOneOf"}},s:[{colId:"monthlySold",sort:"desc"}],t:"g"};
 var JC_RE=/jin\s*cos\s*tech/i;
+// 2026-12-20 미용기기 나눔(사용자 "미용기기도 같이 가능인가 — 메디큐브같은건 미용기기도 있는데" → "다같이해봐") — 상품마다 기기인가를 가린다.
+//   Keepa 상품 객체의 itemTypeKeyword(아마존 품목 유형 · 나라와 무관하게 영어 · 메디큐브 부스터 프로 = wrinkle-and-anti-aging-devices) → 카테고리 맨 끝 이름 → (둘 다 없으면) 제목.
+//   12/20 미국 메디큐브 600개 시험: 기기 45개(부스터 프로 X2·미니 부스터 프로·AGE-R 울트라 튠 …) · 헤어브러시('Styling Tools & Appliances' 아래)·실리콘 세안 브러시는 안 걸린다.
+//   마사지기는 제목에 전동·충전·LED·EMS 같은 말이 있을 때만(실리콘 두피 마사지 브러시는 기기가 아니다). keepa_week.js slim 이 itemTypeKeyword·categoryTree 끝 두 칸을 남긴다.
+window.KDEV=function(d){ const kw=String(d.itemTypeKeyword||'').toLowerCase(), ct=d.categoryTree||[], leaf=String((ct[ct.length-1]||{}).name||''), t=String(d.title||'');
+  const MS=/massag|マッサージ/i, EL=/electric|vibrat|recharg|cordless|\busb\b|\bled\b|\bems\b|microcurrent|galvanic|heated|電動|振動|充電/i;
+  if(MS.test(kw)||MS.test(leaf)) return EL.test(t);
+  if(/(^|-)devices?($|-)|steamer|hair-dryer|blow-dryer|straightener|flat-iron|curling-iron|curling-wand|hot-air-brush|epilator|hair-removal|light-therapy|microdermabrasion|microcurrent|electric-/.test(kw)) return true;
+  if(/devices?$|geräte|appareil|dispositiv|aparato|美顔器|steamer|hair dryer|straightener|flat iron|curling iron|epilator|hair removal|light therapy|microdermabrasion/i.test(leaf)) return true;
+  return !kw&&/booster ?pro\b|\bage-?r\b|derma ?air|microcurrent|galvanic|red light therapy|led (face|facial) mask|美顔器|ブースタープロ/i.test(t); };
 window.KBPH=window.KBPH||{};
 (function(K){
   const api=()=>document.querySelector('.ag-root-wrapper').__agComponent.gridApi;
@@ -66,7 +76,7 @@ window.KBPH=window.KBPH||{};
   K.collect=function(){ (window.__kwNodes?(f=>window.__kwNodes.forEach(d=>f({data:d}))):(f=>api().forEachNode(f)))(n=>{ const d=n.data; if(!d||!d.asin||d.domainId!==1) return; const s=d.stats||{}, g=(a,i)=>a&&a[i]!=null?a[i]:-1;
     if(K.nbq){ const rc=(s.current&&s.current[3])||-1; if(rc>K.nbMax) K.nbMax=rc; K.sn.add(d.asin); if(K.rows[d.asin]) return; }
     if(K.xoq&&K.rows[d.asin]){ if(JC_RE.test(d.manufacturer||'')) K.rows[d.asin].jc=1; return; }   // 진코스텍 질의(xo) — 이미 받은 바구니 상품이면 표시만
-    K.rows[d.asin]={nbq:K.nbq?1:0,xo:K.xoq?1:0,jc:JC_RE.test(d.manufacturer||'')?1:0,a:d.asin,p:d.parentAsin||d.asin,rb:(d.brand||'').toLowerCase(),b:(b=>b==='equalberry'?'eqqualberry':b==='clio professional'?'clio':(LGV[b]||NEW26V[b]||B501V[b]||NEW27V[b]||b))((d.brand||'').toLowerCase()),t:(d.title||'').slice(0,70),msh:d.monthlySoldHistory||[],
+    K.rows[d.asin]={nbq:K.nbq?1:0,xo:K.xoq?1:0,dv:window.KDEV(d)?1:0,jc:JC_RE.test(d.manufacturer||'')?1:0,a:d.asin,p:d.parentAsin||d.asin,rb:(d.brand||'').toLowerCase(),b:(b=>b==='equalberry'?'eqqualberry':b==='clio professional'?'clio':(LGV[b]||NEW26V[b]||B501V[b]||NEW27V[b]||b))((d.brand||'').toLowerCase()),t:(d.title||'').slice(0,70),msh:d.monthlySoldHistory||[],
       bb:[g(s.current,18),g(s.avg90,18),g(s.avg365,18)],pr:K.prices(s),cat:d.salesRankReference||0,hr:d.historicalSalesRankAverages||[],r30:(s.avg30&&s.avg30[3])||-1,rc:(s.current&&s.current[3])||-1,
       bx:(h=>({s:h.length?String(h[h.length-1]):'',t:h.length>1?+h[h.length-2]:0}))(d.buyBoxSellerIdHistory||[]),no:d.COUNT_NEW_current==null?-1:d.COUNT_NEW_current,rv:(s.current&&s.current[17])||0,rt:(s.current&&s.current[16])||0}; }); };
   // 가격(센트) — 바이박스 → 신품 최저 → 아마존가 · 30·90·180·365일 평균을 구간으로 풀어 달 나이에 맞춘다(kbeauty/keepa.js 와 같은 식 · 2026-10-21 금액 환산)
@@ -153,8 +163,9 @@ window.KBPH=window.KBPH||{};
             Object.values(P).forEach(g=>{ const shM=(SB[g.p]||[]).some(x=>near(x,g.rk)), shR=!shM&&g.kids.some(shNow), sh=shM||shR; let e=Math.exp(kb[g.b]||0)*cur(g.rk); if(sh){ e=Math.min(e,49*g.kids.length); nS++; if(shR) nR++; } if(!(e>=1)) return; g.kids.forEach(r=>{ r.m[j]=Math.round(e/g.kids.length); }); nN++; }); } K.nNB=nN; K.nNBs=nS; K.nNBr=nR; }
         K.fit={a:+C[0].toFixed(3),b1:+C[1].toFixed(3),b2:+C[2].toFixed(3),bins:pts.length,inb:+(nIn/nAll).toFixed(3),fill:K.nFill,nb:K.nNB||0,nbShared:K.nNBs||0,nbSharedNow:K.nNBr||0,nbSku:rows.filter(r=>r.nb).length}; }
     }
-    const mkA=()=>({u:Array(36).fill(0),uf:Array(36).fill(0),ub:Array(36).fill(0),v:Array(36).fill(0),up:Array(36).fill(0),n1k:Array(36).fill(0),nw:Array(36).fill(0),pw:[0,0],nsku:0,top:null});
+    const mkA=()=>({u:Array(36).fill(0),uf:Array(36).fill(0),ub:Array(36).fill(0),v:Array(36).fill(0),up:Array(36).fill(0),n1k:Array(36).fill(0),nw:Array(36).fill(0),pw:[0,0],nsku:0,top:null,du:Array(36).fill(0),dvv:Array(36).fill(0),dn:0,dtop:null});
     const acc=(o,r)=>{ o.nsku++;
+      if(r.dv){ o.dn++; for(let j=0;j<36;j++){ o.du[j]+=r.m[j]; o.dvv[j]+=r.m[j]*K.px(r,j,months); } const q=r.m[32]+r.m[33]+r.m[34]; if(!o.dtop||q>o.dtop.q) o.dtop={asin:r.a,t:r.t.slice(0,42),q}; }   // 미용기기 몫(2026-12-20) — 브랜드 합 u·v 안에 들어 있는 부분
       const f=r.first?((new Date(r.first).getUTCFullYear()*12+new Date(r.first).getUTCMonth())-(new Date(months[0][0]).getUTCFullYear()*12+new Date(months[0][0]).getUTCMonth())):99;
       for(let j=0;j<36;j++){ const u=r.m[j]; o.u[j]+=u; o.uf[j]+=r.mf[j]; if(r.nb) o.ub[j]+=u; const px=K.px(r,j,months); o.v[j]+=u*px; if(px>0) o.up[j]+=u; if(u>=1000) o.n1k[j]++; if(f<=j&&f>=j-11) o.nw[j]+=u; }
       const w=r.m[33]+r.m[34]; if(r.bb[0]>0&&r.bb[2]>0){ o.pw[0]+=w*r.bb[0]; o.pw[1]+=w*r.bb[2]; }
@@ -181,7 +192,8 @@ window.KBPH=window.KBPH||{};
     rows.forEach(r=>{ if(r.xo) return; rwAdd(RW[r.b]=RW[r.b]||Array.from({length:RWN},()=>RWO.map(()=>0)), r); });
     const JW=Array.from({length:RWN},()=>RWO.map(()=>0)); JR.forEach(r=>rwAdd(JW,r));
     const out={asOf:new Date().toISOString().slice(0,10),months:ML,partial:ML[35],fit:K.fit||null,r30t:new Date(now).toISOString().slice(0,10),rws:RWS,b:{}};
-    for(const k in B){ const o=B[k]; out.b[k]={u:o.u,uf:o.uf,...(o.ub.some(x=>x>0)?{ub:o.ub}:{}),v:o.v.map(x=>Math.round(x/100)),pc:o.u[34]?Math.round(o.up[34]/o.u[34]*1000)/1000:null,n1k:o.n1k,nw:o.nw,pi:o.pw[1]?Math.round(o.pw[0]/o.pw[1]*1000)/1000:null,nsku:o.nsku,top1:o.top?{asin:o.top.asin,t:o.top.t,u:o.top.u}:null,bx:BX[k]?{s:BX[k].s,o:BX[k].o,top:BX[k].top}:null,r30:RB[k]||[0,0,0,0],rw:RW[k]||null}; }
+    for(const k in B){ const o=B[k]; out.b[k]={u:o.u,uf:o.uf,...(o.ub.some(x=>x>0)?{ub:o.ub}:{}),v:o.v.map(x=>Math.round(x/100)),pc:o.u[34]?Math.round(o.up[34]/o.u[34]*1000)/1000:null,n1k:o.n1k,nw:o.nw,pi:o.pw[1]?Math.round(o.pw[0]/o.pw[1]*1000)/1000:null,nsku:o.nsku,top1:o.top?{asin:o.top.asin,t:o.top.t,u:o.top.u}:null,bx:BX[k]?{s:BX[k].s,o:BX[k].o,top:BX[k].top}:null,r30:RB[k]||[0,0,0,0],rw:RW[k]||null,
+      ...(o.dn&&o.du.some(x=>x>0)?{dv:{u:o.du,v:o.dvv.map(x=>Math.round(x/100)),n:o.dn,top:o.dtop?{asin:o.dtop.asin,t:o.dtop.t}:null}}:{})}; }
     // 진코스텍(추정) — 브랜드 블록과 같은 칸 + SKU 목록(최근 3개 완결 월 합 순 · 40개까지)
     if(JR.length){ const o=JA; out.sk={jincostech:{ko:'진코스텍(추정)',co:'진코스텍',def:'아마존 미국 Manufacturer 칸 = Jincostech',u:o.u,uf:o.uf,...(o.ub.some(x=>x>0)?{ub:o.ub}:{}),v:o.v.map(x=>Math.round(x/100)),pc:o.u[34]?Math.round(o.up[34]/o.u[34]*1000)/1000:null,nsku:o.nsku,
       top1:o.top?{asin:o.top.asin,t:o.top.t,u:o.top.u}:null,r30:JB,rw:JW,

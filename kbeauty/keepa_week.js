@@ -12,6 +12,7 @@
      3) __KW.build('full'|'recent') → KBCH(__KBK.L) · 국면 미국(KBPH dump) · 유럽·일본·캐나다(KBPHEU.save) 를 한 번에 짓는다
      4) __KW.bundle() → 길이·검산값 · __KW.show(i) 로 나눠 띄워 get_page_text(줄바꿈은 '~') → 파일 → python3 kbeauty/week_recv.py <파일>
         (이 PC 받기 서버가 있으면 __send('kw_'+날짜, __KW.text) 로 한 번에)
+   v10 (2026-12-20 · 사용자 "미용기기도 같이 — 다같이해봐"): slim 이 itemTypeKeyword · categoryTree 끝 두 칸을 남긴다 → 국면 덤프에 브랜드마다 기기 몫(dv · 유럽 줄 일곱·여덟째 칸).
    v9 (2026-12-17 · 클라우드 회차 이탈리아 묶음 1 A 3·4쪽부터 전부 미국 결과 → 묶음마다 -1 · 사용자 "왜 실패야 해결해 봐"):
      - 원인(같은 날 시험으로 확인): Finder 는 머리 줄 나라 버튼이 아니라 localStorage 'domain' 으로 질의한다.
        회차 도중 localStorage domain 이 '1'(미국)로 바뀌자 버튼은 .it 인 채로 결과만 미국이 왔다(run1 이 domainId 가 다른 첫 줄을 4분 기다리다 -1).
@@ -38,7 +39,7 @@
 */
 (function () {
   'use strict';
-  const W = window.__KW = {v: 9, state: 'idle', log: [], rows: {}, err: '', parts: {}};
+  const W = window.__KW = {v: 10, state: 'idle', log: [], rows: {}, err: '', parts: {}};
   // Finder 브랜드 필터는 앞 50개 표기만 먹는다(2026-11-09 실측 — 79개를 넣으니 주소·결과에 앞 50개만 남아 아누아·조선미녀·스킨1004·토리든·토니모리 등
   // 19개 브랜드가 통째로 빠졌다). 그래서 50개씩 나눠 묶음마다 A·B 를 부르고 상품을 합친다(같은 상품은 asin 으로 한 번).
   const MAXB = 50;
@@ -97,7 +98,8 @@
   const slim = o => { const s = o.stats || {}, k = {}; ['current', 'avg30', 'avg90', 'avg180', 'avg365'].forEach(x => { if (s[x]) k[x] = s[x]; });
     const bb = o.buyBoxSellerIdHistory || [];
     return {asin: o.asin, parentAsin: o.parentAsin, brand: o.brand, title: o.title, domainId: o.domainId, monthlySoldHistory: o.monthlySoldHistory || [],
-      historicalSalesRankAverages: o.historicalSalesRankAverages || [], stats: k, buyBoxSellerIdHistory: bb.slice(-2), COUNT_NEW_current: o.COUNT_NEW_current, salesRankReference: o.salesRankReference, manufacturer: o.manufacturer || ''}; };
+      historicalSalesRankAverages: o.historicalSalesRankAverages || [], stats: k, buyBoxSellerIdHistory: bb.slice(-2), COUNT_NEW_current: o.COUNT_NEW_current, salesRankReference: o.salesRankReference, manufacturer: o.manufacturer || '',
+      itemTypeKeyword: o.itemTypeKeyword || '', categoryTree: (o.categoryTree || []).slice(-2)}; };   // 미용기기 가리기(2026-12-20 · phase_keepa.js KDEV)
   const rankOf = o => { const c = o.stats && o.stats.current; return c && c[3] > 0 ? c[3] : 0; };
 
   // 한 질의 — 결과 표를 끝까지 넘기며 상품 객체를 모은다. stopRank 가 있으면(순위 오름차순) 그 순위를 넘는 쪽에서 멈춘다(필터 키가 안 먹을 때 대비).
