@@ -1,6 +1,6 @@
 {
  "네이버 쇼핑인사이트": {
-  "t": "2026-12-21 05:25",
+  "t": "2026-12-22 05:43",
   "msg": "인증 실패(쇼핑인사이트 권한 없음) legacy 401 {\"errorMessage\":\"Scope Status Invalid : Authentication failed. (인증에 실"
  },
  "B/L 선적": {
@@ -10,5 +10,33 @@
  "수출입": {
   "t": "2026-12-21 09:53",
   "msg": "HS 330790 202512~202611 실패: <urlopen error timed out> / 전국 26조각 1326초 / 수집 실패. index.html 은 그대로 둡니다. (종료코드 1)"
+ },
+ "문체부 방한관광 보도자료": {
+  "t": "2026-12-22 05:19",
+  "msg": "게시판을 못 엶: RuntimeError: pressList.jsp: URLError: <urlopen error timed out>"
+ },
+ "게임머니": {
+  "t": "2026-12-22 05:21",
+  "msg": "전부 실패: 제우스:오만의신 HTTPError HTTP Error 403: Forbidden; 아이온2 HTTPError HTTP Error 403: Forbidden; 리니지M HTTPError HTTP Error 403: F (종료코드 1)"
+ },
+ "Qoo10": {
+  "t": "2026-12-22 05:21",
+  "msg": "수집 실패: RuntimeError: 예상 밖 응답 1620B (종료코드 1)"
+ },
+ "대원미디어 모델": {
+  "t": "2026-12-22 05:31",
+  "msg": "관세청 수입: <urlopen error timed out>"
+ },
+ "ECOS 소매판매": {
+  "t": "2026-12-22 05:40",
+  "msg": "시간 제한 3분 초과로 끊음 — 마지막 출력: [ECOS] 체인 슈퍼마켓    46개월 · 마지막 2026-10 113.9"
+ },
+ "유럽 운송비": {
+  "t": "2026-12-22 05:43",
+  "msg": "WCI HTTPError: HTTP Error 429: "
+ },
+ "채용공고": {
+  "t": "2026-12-22 06:03",
+  "msg": "시간 제한 10분 초과로 끊음 — 마지막 출력: 없음"
  }
 }
