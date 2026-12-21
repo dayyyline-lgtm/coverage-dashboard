@@ -11,10 +11,6 @@
   "t": "2026-12-21 09:53",
   "msg": "HS 330790 202512~202611 실패: <urlopen error timed out> / 전국 26조각 1326초 / 수집 실패. index.html 은 그대로 둡니다. (종료코드 1)"
  },
- "게임머니": {
-  "t": "2026-12-22 05:21",
-  "msg": "전부 실패: 제우스:오만의신 HTTPError HTTP Error 403: Forbidden; 아이온2 HTTPError HTTP Error 403: Forbidden; 리니지M HTTPError HTTP Error 403: F (종료코드 1)"
- },
  "Qoo10": {
   "t": "2026-12-22 05:21",
   "msg": "수집 실패: RuntimeError: 예상 밖 응답 1620B (종료코드 1)"
