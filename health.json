@@ -8,8 +8,8 @@
   "msg": " · company/samyang-america: HTTPError HTTP Error 403: Forbidden; company/nongshim-america: HTTPError HTTP Error 403: Forbidden; supplier/nongshim: HTTPError HTTP Error 403: Forbidden (종료코드 1)"
  },
  "수출입": {
-  "t": "2026-12-20 09:03",
-  "msg": "1조각 실패 — 지난 값 유지: 화장품(송파)"
+  "t": "2026-12-21 09:53",
+  "msg": "HS 330790 202512~202611 실패: <urlopen error timed out> / 전국 26조각 1326초 / 수집 실패. index.html 은 그대로 둡니다. (종료코드 1)"
  },
  "게임머니": {
   "t": "2026-12-21 05:18",
