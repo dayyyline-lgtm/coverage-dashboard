@@ -27,10 +27,13 @@
 ## 아침 수집 — 이 세션 (한 회차)
 
 1. **사슬 유지(맨 먼저)** — `list_triggers` 로 이름이 '아마존 세부 카테고리 아침 수집 (' 로 시작하는 예약을 보고, 내일·모레 05:30 회차가 없으면 건다.
-2. 아래 0단계(`ingest.py --today` 와 `lists.py --today` 가 둘 다 0 이면 아마존은 끝 · 하나만 0 이면 빠진 쪽만). 아마존이 끝나 있어도 `hotel_adr/build.py --today` 나 `hotel_adr/build.py --kayak-done` 이 1 이면 8번만 한다.
-3. **윈도우 크롬 기다리기** — `list_connected_browsers` 에 osPlatform Windows 가 없으면 `sleep 240` 하고 다시. 처음 본 때부터 최대 90분.
-   붙으면 `select_browser` 로 그 브라우저를 고르고 1~3단계.
-4. 90분 안에 안 붙으면 수집하지 말고 멈추고, 같은 날 13:20 에 같은 메시지로 `send_later` 를 하나 건다(13:20 회차 자신이면 더 걸지 않는다).
+2. **아마존은 크롬으로 시도하지 않는다(2026-12-22 · 12/6~ 크롬 확장이 막는다 · 우회 금지).** 대신 `python3 amazon-beauty-tracker/subcat/pc_status.py` 로
+   PC 대체 수집 두 길(AMZL = 트래커 → amazon_trk_fill · AMZSUB = KrCollect → collect.py)이 살아 있는지 본다. 종료코드 1(⚠ 줄)이면 그게 오늘의 '막힘'이다 —
+   PC 셸 도구(`mcp__remote-devices__device_bash`)가 붙어 있으면 `schtasks /query /tn KrCollect /v /fo list` · `AmazonBeautyTracker` 의 마지막 결과를 읽어 원인을 보고에 적고,
+   없으면 ⚠ 줄과 'PC 를 켜 두면 다음 조각에서 이어진다'만 적는다. 로봇 확인 쉬는 중(until)은 정상 — 손대지 않는다. 트래커 값은 07시 전후에 붙으니 05시대엔 어제 값이 정상.
+3. **윈도우 크롬 기다리기(호텔용)** — `list_connected_browsers` 에 osPlatform Windows 가 없으면 `sleep 240` 하고 다시. 처음 본 때부터 최대 90분.
+   붙으면 `select_browser` 로 그 브라우저를 고르고 8번(호텔)으로.
+4. 90분 안에 안 붙으면 같은 날 13:20 에 같은 메시지로 `send_later` 를 하나 건다(13:20 회차 자신이면 더 걸지 않는다 · 오늘 호텔 관측이 이미 있으면 안 건다).
 5. **한 번만(2026-10-18 등록 · 끝나면 이 줄을 지울 것)** — PC 셸 도구(`mcp__remote-devices__device_bash`)가 붙어 있으면 루트 CLAUDE.md
    '아마존 7개국 Top100 → 아직 남은 것'의 PC 클론 동기화를 한다(트래커 메시지 끄기 · scraper 가격 수정 반영). 수집이 끝난 뒤에 · 트래커가 다 돈 뒤(07시 이후 권장)에.
    PC 클론 경로는 PC 에서 `AmazonBeautyTracker` 작업의 실행 파일 경로(`schtasks /query /tn AmazonBeautyTracker /v /fo list`)로 확인한다.
@@ -157,11 +160,10 @@ python3 amazon-beauty-tracker/subcat/push.py
 ## 사슬 메시지 (send_later 원문 — 끊겼을 때 이걸 그대로 건다)
 
 ```
-[아마존 세부 카테고리 — 아침 수집] 매일 아침 이 세션이 ① AMZSUB(아마존 미국 뷰티 세부 카테고리 155개 Top100 · 한국 브랜드 SKU)와 ② AMZL(아마존 7개국 뷰티 Top100 — 2026-10-18 부터 순위표·아침 메시지를 맡는다)을 수집한다. 예약 작업으로 새로 뜨는 세션엔 크롬 도구가 안 붙어서(10/10 점검 두 번으로 확인) 크롬 도구가 붙어 있는 이 세션이 맡는다. 사용자는 자고 있다 — 묻지 말고 끝까지. 절차 원본: 저장소 amazon-beauty-tracker/subcat/RUNBOOK.md 의 '아침 수집 — 이 세션' 절과 1·2·1-b·3단계.
+[아마존 세부 카테고리 — 아침 수집] 매일 아침 이 세션이 ① 아마존 대체 수집(PC) 상태를 점검하고 ② 호텔 ADR(Google 호텔 매일 · KAYAK 주 1회)을 크롬으로 받는다. 아마존은 2026-12-06 부터 크롬 확장이 막아 크롬으로 시도하지 않는다(우회 금지) — AMZL 은 PC 트래커 자료(amazon_trk_fill), AMZSUB 는 PC KrCollect(collect.py)가 받는다. 사용자는 자고 있다 — 묻지 말고 끝까지. 절차 원본: 저장소 amazon-beauty-tracker/subcat/RUNBOOK.md 의 '아침 수집 — 이 세션' 절.
 0) 사슬 유지(맨 먼저): list_triggers 로 이름이 '아마존 세부 카테고리 아침 수집 (' 로 시작하는 예약을 본다. 내일·모레 05:30(KST) 회차가 없으면 이 메시지와 똑같은 내용으로 send_later 를 건다(at = 그날 05:30 KST, 이름 '아마존 세부 카테고리 아침 수집 (MM/DD 05:30)'). 같은 날짜가 둘이면 하나만 남긴다.
-1) cd /home/claude/coverage-dashboard → git status 가 깨끗하면 git pull -q --ff-only → python3 amazon-beauty-tracker/subcat/ingest.py --today 와 python3 amazon-beauty-tracker/subcat/lists.py --today. 둘 다 종료코드 0 이면 '오늘 이미 수집됨' 한 줄로 끝. 하나만 0 이면 빠진 쪽만 한다.
-2) 윈도우 크롬 기다리기: mcp__claude-in-chrome__list_connected_browsers 에 osPlatform 이 Windows 인 브라우저가 없으면 Bash 로 sleep 240 하고 다시 본다 — 처음 본 때부터 최대 90분(10/10 실측: PC 는 05:15 에 깨는데 크롬 확장은 05:53 에 붙었다). 보이면 select_browser 로 그 브라우저를 고르고 RUNBOOK 순서대로: 미국 세부 카테고리 수집 → 덤프 옮기기 → ingest.py --check → ingest.py → 1-b(같은 탭에서 미국 → 영·독·프·이·스·일 lists.js · 덤프는 get_page_text 로 · block 인 나라는 끝에 한 번만 다시) → lists.py --check → lists.py → unknown_check.py(그날 덤프들) → push.py(한 번에). 아마존 /dp/ 는 열지 않고, 세부 카테고리가 BLOCKED 면 다시 돌리지 않는다. 배포 여부는 push.py 가 정한다. 사용자가 열어 둔 탭은 건드리지 않고, 만든 탭은 닫는다.
-3) 90분 안에 안 보이면 수집하지 말고 멈추고, 같은 날 13:20 KST 에 이 메시지와 같은 내용으로 send_later 를 하나 건다(이름 '아마존 세부 카테고리 아침 수집 (MM/DD 13:20)' · 이미 있으면 안 건다 · 지금이 13:20 회차면 더 걸지 않는다).
-3-b) 그 뒤 RUNBOOK '아침 수집 — 이 세션' 8번(호텔 ADR · Google 호텔 · 매일)을 조건대로(Keepa 는 손대지 않는다).
-4) 보고(반말 2~3줄): [AMZSUB] 줄 · 7개국 한 줄(lists.py 의 [AMZL] 줄 — 나라별 상태·한국 자리) · push.py 의 '배포:' 줄 · unknown_check.py 가 [새 브랜드 확인] 줄을 내면 운영사를 웹으로 찾아 묻지 말고 정리한다 — 비한국·비상장 = --decide 무시 · 한국 브랜드 = config.json brands 맨 뒤에 넣고 --decide 추가(RUNBOOK 3단계 아래 처리 규칙) · 보고엔 한 줄(무시 n · 추가 n · 상장사 소속이면 이름). 실패면 어디서 왜 멈췄는지.
+1) cd /home/claude/coverage-dashboard(없으면 add_repo dayyyline-lgtm/coverage-dashboard push 로 클론) → git status 가 깨끗하면 git pull -q --ff-only → python3 amazon-beauty-tracker/subcat/pc_status.py. ⚠ 줄(종료코드 1)이 있으면 그게 막힌 곳이다 — PC 셸 도구가 붙어 있으면 KrCollect·AmazonBeautyTracker 작업의 마지막 결과를 읽어 원인을 찾아 보고에 적고, 없으면 ⚠ 줄만 적는다. 로봇 확인 쉬는 중은 정상.
+2) python3 hotel_adr/build.py --today 와 --kayak-done 이 둘 다 0 이면 호텔은 끝. 아니면 윈도우 크롬 기다리기: mcp__claude-in-chrome__list_connected_browsers 에 osPlatform 이 Windows 인 브라우저가 없으면 sleep 240 하고 다시 — 최대 90분. 보이면 select_browser 로 고르고 RUNBOOK '아침 수집 — 이 세션' 8번(Google 호텔 → 덤프를 받은 뒤 build.py 직전에 git pull -q --ff-only 한 번 더(수집 10분 사이 05:39 아침 봇이 올리면 push 가 거절된다) → build.py → push.py · KAYAK 은 --kayak-done 이 1 일 때만). Keepa·아마존은 손대지 않는다. 만든 탭은 닫고 사용자 탭은 건드리지 않는다.
+3) 90분 안에 크롬이 안 보이면 같은 날 13:20 KST 에 이 메시지와 같은 내용으로 send_later 를 하나 건다(이름 '아마존 세부 카테고리 아침 수집 (MM/DD 13:20)' · 이미 있으면 안 건다 · 지금이 13:20 회차면 더 걸지 않는다).
+4) 보고(반말 2~3줄): pc_status.py 두 줄 요약(+ ⚠ 와 원인) · [ADR] 줄(ok 몇 · 빈 호텔이 있으면 이름) · push 결과. push 가 한 번 거절됐다가 다시 주입해 올라간 건 정상(05:39 아침 봇 커밋과 겹친 것)이라 적지 않는다.
 ```
