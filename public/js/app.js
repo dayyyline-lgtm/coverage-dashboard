@@ -2966,6 +2966,35 @@ function dfCalc(mode){
     v=>v==null||isNaN(v)?"—":v>=1e4?`${(v/1e4).toFixed(1)}만명`:`${Math.round(v).toLocaleString("ko-KR")}명`,
     "백화점 점포 소재 구 · 한국관광 데이터랩 외국인 방문자 수(SKT 이동통신 · 하루 누적 일정시간 이상 머문 단기 체류 외국인 · 연인원) · 점포가 있는 서울 구의 합 · 여러 구를 다닌 사람은 구마다 잡혀 인원이 아니라 노출 지수 · 백화점 방문이 아니라 그 구 방문");
 })();
+/* 백화점 외국인 매출 — 회사 발표 분기값(2026-12-22 사용자 "차라리 IR북에 있으면 유통 트렌드탭에 추가하든가 3사 전부를"). **손으로** — 분기 실적 때 한 칸씩.
+   회사마다 밝히는 게 다르다: 신세계 = 전사 비중·전년비 / 롯데 = IR북 주석에 '본점 구성비'와 전사 전년비(전사 비중은 분기로 안 밝힘) / 현대 = IR북엔 숫자가 없고('글로벌 매출 고성장') 증권사 인용만.
+   그래서 전사 비중과 본점 비중을 한 차트에 섞지 않는다. 중간이 빈 계열은 넣지 않는다(롯데 전사 비중 4Q25 없음 · 현대 분기 전년비 없음).
+   신세계 3Q25 는 당시 발표 5.1 (3Q26 발표의 '+2.5%p' 로 되짚으면 5.0) · 4Q24 = 4Q25 5.7 − 1.7%p. 신호는 안 쓴다(분기라 느리다). */
+const DEPT_IR={q:["24.3Q","24.4Q","25.1Q","25.2Q","25.3Q","25.4Q","26.1Q","26.2Q","26.3Q"],
+  sh:{"신세계":[4.0,4.0,4.5,4.2,5.1,5.7,6.9,8.2,7.5], "현대백화점":[null,null,null,null,null,null,6.0,7.5,8.0]},
+  gr:{"신세계":[null,null,null,10,56,70,90,149,71], "롯데쇼핑":[null,null,null,null,40.6,37,92,108,80]},
+  main:{"롯데 본점":[null,null,null,17,19,19,23,29,29]}};
+(function injectDeptIrTrends(){
+  const Q=DEPT_IR.q, li=Q.length-1, CO=["현대백화점","롯데쇼핑","신세계"];
+  const add=(name,obj,o,stocks)=>{
+    const keys=Object.keys(obj), f=Math.min(...keys.map(k=>obj[k].findIndex(v=>v!=null)));   // 앞쪽 빈 분기는 잘라 낸다
+    const raw=keys.map(k=>obj[k].slice(f)), peak=Math.max(...raw.flat().filter(v=>v!=null));
+    const norm=raw.map(a=>a.map(v=>v==null?null:Math.round(v/peak*1000)/10));
+    const note=keys.map(k=>{ const a=obj[k], v=a[li], p=a[li-1], y=a[li-4], d=(x,t)=>x==null?"":` · ${t} ${v-x>=0?"+":""}${(v-x).toFixed(1)}%p`;
+      return `${k} ${Q[li]} ${o.realFmt(v)}${d(p,"전분기 대비")}${d(y,"작년 같은 분기 대비")}`; }).join(" / ");
+    TREND.groups[name]=Object.assign({products:keys, productsGoogle:keys, months:Q.slice(f), naver:norm, google:norm, rawSer:raw, rawFull:raw,
+      yoyAt:()=>null, yoyLag:4, yoyLab:"전년동분기비", only:"naver", freq:"month", peak, unitShort:"%", niceTicks:true, minPts:9, peakDot:true, yoyCmp:true, pct:true, sigIdx:[], endPad:96, reviewNote:note}, o);   // %의 %는 안 낸다 — 변화는 전부 %p(pct)
+    stocks.forEach(st=>{ (TREND_STOCK[st]=TREND_STOCK[st]||[]).push(name); });
+    TREND_OWNER[name]=Object.fromEntries(keys.map(k=>[k,CO.includes(k)?k:"롯데쇼핑"]));
+  };
+  const pc=v=>v==null||isNaN(v)?"—":`${(+v).toFixed(1)}%`, gp=v=>v==null||isNaN(v)?"—":`${v>0?"+":""}${Math.round(v)}%`;
+  add("백화점 외국인 매출 비중 · 전사(분기 발표)",DEPT_IR.sh,{unit:"%(전사 매출 중 외국인 · 분기)",realFmt:pc,
+    srcName:"신세계 = 회사 실적 발표(보도) · 현대 = 증권사 리포트 인용(1Q·2Q26 하나 · 3Q26 신한·하나, IR북엔 숫자 없음) · 롯데는 전사 비중을 분기로 밝히지 않아 본점 비중 그룹에 따로 · 회사마다 집계 범위가 다르다"},CO);
+  add("백화점 외국인 매출 전년비(분기 발표)",DEPT_IR.gr,{unit:"%(외국인 매출 전년동기 대비 · 분기)",realFmt:gp,
+    srcName:"신세계·롯데 실적 발표(IR북·보도) · 롯데는 아울렛·쇼핑몰 포함 · 현대는 분기 증가율을 밝히지 않아 뺐다(3Q26 은 증권사마다 +60~66%)"},CO);
+  add("롯데 본점 외국인 매출 비중(분기 IR)",DEPT_IR.main,{unit:"%(본점 매출 중 외국인 · 분기)",realFmt:pc,
+    srcName:"롯데쇼핑 실적발표 IR북 국내 백화점 주석 '본점 외국인 매출 구성비' · 본점 한 점포 값이라 전사 비중이 아니다(2025 연간 전사 4% · 본점 17%)"},["롯데쇼핑"]);
+})();
 /* 서울 생활인구 — 단기체류 외국인(SPOP · fetch_spop.py · 2026-11-27 사용자 "백화점 외국인 체류 시간 같은 건 활용 안 하나" → "일단 붙여보자").
    서울시·KT 통신 기반 · 행정동 × 시간대 · 값 = 그 동의 외국인이 서울 전체 외국인 중 차지하는 비중(%) — 새벽(02~05시 = 묵는 사람 ≈ 호텔 투숙객) · 낮(10~21시 = 상권 방문).
    ⚠ 수준(인원)은 쓰지 않는다 — 서울 전체가 2023~2026 내내 평평하다(로밍 위주로 잡혀 방한객 증가를 못 따라간다). 비중과 분기 사이 흐름만 본다.
@@ -3473,7 +3502,7 @@ function topicTier(n){
   let t;
   if(/채용|갤 순위|거래순위|AI 챗봇 경쟁|경쟁\)|캐릭터별|누적|무료순위|웹툰앱 순위/.test(n)) t=3;
   else if(/다운로드순위|유료순위|예약순위|위시리스트/.test(n)) t=2;
-  else if(/매출순위|판매순위|앨범판매|수출|선적|동접|아마존|올리브영|탑툰챗 대화|극장|관광객|업계 매출|숙박료|판매가|검색가|실측 ADR|공시 ADR|공시 RevPAR|온라인쇼핑 거래액|카드 추정매출|카지노 월 공시|카지노 3사 매출|테이블 드롭|외국인 카드결제|카드 관광소비/.test(n)) t=1;
+  else if(/매출순위|판매순위|앨범판매|수출|선적|동접|아마존|올리브영|탑툰챗 대화|극장|관광객|업계 매출|숙박료|판매가|검색가|실측 ADR|공시 ADR|공시 RevPAR|온라인쇼핑 거래액|카드 추정매출|카지노 월 공시|카지노 3사 매출|테이블 드롭|외국인 카드결제|카드 관광소비|외국인 매출 (?:비중|전년비)/.test(n)) t=1;
   else t=2;                                      // 시청·스트리밍·리뷰·게임경제·커뮤니티 글 양·검색 트렌드(브랜드·IP)
   // 신호 없는 계열은 뒤로 — 전부 0 이거나 값이 두 점도 안 되는 것
   const src=(G.only==="google"||!G.naver)?"google":"naver", ser=(G[src]||[]);
@@ -3488,7 +3517,7 @@ function topicKind(n){
   if(n.includes("시청(")) return "시청";
   if(/게임머니|거래대금|평균시세|거래순위/.test(n)) return "게임경제";
   if(/디시/.test(n)) return "커뮤니티";
-  if(/순위|위시리스트|극장|업계 매출|판매가|검색가|실측 ADR|공시 ADR|공시 RevPAR|카지노|외국인 카드결제|카드 관광소비/.test(n)) return "판매·순위";
+  if(/순위|위시리스트|극장|업계 매출|판매가|검색가|실측 ADR|공시 ADR|공시 RevPAR|카지노|외국인 카드결제|카드 관광소비|외국인 매출 (?:비중|전년비)/.test(n)) return "판매·순위";
   if(n.includes("리뷰")) return "리뷰";
   if(!G.srcName) return "검색";              // srcName 없는 그룹 = 네이버·구글 검색 트렌드
   return "기타";
@@ -3988,7 +4017,8 @@ function trendComboY(G){
 }
 /* 막대+전년비가 되는 그룹은 전부 그게 기본(2026-11-26 사용자 "모든 트렌드 데이터에서 실수치는 막대 · yoy 는 선 — 이 방식을 지켜 줘").
    계열이 여럿인데 쌓을 수 없는 그룹(경쟁 비교 · 지역 vs 전국)은 지금 종목 계열 하나를 막대로 — 겹쳐 보려면 '선 겹쳐 보기'. */
-function trendComboDefault(G){ return true; }
+const trendPp=(G,r,l)=>{ const b=l!=null?r[l-(G.yoyLag||12)]:null; return b==null||r[l]==null?null:+(r[l]-b).toFixed(1); };   // 값이 %인 그룹의 변화 = %p
+function trendComboDefault(G){ return !(G.pct&&(G.products||[]).length>1); }   // pct = 값이 이미 %인 비교 그룹(백화점 외국인 비중 · 2026-12-22) — 회사끼리 견주는 게 목적이라 선 겹쳐 보기
 function trendComboPickOf(G0,G,PRODUCTS){
   const n=(G[trendSrc]||G.naver||[]).length, stk=G0.stackTot!=null, TI=typeof G0.stackTot==="number"?G0.stackTot:-1;
   if(trendComboPick==="tot"&&stk) return "tot";
@@ -4281,8 +4311,9 @@ function fillTrendLegendTable(G, PRODUCTS, series, M, U){
         const d=(b>=0&&r[b]!=null&&r[li]!=null)?r[b]-r[li]:null;
         momTxt=d==null?"":` · ${FREQ_LAB[FREQ]||"전기"} ${d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="down">▼${-d}</span>`:"변동 없음"}`; }
       else if(G.yoyCmp&&G.yoyAt&&G.rawFull){                 // 계절이 큰 월 매출 — 작년 같은 달과(전체 계열 기준)
-        const r=G.rawFull[i]||[], l=r.map((v,j)=>v==null?-1:j).filter(j=>j>=0).pop(), y=l!=null?G.yoyAt(i,l):null;
-        momTxt=` · ${G.yoyLab||"전년동월비"} ${y==null?"—":`<span class="${cls(y)}">${sign(y,1)}%</span>`}`; }
+        const r=G.rawFull[i]||[], l=r.map((v,j)=>v==null?-1:j).filter(j=>j>=0).pop(), y=l!=null?G.yoyAt(i,l):null, pd=G.pct?trendPp(G,r,l):null;
+        if(G.pct) momTxt=pd==null?"":` · ${G.yoyLag===4?"작년 같은 분기":"작년 같은 달"} 대비 <span class="${cls(pd)}">${sign(pd,1)}%p</span>`;
+        else momTxt=` · ${G.yoyLab||"전년동월비"} ${y==null?"—":`<span class="${cls(y)}">${sign(y,1)}%</span>`}`; }
       else if(!G.snapshot&&!G.stack){
         const mom=(FREQ==="date")?weekOverWeek(ser):((li!=null&&li>0&&ser[li-1]>0)?(ser[li]/ser[li-1]-1)*100:null);
         momTxt=` · ${FREQ==="date"?"최근 7일":(G.yoyLag===4?"전분기":U.u)+"비"} ${mom==null?"—":`<span class="${cls(mom)}">${sign(mom,0)}%</span>`}`; }
@@ -4336,7 +4367,11 @@ function fillTrendLegendTable(G, PRODUCTS, series, M, U){
   makeTable(document.getElementById(trendEl.table),[
     {key:"p",label:"키워드",l:true,render:r=>`<span class="nm-cell"><span class="dot" style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${r.color};margin-right:6px"></span>${r.p}</span>`},
     {key:"curS",label:'최근값<span class="th-sub">마지막 수집일</span>',render:r=>`${r.curT}${r.when?`<span class="th-sub">${r.when}</span>`:""}`},
-    ...(yoyT?[
+    ...(yoyT&&G.pct?[
+      {key:"b2S",label:(G.yoyLag===4?'작년 같은 분기':'작년 같은 달')+'<span class="th-sub">그때 값</span>',render:r=>r.b2T},
+      {key:"pp",label:'차이<span class="th-sub">작년 같은 때 대비</span>',render:r=>r.pp==null?"—":`<span class="${cls(r.pp)}">${sign(r.pp,1)}%p</span>`},
+      {key:"hiS",label:"구간 고점",render:r=>r.hiT},
+    ]:yoyT?[
       {key:"mom",label:G.yoyLag===4?'전년동분기비<span class="th-sub">작년 같은 분기 대비</span>':'전년동월비<span class="th-sub">작년 같은 달 대비</span>',render:r=>r.mom==null?"—":`<span class="${cls(r.mom)}">${sign(r.mom,1)}%</span>`},
       {key:"b2S",label:(G.yoyLag===4?'작년 같은 분기':'작년 같은 달')+'<span class="th-sub">그때 값</span>',render:r=>r.b2T},
       {key:"q",label:G.yoyLag===4?'최근 3개 분기 전년비<span class="th-sub">작년 같은 3개 분기 대비</span>':'최근 3개월 전년비<span class="th-sub">작년 같은 3개월 대비</span>',render:r=>r.q==null?"—":`<span class="${cls(r.q)}">${sign(r.q,1)}%</span>`},
@@ -4373,6 +4408,7 @@ function fillTrendLegendTable(G, PRODUCTS, series, M, U){
     }
     if(yoyT){                                            // 작년 같은 달 · 최근 3개월 vs 작년 같은 3개월 — 창 밖(1년 전)도 rawFull 에서 읽는다
       const rf=G.rawFull[i]||[], L=li!=null?li+(rf.length-ser.length):null;
+      if(G.pct) row.pp=trendPp(G,rf,L);
       const s3=e=>{ let t=0; for(let k=e-2;k<=e;k++){ if(k<0||rf[k]==null) return null; t+=rf[k]; } return t; };
       row.mom=L!=null?G.yoyAt(i,L):null;
       const LG=G.yoyLag||12;                              // 분기 계열(서울 상권 추정매출)은 4
@@ -7428,7 +7464,7 @@ function trendCardStats(gname, stock){
   const lead=rows[0], back=freq==="date"?7:1;           // 일별은 주간 변화, 주별·월별은 전기비
   const li=lead.ser.map((v,j)=>v==null?-1:j).filter(j=>j>=0).pop();
   const prev=(li!=null&&li-back>=0)?lead.ser[li-back]:null;
-  let chg=null, dRank=null, valTxt, smoothed=k>1;
+  let chg=null, pp=null, dRank=null, valTxt, smoothed=k>1;
   if(V.rankN&&lead.raw){                                 // 순위: 실제 최신 순위와 몇 칸 움직였나(평균 안 씀)
     const rl=lastNN(lead.raw), rli=lead.raw.map((v,j)=>v==null?-1:j).filter(j=>j>=0).pop();
     const rp=(rli!=null&&rli-back>=0)?lead.raw[rli-back]:null;
@@ -7440,12 +7476,12 @@ function trendCardStats(gname, stock){
     else valTxt=trendRealFmt(V, V.peak?lead.last*V.peak/100:lead.last);
     // 변화 — 일별은 이번 주 vs 지난주(7일 합). 하루 튐·진행 중인 오늘치에 흔들리지 않게. 주별·월별은 전기비.
     if(freq==="date"){ const full=ser0[lead.i]||[]; chg=weekOverWeek(full); }
-    else if(V.yoyCmp&&V.yoyAt&&V.rawFull){ const r=V.rawFull[lead.i]||[], l=r.map((v,j)=>v==null?-1:j).filter(j=>j>=0).pop(); chg=l!=null?V.yoyAt(lead.i,l):null; }
+    else if(V.yoyCmp&&V.yoyAt&&V.rawFull){ const r=V.rawFull[lead.i]||[], l=r.map((v,j)=>v==null?-1:j).filter(j=>j>=0).pop(); chg=l!=null?V.yoyAt(lead.i,l):null; if(V.pct) pp=trendPp(V,r,l); }
     else if(prev>0&&lead.last!=null) chg=(lead.last/prev-1)*100;
   }
   // 변화 이름 — 카드 두 곳(트렌드 탭 · 종목 페이지)이 같이 쓴다. 분기 계열(yoyLag 4 · 공시 ADR)은 '전분기'(2026-11-30 — 전엔 '전월'로 찍혔다)
-  const chgLab=freq==="date"?"최근 7일":freq==="week"?"전주":V.yoyCmp?(V.yoyLag===4?"전년동분기":"전년비"):V.yoyLag===4?"전분기":"전월";
-  return {freq, k:smoothed?k:1, rows:rows.slice(0,4), lead, chg, dRank, valTxt, yoy:!!V.yoyCmp, chgLab};
+  const chgLab=freq==="date"?"최근 7일":freq==="week"?"전주":V.yoyCmp?(V.pct?"작년비":V.yoyLag===4?"전년동분기":"전년비"):V.yoyLag===4?"전분기":"전월";
+  return {freq, k:smoothed?k:1, rows:rows.slice(0,4), lead, chg, pp, dRank, valTxt, yoy:!!V.yoyCmp, chgLab};
 }
 function renderTrendCards(){
   const chart=document.getElementById("trendChart"); if(!chart||!chart.parentElement) return;
@@ -7472,7 +7508,7 @@ function renderTrendCards(){
     const paths=S.rows.map((r,i)=>`<path d="${trendPath(r.ser,sx,sy)}" fill="none" stroke="${TREND.colors[i%TREND.colors.length]}" stroke-width="${i?1.1:2}" stroke-opacity="${i?.5:1}" stroke-linejoin="round"/>`).join("");
     const act=g===trendGroup;
     const chg=S.dRank!=null?`<span class="${S.dRank>0?'up':S.dRank<0?'down':''}" style="font-size:11px;font-weight:700">${S.dRank>0?'▲':S.dRank<0?'▼':'—'}${Math.abs(S.dRank)||''}</span>`
-      : S.chg==null?`<span style="font-size:11px;color:var(--muted2)">—</span>`:`<span class="${cls(S.chg)}" style="font-size:11px;font-weight:700">${sign(S.chg,0)}%</span>`;
+      :S.pp!=null?`<span class="${cls(S.pp)}" style="font-size:11px;font-weight:700">${sign(S.pp,1)}%p</span>`: S.chg==null?`<span style="font-size:11px;color:var(--muted2)">—</span>`:`<span class="${cls(S.chg)}" style="font-size:11px;font-weight:700">${sign(S.chg,0)}%</span>`;
     const chgLab=S.chgLab;
     const isCore=topicTier(g)===1;
     return `<div data-grp="${attr(g)}" title="${attr(g)} — 클릭하면 이 주제를 크게 봅니다" style="cursor:pointer;background:var(--panel);border:1px solid ${act?'var(--accent)':'var(--line-soft)'};${isCore?'border-top:2px solid color-mix(in srgb, var(--accent) 70%, transparent);':''}border-radius:12px;padding:8px 10px 6px;box-shadow:${act?'var(--shadow)':'none'}">
@@ -11099,7 +11135,7 @@ function renderStockTab(name){
       const mx=Math.max(...vals), mn=Math.min(0,...vals), sx=i=>i/(n-1)*W, sy=v=>H-2-((v-mn)/((mx-mn)||1))*(H-4);
       const paths=S.rows.map((x,i)=>`<path d="${trendPath(x.ser,sx,sy)}" fill="none" stroke="${TREND.colors[i%TREND.colors.length]}" stroke-width="${i?1.1:2}" stroke-opacity="${i?.5:1}"/>`).join("");
       const chg=S.dRank!=null?`<span class="${S.dRank>0?"up":S.dRank<0?"down":""}" style="font-size:11px;font-weight:700">${S.dRank>0?"▲":S.dRank<0?"▼":"—"}${Math.abs(S.dRank)||""}</span>`
-        :S.chg==null?`<span class="g" style="font-size:11px">—</span>`:`<span class="${cls(S.chg)}" style="font-size:11px;font-weight:700">${sign(S.chg,0)}%</span>`;
+        :S.pp!=null?`<span class="${cls(S.pp)}" style="font-size:11px;font-weight:700">${sign(S.pp,1)}%p</span>`:S.chg==null?`<span class="g" style="font-size:11px">—</span>`:`<span class="${cls(S.chg)}" style="font-size:11px;font-weight:700">${sign(S.chg,0)}%</span>`;
       const hot=tr.some(c=>c.gname===g);
       return `<div class="sp-card${hot?" hot":""}" data-sptr="${attr(g)}" title="${attr(g)} — 누르면 트렌드 탭에서 크게">
         <div class="t">${hot?"🔥 ":""}${attr(g)}</div>

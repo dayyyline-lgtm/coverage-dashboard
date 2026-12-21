@@ -54,6 +54,11 @@ PUB = [
     {"ym": "202606", "v": 7.0, "who": "업계", "what": "2026년 6월 시점"},
     {"ym": "202608", "v": 8.0, "who": "현대", "what": "3Q26"},
     {"ym": "202610", "v": 7.5, "who": "현대", "what": "2026년 10월", "fit": False},
+    # 2026-12-22 추가 — 신세계 실적 발표(전사). k 는 그대로(fit False) — 같은 숫자를 다시 쓴 기사가 '새 후보'로 뜨지 않게 하는 몫도 있다
+    {"ym": "202511", "v": 5.7, "who": "신세계", "what": "4Q25", "fit": False},
+    {"ym": "202602", "v": 6.9, "who": "신세계", "what": "1Q26", "fit": False},
+    {"ym": "202605", "v": 8.2, "who": "신세계", "what": "2Q26", "fit": False},
+    {"ym": "202608", "v": 7.5, "who": "신세계", "what": "3Q26", "fit": False},
 ]
 
 
@@ -153,7 +158,12 @@ def compute(months, R, S, D, K=K):
 
 
 def _tell(adopt, cand, st):
-    """텔레그램 한 통 — 자동 반영했거나 확인할 후보가 새로 생겼을 때만."""
+    """텔레그램 한 통 — 자동 반영했거나, 회사 하나의 전사 비중으로 보이는 후보가 새로 생겼을 때만.
+    점포·채널 단위 / 회사 불명 문장은 안 보낸다(2026-12-22 사용자 "새로 나온 게 아닌데 왜 뜨는 거지" — 다이소 명동역점 70% ·
+    11월에 이미 나온 롯데 본점 29% 를 다시 쓴 기사가 왔다). 화면 '확인 필요' 칸에는 그대로 남는다."""
+    cand = [c for c in cand if not c["why"].startswith(("회사가 문장에", "점포·채널"))]
+    if not (adopt or cand):
+        return
     try:
         import telegram_send as TG
         if not TG.configured():
@@ -165,7 +175,7 @@ def _tell(adopt, cand, st):
         if adopt:
             L.append(f"  k {h['k_old']:.6f} → {h['k_new']:.6f} · {h['last'][:4]}.{h['last'][4:]} 3개월 {h['J_old']:.2f}% → {h['J_new']:.2f}%")
         for c in cand[:5]:
-            L.append(f"• 확인 필요: {c['who']} {c['v']}% ({c['d']}) — {c['why']}")
+            L.append(f"• 확인 필요: {c['who']} {c['what']} {c['v']}% (기사 {c['d']}) — {c['why']}\n  “{c['sent'][:140]}”\n  {c['u']}")
         TG.send("\n".join(L), parse_mode=None)
     except Exception as e:
         print(f"  텔레그램 생략: {e}")
