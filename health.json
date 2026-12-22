@@ -11,10 +11,6 @@
   "t": "2026-12-23 05:22",
   "msg": "1135초 걸렸습니다(제한 1200초) — 곧 잘립니다"
  },
- "게임머니": {
-  "t": "2026-12-23 05:25",
-  "msg": "전부 실패: 제우스:오만의신 HTTPError HTTP Error 403: Forbidden; 아이온2 HTTPError HTTP Error 403: Forbidden; 리니지M HTTPError HTTP Error 403: F (종료코드 1)"
- },
  "K뷰티 환율": {
   "t": "2026-12-23 05:35",
   "msg": "[FX] 실패: The read operation timed out (종료코드 1)"
