@@ -15,8 +15,9 @@ __pycache__/
 .venv/
 venv/
 
-# 에디터/도구 설정
-.claude/
+# 에디터/도구 설정 — .claude/settings.json 만 올린다(클라우드 예약 작업이 회차마다 읽는 허용 목록)
+.claude/*
+!.claude/settings.json
 
 # OS
 Thumbs.db

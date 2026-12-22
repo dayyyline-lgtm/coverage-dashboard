@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.motir.go.kr)",
+      "WebFetch(domain:motir.go.kr)"
+    ]
+  }
+}
