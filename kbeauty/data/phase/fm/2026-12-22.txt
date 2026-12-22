@@ -1,0 +1,446 @@
+FH|5|2026-12-22|148|14wfo2
+S|7494109558912025802|US|physiogel|USD|PHYSIOGEL|2026-11-27|1ydvq9a
+S|7494141310143398979|US|wishtrend|USD|By Wishtrend US|2026-11-27|v0lbx0
+S|7494181393175709160|US|drjart|USD|Dr.Jart+|2026-11-27|19hdppf
+S|7494221571082258140|US|dalba|USD|d'Alba Piedmont|2026-11-27|1cjarqd
+S|7494226145814742087|US|demaf|USD|Demaf US|2026-11-27|16334qa
+S|7494253841134945840|US|jmsolution|USD|JMsolution-USshop|2026-11-27|j5mydb
+S|7494260685273597578|US|jmsolution|USD|JMsolution Official US|2026-11-27|1odgb2j
+S|7494260835107898459|US|jmsolution|USD|JMsolution Acne Solutions|2026-11-27|zlb6js
+S|7494260847920973728|US|jmsolution|USD|JMsolution Heartleaf Lab|2026-11-27|dwvjha
+S|7494260912718972196|US|jmsolution|USD|JMsolution Beauty|2026-11-27|1u71lg
+S|7494290669839549721|US|tsshampoo|USD|TS shampoo|2026-11-27|1lk5lmk
+S|7494312465833559179|US|svelta|USD|Svelta Seoul|2026-11-27|1aesnj
+S|7494386218428368202|US|manyo|USD|manyo|2026-11-27|1xrkwzj
+S|7494441269752661563|US|aromatica|USD|AROMATICA|2026-11-27|93gq9z
+S|7494448900486432374|US|mediheal|USD|MEDIHEAL USA|2026-11-27|1t2674k
+S|7494534483716375999|US|pyunkangyul|USD|Pyunkang Yul US|2026-11-27|4ea36m
+S|7494566587104134489|US|drforhair|USD|Dr.FORHAIR|2026-11-27|5qpo13
+S|7494604720910861557|US|thome|USD|THOME US Store|2026-11-27|1qby6d3
+S|7494631332270867806|US|drrejuall|USD|Dr.Reju-All US|2026-11-27|1f2jhkw
+S|7494656580924376276|US|imfrom|USD|I'm From|2026-11-27|wkl55
+S|7494690672731850263|US|skinlab|USD|SKIN LAB US Store|2026-11-27|2y5l92
+S|7494750180540909521|US|unove|USD|UNOVE US|2026-11-27|1e4a6y8
+S|7494765300460258706|US|drville|USD|Livelle Shop US|2026-11-27|1bqz08m
+S|7494776203907335907|US|mixsoon|USD|mixsoon-us|2026-11-27|33avn5
+S|7494778209789773452|US|youngplus|USD|YOUNGPLUS.USA|2026-11-27|bezth3
+S|7494826861040797392|US|drg|USD|Dr.G USA|2026-11-27|yhn3x6
+S|7494844170060072912|US|bonajour|USD|BONAJOUR USA|2026-11-27|x9rhkv
+S|7495106977633372780|US|tonymoly|USD|TONYMOLY USA|2026-11-27|1pby5is
+S|7495150198111636260|US|rovectin|USD|ROVECTIN US|2026-11-27|1jh3x24
+S|7495159805333768794|US|banilaco|USD|BANILA Co Global|2026-11-27|scqdyh
+S|7495173442985953451|US|cosrx|USD|COSRX US|2026-11-27|13ev4it
+S|7495200737655163799|US|leaders|USD|Leaders Cosmetics USA|2026-11-27|hyookn
+S|7495275617887947202|US|skin1004|USD|SKIN1004 US|2026-11-27|wbholk
+S|7495285689647204741|US|cremeshop|USD|The Creme shop|2026-11-27|xqxd53
+S|7495286718562273613|US|laneige|USD|Laneige US|2026-11-27|1bp03cm
+S|7495297045754382915|US|innisfree|USD|Innisfree US|2026-11-27|b1zh9j
+S|7495316882198596526|US|terezhonor|USD|terez honor|2026-11-27|13t1sa3
+S|7495350836452493777|US|missha|USD|missha.official|2026-11-27|blybip
+S|7495351520906283775|US|klairs|USD|Dear Klairs|2026-11-27|2mmp6y
+S|7495352287595826003|US|romand|USD|Rom nd US|2026-11-27|1xssp9c
+S|7495352461964314853|US|tocobo|USD|TOCOBO US|2026-11-27|1r1u5kc
+S|7495465953955449052|US|clio|USD|CLIO|2026-11-27|1ritnsy
+S|7495467833010457057|US|anua|USD|Anua Store US|2026-11-27|144edem
+S|7495487574680963859|US|paparecipe|USD|paparecipe US|2026-11-27|1j5zz49
+S|7495510336228329611|US|haruharu|USD|haruharu wonder Official US|2026-11-27|ok80ea
+S|7495514739648989419|US|medicube|USD|medicube US Store|2026-11-27|lmubkn
+S|7495545980900641649|US|drgroot|USD|Dr. Groot Hair|2026-11-27|23isaf
+S|7495586043621444520|US|torriden|USD|Torriden US|2026-11-27|12niix0
+S|7495586169586223348|US|nooni|USD|NOONI|2026-11-27|1pgbpv8
+S|7495591158445607240|US|isntree|USD|Isntree US Shop|2026-11-27|mx7i4f
+S|7495618540617369985|US|aplb|USD|APLB US|2026-11-27|ns6itd
+S|7495640762652592669|US|kahi|USD|KAHI US|2026-11-27|13oabsc
+S|7495710637520750880|US|tfs|USD|The Face Shop US|2026-11-27|15csfcf
+S|7495711219991743111|US|touchinsol|USD|Touch in SOL|2026-11-27|xtkf56
+S|7495739835782171494|US|rovectin|USD|ROVECTIN USA|2026-11-27|ib2dok
+S|7495740416200838053|US|dermafirm|USD|Dermafirm America|2026-11-27|1lcm0vf
+S|7495759323318290948|US|numbuzin|USD|numbuzin US|2026-11-27|rlogg2
+S|7495793972340034053|US|arencia|USD|Arencia|2026-11-27|1v3prhr
+S|7495809372766374892|US|meditherapy|USD|Meditherapy US|2026-11-27|ntd06m
+S|7495823638047000965|US|vt|USD|VT Cosmetics US|2026-11-27|1iu537m
+S|7495830785034323995|US|melaxin|USD|Dr.Melaxin|2026-11-27|pg65ts
+S|7495838346099132849|US|boj|USD|Beauty of Joseon|2026-11-27|15vjuhp
+S|7495839462470552523|US|jsm|USD|JUNGSAEMMOOL|2026-11-27|ujwfhs
+S|7495840792980655024|US|roundlab|USD|ROUND LAB|2026-11-27|l758pq
+S|7495846670330989034|US|growus|USD|Growus|2026-11-27|xz8k4y
+S|7495857443730262618|US|tirtir|USD|TIRTIR Inc.|2026-11-27|ziuduo
+S|7495863993207130607|US|siot|USD|Siot Store US|2026-11-27|1icw03p
+S|7495871358119151856|US|obge|USD|OBgE US|2026-11-27|1wnd5zo
+S|7495877145981389397|US|aprilskin|USD|APRILSKIN|2026-11-27|1d7qhaa
+S|7495890220435540303|US|kundal|USD|Kundal.Global|2026-11-27|owhyah
+S|7495893985193397130|US|medicube|USD|MEDICUBE USA|2026-11-27|1ru336
+S|7495931291720976403|US|somebymi|USD|SOME BY MI|2026-11-27|fxgzav
+S|7495932606228498603|US|purito|USD|PURITO SEOUL|2026-11-27|1p964iw
+S|7495956169981266508|US|heimish|USD|heimish US|2026-11-27|154ptlx
+S|7495964358316690239|US|amuse|USD|AMUSE Seoul|2026-11-27|1iopy5i
+S|7495971491988146527|US|illiyoon|USD|ILLIYOON US|2026-11-27|z0nyvd
+S|7495990736054749969|US|belif|USD|belif USA|2026-11-27|guq3ja
+S|7495991461824465835|US|equalberry|USD|Eqqualberry|2026-11-27|1wdq7jp
+S|7495992422530583306|US|biodance|USD|Biodance Store US|2026-11-27|nkvv1h
+S|7496007994044811682|US|barber501|USD|BARBER501 Global|2026-11-27|1nbya10
+S|7496020745009924524|US|holika|USD|HOLIKA HOLIKA SHOP|2026-11-27|1erv1bl
+S|7496021481315666377|US|ilso|USD|ilso US|2026-11-27|s6xg8o
+S|7496022410305702469|US|abib|USD|Abib.US.Store|2026-11-27|499d15
+S|7496025466041043176|US|rejuran|USD|REJURAN US|2026-11-27|1pt98bu
+S|7496041996710414346|US|celimax|USD|celimax US Store|2026-11-27|43ztm9
+S|7496046938687769212|US|sungboon|USD|SUNGBOON EDITOR|2026-11-27|ir1p6v
+S|7496049574924880226|US|beplain|USD|beplain.shop|2026-11-27|dejcvv
+S|7496053969826122536|US|mixsoon|USD|mixsoon|2026-11-27|1gkbuka
+S|7496078219921951273|US|lactomedi|USD|LACTOMEDI.US|2026-11-27|1t3wyks
+S|7496088453040146624|US|holika|USD|HolikaHolika Shop|2026-11-27|18drta
+S|7496094563398814529|US|euthymol|USD|Euthymol US|2026-11-27|1ye8ul6
+S|7496101868706368413|US|centellian|USD|centellian24|2026-11-27|1v3b8aa
+S|7496114058180594622|US|oganacell|USD|Oganacell Store US|2026-11-27|bbysc6
+S|7496115126157084710|US|espoir|USD|espoir USA|2026-11-27|1cp070u
+S|7496115858924931384|US|wonjin|USD|WONJIN EFFECT US SHOP|2026-11-27|1sjtvsj
+S|7496116018107616219|US|deardahlia|USD|Dear Dahlia USA|2026-11-27|6tvsrb
+S|7496137965039815107|US|ongredients|USD|ongredients US|2026-11-27|mx6h7y
+S|7496142974055844204|US|axisy|USD|AXIS-Y Store US|2026-11-27|sfyi8k
+S|7496152450561641105|US|tcfs|USD|toocoolforschool US|2026-11-27|1nl4f8e
+S|7496153453262637297|US|colorgram|USD|colorgram|2026-11-27|1n83jrr
+S|7496153453575899446|US|biohealboh|USD|BIOHEAL BOH|2026-11-27|ysojp5
+S|7496154587892844860|US|jumiso|USD|Jumiso US Store|2026-11-27|f477x
+S|7496202922361850294|US|naturerepublic|USD|Nature Republic|2026-11-27|6o3s6j
+S|7496259081032927287|US|tfit|USD|TFIT US OFFICIAL|2026-11-27|dzh9o6
+S|7496316430220233525|US|kocostar|USD|Kocostar US|2026-11-27|1wpg2o6
+S|8647261602461751275|US|wellage|USD|WELLAGE|2026-11-27|6s81g9
+S|8647278045968504559|US|drpepti|USD|DR.PEPTI|2026-11-27|89ddbj
+S|8647603135664067133|US|jayjun|USD|JAYJUN-Global store|2026-11-27|1peyccd
+S|8651604385414222817|US|cosnori|USD|COSNORI|2026-11-27|1i3mpkw
+S|8651645720603103776|US|hera|USD|HERA|2026-11-27|bv07ks
+S|8651645720603235226|US|dralthea|USD|Dr.Althea US|2026-11-27|7c2yig
+S|8651726181412934083|US|age20s|USD|AGE20'S|2026-11-27|1m291r2
+S|8651858793344503817|US|cellfusionc|USD|Cell Fusion C|2026-11-27|1lapnsb
+S|8651858793344570293|US|mizon|USD|Mizon|2026-11-27|1wamee1
+S|8651858793344635783|US|2an|USD|2aN Official|2026-11-27|6740or
+S|8651858975596057137|US|etude|USD|ETUDE USA|2026-11-27|1o0hpbf
+S|8651858975598153741|US|skinfood|USD|SKINFOOD US Store|2026-11-27|182la85
+S|8651858985591476747|US|dermafirm|USD|DERMAFIRM GLOBAL|2026-11-27|1mshtr7
+S|8651858985591542665|US|hanskin|USD|Hanskin|2026-11-27|1nm9u4i
+S|8651858985591804725|US|iunik|USD|IUNIK|2026-11-27|1kzqj9
+S|8651858985594098486|US|drdifferent|USD|Dr.Different|2026-11-27|4bra17
+S|8652251719284592867|US|easydew|USD|Easydew|2026-11-27|8pfzng
+S|8652251719284658825|US|marymay|USD|Mary May USA|2026-11-27|1ijy3yi
+S|8652431165008220451|US|holika|USD|Holika Holika Global|2026-11-27|1gydkyt
+S|8652431165008548548|US|ohora|USD|ohora USA|2026-11-27|1fi15ez
+S|8652431495520949187|US|demaf|USD|Demaf|2026-11-27|54gp6s
+S|8652431565549113822|US|jayjun|USD|JAYJUN COSMETIC|2026-11-27|1x3fqc1
+S|8652636783665975401|US|laka|USD|Laka US|2026-11-27|yxo3u7
+S|8652636783666041201|US|mise|USD|Mise en Scene|2026-11-27|1po3xu
+S|8652636860739785565|US|meditherapy|USD|Meditherapy US Shop|2026-11-27|1rlgk2v
+S|8652636863896457643|US|elroel|USD|ELROEL Store|2026-11-27|pnqxvi
+S|8652636863896916048|US|benton|USD|Benton Global|2026-11-27|1m870fk
+S|8652636863898489281|US|neogen|USD|NEOGEN US|2026-11-27|1lgg4ta
+S|8652636868792979457|US|hetras|USD|hetras|2026-11-27|5lndj2
+S|8653756537700389183|US|makeprem|USD|MAKE P:REM US|2026-11-27|1rzogly
+S|8653834563460567685|US|hince|USD|hince|2026-11-27|a1xgmh
+S|8653877418792293351|US|paparecipe|USD|Papa Recipe|2026-11-27|1113rqw
+S|8653940256625430663|US|zeroid|USD|ZEROID Global|2026-11-27|o775ax
+S|8654351001407688780|US|koelf|USD|petitfee koelf|2026-11-27|cxf2ld
+S|8654352068551611200|US|dashu|USD|DASHU|2026-11-27|q6g31a
+S|8654894568647266810|US|drceuracle|USD|Dr.Ceuracle|2026-11-27|1qet7qh
+S|8655418546606085017|US|needly|USD|Needly US|2026-11-27|1eupenn
+S|8656968974205161816|US|klavuu|USD|KLAVUU US|2026-11-27|p2sgvs
+S|8657764593847865753|US|beaund|USD|BEAUND|2026-11-27|1ugg24x
+S|8657767194447221361|US|lagom|USD|LAGOM US|2026-11-27|1bpp1d2
+S|8657877972527452682|US|frudia|USD|FRUDIA US|2026-11-27|10ld8iy
+S|8658120878916276556|US|purcell|USD|PURCELL USA|2026-11-27|tygcp
+S|8659227469834326987|US|jsm|USD|BeginS by JUNGSAEMMOOL|2026-11-27|1mm06bo
+D|7494109558912025802|2026-11-27|7,4,5,9,b,3,3,,,2,,1,,2,2,1,1,2,1,,1,1,,4,3|3i,1w,25,48,5o,1i,2b,,,10,,1d,,10,y,p,p,11,i,,i,i,,2u,1n|13qiwnw
+D|7494141310143398979|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|gf22jm
+D|7494181393175709160|2026-11-27|71,8z,bm,7s,af,7r,2a,4g,4z,4t,4a,4o,3x,55,57,5m,57,33,3e,3b,60,3r,59,46,3i|63o,7cu,9yv,6j5,94q,6wk,1k8,4o0,3za,3p7,3n7,33y,2w4,3cr,3xy,4m1,4ir,2cp,2fu,2ly,4ch,2o8,4d8,39p,2gv|bdt7fo
+D|7494221571082258140|2026-11-27|1f8,21g,1f4,y8,105,yk,b1,tw,hm,ks,jy,jn,gn,kz,og,ls,qe,me,ol,j4,sw,lm,mp,lb,jt|1nzi,1q30,1hgr,uw3,xb6,zu6,aun,xf1,fuj,iha,hzc,jy5,fhd,jau,lrr,lfl,mq4,ik2,kwo,g9g,qgy,gru,iib,j59,fqp|1v6yjw0
+D|7494226145814742087|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|xypw3q
+D|7494253841134945840|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|9ap394
+D|7494260685273597578|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1242015
+D|7494260835107898459|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1aszcat
+D|7494260847920973728|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1pqnqxd
+D|7494260912718972196|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|xf049p
+D|7494290669839549721|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|n7w6a6
+D|7494312465833559179|2026-11-27|8q,en,df,9k,b0,4r,8h,8b,47,bt,ct,73,6c,58,58,5g,4c,5c,7y,5g,mc,q8,kc,or,r1|3dm,5zf,5gr,3wq,4i2,28l,3jw,3eo,1ln,4iw,4wp,2ot,2mp,25y,25d,29e,1qj,24b,39d,24f,910,a86,80x,9r4,aql|8bhoai
+D|7494386218428368202|2026-11-27|1hj,1ds,11j,mt,15a,pa,j6,11q,b9,19n,o7,fr,be,rt,k7,8r,p4,hc,pl,hj,n1,ot,qa,12f,xi|wgg,upv,lax,d8f,q6z,kdf,cgg,oln,7qc,t3w,fd2,9ni,761,giu,c5o,4va,fsa,b4x,d9t,9s5,e7g,e60,f9o,i55,g8w|6xr0p2
+D|7494441269752661563|2026-11-27|36,4j,6m,84,dw,1g,1n,7g,31,c7,5y,83,31,87,3q,3g,31,68,3l,2u,2c,2a,2t,30,2f|1cp,1zy,2ya,39q,56l,xm,q7,36g,1dw,5kb,2n3,3cu,1h6,4bg,1zp,1sc,1hk,32o,1wa,1in,1ac,16k,1fo,1gn,18f|s2d662
+D|7494448900486432374|2026-11-27|h8,lh,u1,7i,in,ba,35,6l,27,9v,34,52,3v,38,80,69,6t,5b,4r,40,4e,9v,8i,62,6y|elw,i0v,o3h,602,ex8,fz2,38p,6sa,215,8xw,2wr,561,43o,3k8,8mn,5i2,61p,5aa,563,4g2,4r4,agj,7de,59h,7e3|1q7yiym
+D|7494534483716375999|2026-11-27|4d,47,3e,3l,3x,20,17,59,1d,3t,1t,2n,4e,3z,25,1m,4x,3f,5g,22,3q,2a,3v,26,2s|2zt,2ui,2ae,2gw,2fq,11r,lj,2m8,og,1x8,wu,1dg,27i,207,13v,sd,2i5,1qa,2q5,152,24o,1fy,1yv,14w,1l0|5a88cp
+D|7494566587104134489|2026-11-27|62,a0,cf,7u,5m,cs,2j,aw,36,93,70,31,2v,4k,2h,28,4n,6b,5s,7r,5c,4q,4t,4s,3l|4dl,7q3,ac0,59r,4dv,ef7,2dn,9qu,2tv,7m4,61s,2bs,1zp,3b3,1x9,1y2,3bf,5jp,4la,6pn,4n9,46y,471,4aj,2ol|1117v87
+D|7494604720910861557|2026-11-27|hc,14z,u9,9y,fn,73,1y,4t,1t,57,3g,2h,1w,5m,73,5h,8f,66,50,6f,73,5s,6s,87,7x|2fg0,6g3q,47rl,17jq,25h4,tqd,ba0,kkz,a2v,tqz,kie,eu2,8sm,rsa,wcc,ory,xcm,rw7,l4w,u0n,rkd,mce,ucv,wvz,x8j|1j7qpeg
+D|7494631332270867806|2026-11-27|27e,4h2,3hc,2vh,1fb,sv,7b,gd,5w,fo,c4,6z,fw,ae,hn,e3,2dj,4pd,12f,18b,1nw,19e,19r,1co,13q|v5y,1hhk,1elb,1561,m1g,j4c,4ly,a6f,409,8zl,792,3xk,9jy,5jq,acf,6x2,wm1,1jhc,dgf,heg,o62,iul,jg7,jmg,fwa|1i6t4y0
+D|7494656580924376276|2026-11-27|9w,73,97,4p,6m,6y,23,cz,3t,5h,54,54,1k,8z,1j,6b,9g,60,64,6o,53,4k,84,6n,69|60l,3u2,4y3,2lh,3cq,4ue,16r,6t9,2ae,33x,35g,335,wn,56w,tq,3ki,52e,30u,3xt,3ua,35y,2x7,562,48m,3xq|qni6xj
+D|7494690672731850263|2026-11-27|2,4,4,,4,5,1,2,,1,3,7,1,4,2,,3,2,,1,1,3,5,b,3|12,21,25,,28,3v,t,1j,,t,23,3r,j,28,12,,1h,y,,h,h,1o,2x,5z,1j|1359ol4
+D|7494750180540909521|2026-11-27|2w,3i,1w,3z,y,1p,d,z,18,1s,1l,1t,g,2v,c,2i,4q,p,1q,41,w,1j,v,15,10|22p,2rn,1b5,2nm,o4,1li,ae,qw,zi,1tr,1g7,1ty,fg,2l2,bm,2em,4b2,q4,1j4,3m6,wg,1ew,pw,xp,wr|p3iuk4
+D|7494765300460258706|2026-11-27|gp,60,gf,u5,i4,q5,61,162,hn,1z2,123,87,x2,1ah,20r,2z9,3ho,190,ee,r1,rs,10f,ya,1bd,g6|616,25x,5wo,aty,6is,9eu,269,f5y,6ca,pmn,dql,2y7,bx5,grk,q7x,12pr,19c6,g8j,56m,9r4,a0v,d56,cd4,h2i,5te|18cmxui
+D|7494776203907335907|2026-11-27|a1,ag,9r,8e,8u,4c,p,12,f,1j,e,a,r,m,m,k,11,i,h,g,u,f,t,j,l|4p1,5gs,52v,3n6,52p,37f,is,ng,cf,12r,bh,6z,dj,bt,i2,et,ov,f3,b5,a9,ko,bz,j1,f8,cl|n64gof
+D|7494778209789773452|2026-11-27|2s,4a,3r,4v,,1,58,44,3e,55,,1q,3c,39,,x,e7,,61,c7,lp,8a,8s,38,1w|15e,1qg,1jw,20g,,a,25t,1p9,1ei,24l,,po,1do,1cf,,do,5vi,,2ht,51p,8z9,3f7,3mo,1c0,s5|1hltw6y
+D|7494826861040797392|2026-11-27|14p,2h8,4x0,3uf,32o,2pe,1g9,20q,19q,2a0,kh,dx,ra,du,w4,zh,rj,tt,1dp,85,1hd,n7,h8,ls,o7|1hfa,2v64,5tjs,47vp,39lk,3xgy,1bu2,2y4p,1qim,34i0,xwf,fdo,14lh,exy,1eh5,19qi,116n,15cq,20mk,czn,26jm,zj0,rpn,yyz,125a|1akus8p
+D|7494844170060072912|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1h0lyrd
+D|7495106977633372780|2026-11-27|i,k,a,a,16,2,r,h,b,21,1p,1a,1z,2q,1g,1w,1k,u,x,15,l,d,12,k,u|er,bl,78,4y,e4,q,c1,7l,5m,x7,p3,ko,v3,17k,hx,pj,lm,bq,e8,d8,8i,3r,fu,7b,e7|1gqbnmv
+D|7495150198111636260|2026-11-27|,,,,,,g,,,,,,,,,,,,,1,,,,,|,,,,,,ae,,,,,,,,,,,,,m,,,,,|1lc2ucb
+D|7495159805333768794|2026-11-27|di,cb,ov,ct,gr,mn,ki,8r,i5,f0,cz,7v,9k,87,av,8q,g5,bj,f5,95,da,fd,f4,hu,qv|7z7,7qm,e9l,7tm,9kz,gog,cpz,63m,ciz,9mh,887,528,5xg,5ff,6de,55i,a1m,763,98v,5zn,7wm,9ra,94c,afr,ff8|1to2yhi
+D|7495173442985953451|2026-11-27|7fa,8de,6t7,7dc,5yh,6zu,3c9,2cr,4pk,3eu,2yg,2r8,2is,36o,2w8,2h0,349,2fn,1tk,2ec,2u8,3hn,379,2xv,2a1|39ly,3pyq,3ehi,3em6,2iv9,3dsx,1p9o,166g,27j2,1nff,1ecm,17jw,12zk,1iby,1e5w,1at7,1ik5,14fp,wv0,14gq,1d0k,205o,1loh,1g1r,13bd|6gdyok
+D|7495200737655163799|2026-11-27|,,2,,,,,,,,,,1,,1,,,,,,,,,,|,,1b,,,,,,,,,,h,,h,,,,,,,,,,|lor6ni
+D|7495275617887947202|2026-11-27|67h,aq7,7aj,7co,720,4zw,58q,3fy,6ff,5bf,4si,3ye,381,3qz,3gv,2t7,348,3id,3iw,3kv,4ln,40u,35v,2q0,2hr|34va,67y9,4383,3qss,3ns9,3opb,2l7p,1sv1,35s0,2irk,2hyb,203z,1oa5,1tnl,1pr7,1gin,1oap,1q3m,1ppq,1pl0,2ig9,22mg,1rpz,1jjl,1enf|1tpt1q
+D|7495285689647204741|2026-11-27|1b,1b,21,1q,1m,b,t,x,r,5,2,8,e,36,36,1u,47,2z,39,33,2f,3s,1z,1z,1f|15f,16m,1mh,1dh,1bm,5c,cx,yf,dz,1l,1d,6j,75,2yu,2r3,1ik,49t,2np,33h,2qr,1dd,25d,109,150,t1|16hnb3b
+D|7495286718562273613|2026-11-27|2cq,4e5,626,1ov,2h4,1ks,1zt,1wa,1km,20r,2bj,1yb,19w,1q4,1m1,1xq,28y,2da,1jh,1rd,259,1i0,1cp,174,so|192z,2huo,3hnr,10xd,1g6w,18n4,1brm,1a1q,135f,1cso,1jzr,1axc,v1c,14c4,11tt,19y8,1h29,1jqu,zyp,16cd,1fae,zvj,vas,rzj,if4|nqtio6
+D|7495297045754382915|2026-11-27|b7,hi,ga,aw,9s,ag,bb,dv,4f,50,2q,79,4g,6g,48,3c,5d,5e,4c,6k,5u,4a,5f,3v,5m|6ff,9wr,9gc,5zx,5e1,5xd,5oi,77t,2i8,2se,1kw,4ca,2d8,3fg,2gz,222,32x,38n,2mb,3px,3ji,2k5,35r,286,349|8qq0xi
+D|7495316882198596526|2026-11-27|1s,7x,aw,75,6v,5h,33,3g,3t,5m,4i,4a,35,3v,2u,31,3w,3w,3c,2z,3r,3u,3d,3q,3f|101,4fg,642,3vr,3ko,3ga,224,259,2ap,33u,2gj,2br,1rd,22r,1ko,1rx,263,25c,1rj,1n1,211,24h,1tt,22a,1x1|q8qz06
+D|7495350836452493777|2026-11-27|1rs,2zz,257,20q,1v6,1mq,2er,1xe,26l,281,1ho,148,131,1b6,19j,177,29z,1rt,1q7,1kj,1p0,1ni,1qw,1j1,1ex|tbm,1ge2,11y4,yg8,soz,uss,151r,xlq,11cn,11cg,px2,jj1,ie6,lml,lmy,kuv,1593,wfm,uj4,rn3,uyb,v7h,wur,rqb,q53|12132e
+D|7495351520906283775|2026-11-27|6g,bq,d9,64,61,65,3m,5i,43,5u,2x,2n,42,40,3o,4p,6e,4p,4j,5e,4u,6e,4t,58,4d|2ue,5a3,6ck,2n6,3og,39o,1kx,215,238,23y,1ln,17y,1ro,2kw,1no,2bb,2ta,2ll,2md,2hk,337,36u,2vn,2b1,220|213t0r
+D|7495352287595826003|2026-11-27|1fb,24m,2ci,1wx,1ln,1eu,xz,ut,qf,vh,ty,ms,ih,ne,w0,pw,1bw,11v,t6,vd,102,zw,11a,w1,12h|lnf,15jl,10s6,12x6,q51,ufz,j6s,iox,h07,k65,j8i,f88,d0i,e7h,j0w,gz6,t6x,nmi,hoc,j0z,ofy,mj2,mtk,jvn,niz|98w1gm
+D|7495352461964314853|2026-11-27|1d,1y,1m,12,18,t,o,d,p,13,p,o,r,m,q,p,15,l,x,k,x,q,v,n,n|tx,11r,y2,o4,q3,dw,en,71,eu,ng,fz,h4,ef,cm,gy,f6,o5,e1,ii,cn,jj,ge,hq,cr,fp|nx4m7k
+D|7495465953955449052|2026-11-27|1e,4b,2f,21,2g,w,u,16,s,1h,14,1i,12,1k,1l,x,27,26,1w,2g,2p,2d,35,2j,4e|gs,1bt,tp,mv,13p,ir,fc,lb,ex,rv,ko,p5,i3,ul,r9,he,13e,135,sb,1ao,1cj,19o,1yh,1gy,2so|1m93wcx
+D|7495467833010457057|2026-11-27|2n6,2xx,2sz,2og,2fq,1w2,2dx,1o7,1px,1bd,134,1bj,18g,18k,16p,184,1fm,1a1,188,14c,1bb,1mm,20f,1k7,1gw|2kk4,3jmy,31py,2k8r,2zsg,27sp,1v2h,1nlm,1pgs,17fq,16hw,178a,1b9t,13od,1aey,17p4,1fpn,16ih,16gy,137s,19ks,1j1k,1ppg,1dl0,1cgs|130rg28
+D|7495487574680963859|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1pgwqf4
+D|7495510336228329611|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1irsg9q
+D|7495514739648989419|2026-11-27|2hrm,3tbn,35mz,3828,2dwj,1g2i,o6p,r9n,q1y,vc5,tfm,hlp,sb0,mnc,mbx,me4,v6z,nbs,vkr,hlc,vpb,m9a,p4s,ne5,lf4|1d77h,2g1tn,1ubhq,21ua1,1qsnf,1csou,l5up,mhen,k4o3,p8pc,o2i9,dl8t,odhp,iobq,jgxk,j7in,qnt0,jac6,qneu,eotu,r2j6,je16,mfu0,l1ki,hqys|nwpgns
+D|7495545980900641649|2026-11-27|3wb,5vg,8r4,2i5,5nf,29k,2tv,1zn,323,1s9,2ir,2wl,1zi,2kc,2an,2ve,327,338,28w,1u8,2wj,2tc,2kd,2nh,2hf|4qjb,8ldp,dx63,3cjz,88ph,3w9v,3jbl,2y41,47ww,2xfr,39zz,49vy,2oi1,3k40,346o,461q,48pv,461f,32up,2jqg,47ww,3ufh,3de6,3o5g,36qf|kq3jnl
+D|7495586043621444520|2026-11-27|rf,1vw,1p7,170,1az,w1,8s,9w,7k,76,6p,5i,6i,97,ai,8l,9k,8u,8s,7h,7z,ag,c5,e4,8w|fca,13o0,15em,r24,obz,sy6,5om,6n2,4sy,43e,4m2,3th,4ka,67t,7uw,56s,5np,6c5,63v,56k,5a5,68n,6zi,7ow,5g6|1k0kr8l
+D|7495586169586223348|2026-11-27|h6,o5,ks,ko,lz,c4,cp,dw,jf,fz,ct,bh,d4,aw,dt,fw,hh,eu,9m,bm,fx,cd,bq,gq,fn|5xb,9ca,99u,6rn,956,6ff,5y7,66a,89x,7jz,6jo,5jy,6t0,5mc,6b2,705,7t0,75n,4us,57b,6rv,5jp,562,7od,6xy|3h33bh
+D|7495591158445607240|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|fiwj4u
+D|7495618540617369985|2026-11-27|d,4,4,5,a,1,1,2,2,4,8,1,1,2,3,1,2,1,3,,2,2,1,1,3|68,1x,1x,2s,3s,d,d,p,s,1f,3b,d,c,q,12,d,p,d,23,,q,18,g,g,18|1kmjp38
+D|7495640762652592669|2026-11-27|2o,22,18,1h,1k,k,z,w,16,1b,f,1c,y,p,12,1p,y,1d,15,20,14,v,11,m,1k|1gb,13i,to,t5,ve,h0,nh,k7,ri,v5,b2,wg,og,ge,py,13c,m6,xt,r1,1c0,qo,n2,q8,eb,122|gmr2zk
+D|7495710637520750880|2026-11-27|kv,uy,ls,su,mk,g4,ph,7h,8y,9z,7p,8q,72,8n,ax,cd,d1,b0,bt,9w,bk,a1,bj,c7,bz|5qf,8kz,5z7,7wt,64f,5z8,979,2rb,3a4,3mb,2wn,374,2m1,382,3zq,4ob,4us,43e,4e8,3p8,4bd,3ql,4a7,4jo,42k|1rtx5on
+D|7495711219991743111|2026-11-27|2,5,1,1,4,1,2,1,3,,1,1,1,1,3,2,1,5,2,2,2,,4,,1|u,29,f,f,29,i,17,i,19,,f,f,10,f,19,17,f,23,u,u,x,,24,,f|15sneek
+D|7495739835782171494|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|uvb6j7
+D|7495740416200838053|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1vusee1
+D|7495759323318290948|2026-11-27|1j,2n,2h,21,1z,1g,o,s,m,y,12,17,s,y,11,16,1d,1g,18,18,y,1e,18,v,17|r6,1c0,1ak,yd,xs,rw,dc,gr,c3,is,n2,ow,fh,if,il,lh,o9,q7,ms,n7,gk,sk,p4,fn,ln|1titpsh
+D|7495793972340034053|2026-11-27|167,339,1o7,1ap,1au,zk,10l,1d5,175,yh,zo,18x,10p,1lp,138,16c,199,tv,v1,sg,yb,13f,10m,x7,um|uk6,24nm,1pcz,xsh,11dy,vga,smp,1169,rjn,jzq,r3e,q59,lrp,14f8,mv8,nqx,o05,gmi,hxb,h9l,jbn,o87,kxf,il6,ht4|1mhjw5u
+D|7495809372766374892|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1eibzvo
+D|7495823638047000965|2026-11-27|3pe,2oz,438,2i9,3ea,1no,2cq,1d0,2tv,1jk,4pm,279,2ga,3s5,2km,1nc,1mn,1r9,16y,1d2,1up,1z1,1rl,1yy,1um|1thk,1gdk,257g,1fw3,1nh7,16i8,19sc,oh6,1jit,pnn,2m0t,17hi,1931,1v3g,1a6n,wfx,wu0,yul,nju,q4f,zch,120l,14a0,17pm,107e|cxtxzo
+D|7495830785034323995|2026-11-27|lj8,1af8,os5,rv6,vyd,h5q,lkx,i66,rk7,oal,m2h,inn,ejv,kky,jxp,its,kno,knx,iur,g3u,kd3,ghh,ilc,iqs,kjw|eftl,t3y0,f1mg,hduv,h2i5,dgo5,affi,a91c,egp5,bwij,bwf8,9u53,80ud,adgd,ai6p,abaf,baig,b6bg,9u0j,8h73,bb42,95er,9xg1,9xlr,alkx|zk5ydj
+D|7495838346099132849|2026-11-27|1no,2rt,1ne,1m2,1n4,17t,xg,w1,ot,yh,nu,xn,my,qj,qg,w4,sl,r0,qj,qb,w8,u1,ps,m4,ma|10se,2dvi,11jm,1bn5,1756,198i,poz,qzv,nfl,tp2,ntu,puv,jw1,pau,p8l,vb4,q88,ok4,mmv,xo6,snc,qis,lt1,hay,hko|1qw1zhg
+D|7495839462470552523|2026-11-27|1i,6a,8v,4u,7q,3p,52,6n,1e,4y,2q,2n,2j,3h,2h,2s,2o,3b,26,26,2v,32,2b,2t,2b|wu,3v5,5br,318,4n4,2wt,2y8,3xd,tb,2i0,1c5,1cd,18t,1t7,193,1g3,1cn,1rl,169,17h,1id,1mx,16k,1h2,15k|wr6hwq
+D|7495840792980655024|2026-11-27|3u,75,6s,7w,4s,3d,3b,3f,4a,2e,2s,26,30,4z,6f,80,7v,7m,4y,5z,60,6y,6j,9y,8l|232,3l8,3q4,42h,2li,2ap,1sl,1tp,29j,19u,1ga,156,1mm,2kw,3a4,3zq,3vk,3sq,2fk,2wd,2w4,3ag,341,4vv,46u|afh5xt
+D|7495846670330989034|2026-11-27|pw,qs,sa,q9,rk,e9,175,173,mq,k8,139,n5,jl,z2,oo,ed,np,p7,f0,el,kj,js,gz,ic,fp|fjl,hql,i72,gwg,h1t,a7m,py5,rh8,ezd,drz,oey,dwp,bq1,kw3,efy,8gt,e2t,ek6,94i,8gk,c8i,bo0,9i6,a2z,8yw|1u3otwv
+D|7495857443730262618|2026-11-27|2x5,4qw,3rv,31b,2tf,1yl,ty,mg,1c2,117,wn,rx,iv,sn,sg,wu,11n,11m,u8,y4,vx,z0,15s,18a,132|rqk,1hrc,14z8,v65,w3h,zya,fb9,byn,o84,hd8,f5y,dgw,940,ec1,eug,fy7,i04,i62,eqt,gav,ezz,h4f,ir6,kad,hgr|k0jdcf
+D|7495863993207130607|2026-11-27|7c,ew,8n,c7,9g,37,2j,6p,4q,57,4j,35,2t,48,3y,5u,5z,4n,3k,4d,5p,32,5a,48,3y|3ea,6yx,43s,5jg,4dx,23f,1kj,45j,2vy,36i,2u0,1wh,1rh,2np,2jp,3ok,3ov,2vk,26e,2o3,3lf,1wo,3az,2o8,2ey|1itpzzc
+D|7495871358119151856|2026-11-27|y,y,1c,15,1p,19,k,j,x,l,l,f,q,r,e,m,h,m,14,g,k,13,n,15,o|h8,hc,o2,iy,u4,pc,bn,ag,j6,ae,9e,7m,ib,ee,6f,dt,9w,eq,jm,8f,ah,l7,dt,m2,de|6u40h9
+D|7495877145981389397|2026-11-27|40,83,al,6b,6r,5t,7a,bh,n4,558,7eo,6za,82,61r,4eo,3y2,w9,3u7,5gp,5sx,4g,2u,35,29,1u|16m,2rr,3l3,23y,27e,36z,2qp,38o,5cv,225r,2jmf,1gxe,2hr,11cs,r3c,oc2,66m,ny5,xdf,zjs,1qx,17w,1jr,134,uc|cluqsf
+D|7495890220435540303|2026-11-27|15,16,1o,14,15,k,11,9,1f,12,18,x,w,z,11,j,y,x,e,10,y,s,q,y,r|to,ud,166,qo,po,io,nq,4m,yz,sr,sd,nk,oj,r7,m7,dj,m5,ko,bl,n0,kn,id,ix,ng,fd|1i24e7h
+D|7495893985193397130|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|gxzexh
+D|7495931291720976403|2026-11-27|v0,14o,1lm,mn,1g7,em,kc,jy,fs,gh,h5,gu,e4,fw,fl,g7,ga,gs,f7,io,kq,gy,i6,j4,ie|c79,j2q,nkg,ayz,kzy,9kx,b83,b5o,864,8yu,8zq,95u,7mb,8jf,8i8,8t9,8v3,930,89w,8kn,9n4,7qs,8bc,8pe,7yt|jgynr2
+D|7495932606228498603|2026-11-27|59,7v,2w,3a,3l,1h,t,1h,1x,2c,1g,17,1k,1e,1e,1z,1w,24,1t,1c,1f,1w,1b,1q,19|2a9,3dw,1bs,1hd,1j9,ut,ds,pm,y5,13m,oi,kr,sh,pw,ot,z2,xq,102,wi,oo,p0,yt,lq,v0,l2|13rvm6l
+D|7495956169981266508|2026-11-27|5,9,f,6,4,8,2,7,7,5,3,8,3,8,d,6,d,1,5,5,a,9,3,5,4|30,5p,98,33,20,41,11,4h,36,2v,1j,50,1j,4d,7j,31,6z,h,30,2q,60,4e,1j,2i,30|11dsces
+D|7495964358316690239|2026-11-27|51,1v,4q,1y,40,y,57,5o,13,6c,1t,4t,3g,43,2j,2z,2z,33,4v,3k,1y,3a,12,m,o|25d,va,1zr,tb,1qq,iz,2dg,2kx,kk,2uk,v6,24y,1k3,1rf,13u,1cc,1av,1ex,2cs,1jd,w8,1in,i9,a4,ab|1sueuui
+D|7495971491988146527|2026-11-27|3rh,2wu,542,32l,5e4,4dp,209,2vg,27d,2lx,23v,18a,1a6,2g4,33d,2v6,32e,2cu,20f,1rh,28t,2w4,4hr,36u,2l5|1tgo,1n5w,2a4z,1om6,2may,3506,1e6h,1yx3,1d3w,1q4y,1gix,sa0,ufn,1h3v,1oy5,1j5r,1ifa,18ve,17t3,zue,18ou,1ez7,25tc,1n49,1d51|pc43ga
+D|7495990736054749969|2026-11-27|1h,3g,1d,1j,2a,1r,1k,v,d,2l,1q,1a,1j,17,1w,1b,2h,10,18,1p,16,v,1u,1r,1o|yg,25g,y9,wu,1hu,1de,17m,mf,d0,248,1h7,147,1di,ys,1lk,152,21r,se,106,1cm,yh,oz,1k6,15m,169|980f5b
+D|7495991461824465835|2026-11-27|dn,fo,9z,60,7k,3p,44,33,5a,4b,21,5z,37,3d,3n,42,3u,44,42,3h,3j,3i,2k,2d,2d|de9,egj,9kf,59i,6ci,3ja,3ip,2gq,4pv,3te,1sv,4sp,2qu,2v6,30d,3gs,3ak,3ht,3hg,2zc,2qe,2ys,20i,1z7,1xe|r7u07j
+D|7495992422530583306|2026-11-27|38c,51k,34s,2y7,33m,18u,1hd,1h6,1as,1fu,21x,2ak,1xz,2pp,271,1yq,297,2vm,2kp,2pk,2df,22y,2vx,2ot,3fl|26v2,3w8l,266w,274h,24a2,yam,zhv,15cl,11k3,12ha,1hfo,1m4g,1gcg,1q6y,1ewa,1dcy,1hpn,1rvj,1so4,22q6,1vov,1cpo,1rb5,1oh9,26k5|2bqs0h
+D|7496007994044811682|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|usvm19
+D|7496020745009924524|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|agxpif
+D|7496021481315666377|2026-11-27|5z,bu,9v,7q,ck,3n,6f,5f,48,6t,3r,2u,5b,4y,65,4d,a8,6v,6n,5y,7v,69,78,7t,7v|4g3,99v,770,60d,9ua,31p,502,46q,3cf,5cy,2sr,26f,44w,3rn,4ue,3bv,81z,5dc,52a,4nc,63q,4wx,5nx,67i,68b|13gpuf9
+D|7496022410305702469|2026-11-27|or,ml,wr,109,u4,m8,po,qm,ag,o6,rx,ke,bz,cv,eh,9o,f5,e3,c0,fh,gq,dy,fs,g2,gl|9qp,9b2,d4g,dfk,brg,a76,a1k,ano,4r5,aa4,bwv,80e,5h3,5ld,6kx,46i,6y2,6at,58o,6ro,7l6,6aw,6ur,71q,78y|rm0b0e
+D|7496025466041043176|2026-11-27|ft,og,ck,8m,ra,a6,p8,8f,10n,b6,w1,aj,uf,16v,28d,1g9,1lm,wj,14c,6j,72,5u,4n,4b,3z|hdm,s7z,e7b,a3o,oor,fds,mx8,98i,uf7,da6,shu,afu,nab,xfk,1lf6,127k,14bj,nhh,rx5,7t5,728,64l,4re,4zd,3vv|1oyuee2
+D|7496041996710414346|2026-11-27|l1,1er,yo,12m,pc,pa,xg,192,hq,w9,oj,kw,ez,ll,hn,gm,l6,ht,kk,id,im,n6,kq,p1,pc|l36,1b0u,10j9,xpf,rq0,ur0,s5m,1498,erk,t1i,l8j,jjh,cnw,kk9,gpv,fgc,iir,gf4,is3,gff,fze,jyd,ja5,lvt,lif|1hn4h6q
+D|7496046938687769212|2026-11-27|3fx,68v,46a,4nv,3m1,2if,3at,3vw,2j0,2vy,25n,1vj,1uh,2af,1un,1v4,21w,1mr,1qi,1pz,1iz,1nn,1xl,1m6,1gc|2dnr,4blb,38lf,32iw,2jcg,2cv3,2a5t,2neo,1zfo,207w,1l2l,1fpb,1dug,1omq,1edo,1dsk,1lte,1a7u,1ayz,1cel,1cet,1hjg,1myu,1c7g,17ne|16719k4
+D|7496049574924880226|2026-11-27|rj,nf,sn,z1,mo,au,6w,5x,3e,4s,4d,2z,3m,3q,52,4w,5m,4f,5y,4l,4c,62,6t,5r,5d|irv,f67,kz8,mtm,fwi,9cz,5va,53u,2xp,4bg,44v,2kb,2oh,394,4he,47v,4nf,40o,4vw,3qp,3gk,4ro,5b0,4qr,42t|ybyg0z
+D|7496053969826122536|2026-11-27|1du,1xs,2cg,1n8,16m,1dq,10p,15r,wf,zd,xs,ld,i6,n8,i3,jc,ka,hs,j3,gr,lr,iy,gk,fx,h1|137t,1q6n,1mcj,151j,wiy,yxr,qv9,sw9,k5g,kbo,l1q,dnq,c40,eri,cev,but,cwa,btj,cj9,aw4,cz6,c2x,aiz,9nx,ajl|17u9330
+D|7496078219921951273|2026-11-27|jg,ug,pu,ml,yd,be,n2,ng,ej,kd,gt,jy,dq,ln,lb,lx,lo,ku,n9,mq,p1,kv,mn,k8,jr|dx8,n9m,ji1,gls,pqy,bky,j76,ilm,box,fif,dn4,fvi,9u6,gux,fmt,hhu,g48,e5o,ft4,g9u,hph,fdr,god,efc,e8l|1nbto2m
+D|7496088453040146624|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|ni00q4
+D|7496094563398814529|2026-11-27|k4,k2,yf,np,nm,na,he,hm,dj,gk,fa,a7,ax,fs,hi,d9,fb,f3,bd,cc,ca,b7,bg,d6,ax|a56,91q,k1w,bwq,cws,cd4,927,9pc,7hv,99b,8bz,5to,5ui,8qt,9ki,76e,85t,80g,63a,6ke,6u7,6di,6i8,78j,6bz|1i0rini
+D|7496101868706368413|2026-11-27|1mr,2si,33x,18n,22j,xb,jp,iu,ed,my,pw,hv,cr,jx,mg,px,qg,r2,mv,h1,lb,oj,y7,oh,ks|19u4,2mie,391g,15ux,1p6o,1cuv,fgq,ej4,czw,jzy,lwp,iyd,ac1,ej1,n3y,mac,sdf,kvl,otm,dff,guw,kib,qs7,jz8,kbu|vabo3o
+D|7496114058180594622|2026-11-27|em,kj,129,r2,iw,ew,e4,ek,59,8v,6u,7z,76,72,6j,9a,bx,bx,9z,9a,9b,cj,av,b1,fl|bd1,hir,tp9,kcy,ecy,e96,bn5,blj,47x,72q,59c,6fy,5l8,5fh,53m,7gt,9in,9ry,7eo,7e5,7z5,ag4,8mf,918,cf1|13dvuoq
+D|7496115126157084710|2026-11-27|na,og,ny,py,m9,ck,u1,rc,c3,es,ab,8q,80,98,98,8c,9i,84,93,7c,9b,9m,9w,8q,6v|bae,bxc,ajp,bs4,9xs,86d,eqk,en3,5ja,5qh,4tc,43e,3hc,47x,3yg,3cn,3zw,3nt,4a7,345,461,4by,3rf,3bq,2v5|118g3y1
+D|7496115858924931384|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|llyvy1
+D|7496116018107616219|2026-11-27|2t,3x,4x,4b,7n,1l,lb,m5,an,k7,lh,4u,2z,d6,3m,1y,3d,32,9q,ge,3p,7i,87,lt,if|1iz,21f,311,2ge,3u9,y7,am9,awm,504,93z,7tx,2ij,1mr,6o2,245,11q,1s0,1cz,2fh,3sy,1ia,3fn,3uz,abc,8r4|1vvu339
+D|7496137965039815107|2026-11-27|177,18s,r5,1f9,1gi,zf,wx,1kn,tj,w7,rp,ii,jt,qa,141,1df,n9,dj,14c,lw,ty,q2,1jb,11c,122|kw6,m7w,egd,qzd,pcn,p3j,ieh,xi3,h5l,k8f,hab,bkx,c6z,g38,q41,uwb,g4h,9nk,rfr,euu,kkb,hs9,yxs,oh2,p97|mjogf8
+D|7496142974055844204|2026-11-27|k,10,o,k,j,i,j,u,k,h,j,e,a,c,u,k,k,e,k,e,l,o,j,i,h|at,kw,f5,bf,aw,a2,ae,hf,bs,9j,ae,88,5w,6s,gx,ar,al,83,at,7k,bu,dr,a7,a5,9a|1e7l6rz
+D|7496152450561641105|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1j6orlt
+D|7496153453262637297|2026-11-27|5df,5ij,4oc,4n0,3ox,2xc,23j,343,360,24o,6cz,3cy,2s7,3nu,39e,2q1,4ip,45f,2tf,31e,455,4ly,5x2,64m,5u5|1d6f,16mp,16ne,13o9,t6r,17x3,i28,odt,o5k,gbz,19rp,ox5,l6p,s65,oo3,kd6,x5e,uye,mp4,nes,vcx,ygg,132d,154r,12iq|1rlolcx
+D|7496153453575899446|2026-11-27|2gt,3uw,4eu,2w9,1k6,1rc,o9,w3,mp,kw,jy,nm,o0,pp,p9,t4,y2,uj,rc,132,1bk,130,10d,12x,zs|1xar,2pbn,329d,1zwq,13bl,1ti9,pri,w8b,lib,lpm,jk9,kyc,kx9,mrp,mhq,pk3,tqg,qrs,n62,xle,16bb,y7r,vka,xox,v4l|1lh7bew
+D|7496154587892844860|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|2rme0c
+D|7496202922361850294|2026-11-27|,,1,,,,,,,,,,,1,,,,,,,,1,,,|,,9,,,,,,,,,,,9,,,,,,,,9,,,|1s47cqy
+D|7496259081032927287|2026-11-27|59,q4,65,g4,124,45,3t,ae,49,76,5s,55,4w,56,4g,4j,4y,43,41,3z,4d,3z,4c,2w,3c|1yr,97m,25l,5k5,d2j,1qj,1jy,47j,1m2,2qf,2cz,22r,1z1,237,1su,1pl,1vw,1nw,1mj,1lt,1rk,1m0,1nb,161,1cl|1q1gihb
+D|7496316430220233525|2026-11-27|1,3,,8,,,,,,,,,1,1,,1,,,,,,,,,|m,1b,,2o,,,,,,,,,h,h,,e,,,,,,,,,|qnv0c9
+D|8647261602461751275|2026-11-27|59,5r,a5,5o,23,3l,w,36,2i,5r,2w,4c,1p,3m,28,10,44,24,2p,2v,1u,2j,32,63,43|2s1,2tr,51v,2uv,11l,33o,d7,1o0,19o,2ws,1ih,2bh,vh,1u1,15t,ho,222,116,1ga,1e6,zb,1ap,1jn,30z,1zp|kmv6rc
+D|8647278045968504559|2026-11-27|,,1,1,,,,,,,,4,,,,,,,,1,1,,,,|,,p,p,,,,,,,,21,,,,,,,,p,p,,,,|1me1axk
+D|8647603135664067133|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|83bd37
+D|8651604385414222817|2026-11-27|4c,4u,7s,67,7o,13,u,39,1u,1n,2k,13,1r,17,1c,1s,1j,w,1q,1k,1g,2y,1r,x,1v|1on,1t8,2z0,2bz,2um,na,f3,1lv,x3,t8,19w,ix,ur,l9,n2,tc,pj,fq,wm,rf,qd,1hu,rn,ek,x3|1hxa44i
+D|8651645720603103776|2026-11-27|nw,m1,pz,lg,e9,dg,d1,h5,af,5b,ny,dc,bq,bm,c1,dj,ar,8q,k5,5r,89,am,6i,42,7q|brs,baw,anx,9i2,6bb,8ao,761,a0b,66j,3p8,dl9,8cv,6yp,5zz,8fb,7xj,6gc,5lo,9xy,2o5,452,60h,38a,1ry,3vq|tqeczy
+D|8651645720603235226|2026-11-27|51d,8tl,9m6,5hk,6y3,3v2,28i,3bx,25i,1ov,37o,23n,29j,2i3,2jq,2bi,2pw,310,32w,2re,2sr,30g,2u9,2rg,335|3gx7,70ny,6gel,3hue,45uv,2szf,1ikn,2d2o,1hrx,148y,29t6,1kib,1pmm,1vou,1zrd,1uwl,232f,1lax,265i,1xnn,229a,274t,20rb,1zph,2653|1lugasn
+D|8651726181412934083|2026-11-27|b,9,f,b,7,4,3,g,k,8,h,7,3,7,4,2,2,d,,b,d,5,6,9,2|e4,c0,e1,cx,96,1u,27,cj,jz,a2,dn,3n,2v,4q,1b,2t,12,9q,,7r,8t,3g,4z,6h,1i|1xv5iro
+D|8651858793344503817|2026-11-27|9r,my,95,f8,45,dr,33,5b,5v,7b,7b,57,57,6w,59,3w,67,5b,75,l5,eb,e5,bv,ad,9i|3d5,7vm,389,55t,1h3,5d7,17e,22r,2bw,2vm,2ux,23w,20l,2p2,21u,1if,2dl,22r,2m6,7ty,5g7,5ed,4hd,3va,3jk|j2xa7a
+D|8651858793344570293|2026-11-27|4,m,c,19,i,u,c,v,1q,y,o,y,o,i,q,g,12,x,t,f,f,n,10,t,p|28,bs,6k,ng,8y,k3,5p,ex,sk,gc,b2,ft,bo,8g,c0,7e,hc,fg,de,77,73,aj,h4,dt,ax|1gtc1r1
+D|8651858793344635783|2026-11-27|7a,5n,7g,5u,6n,cb,20,9f,1j,5o,6y,7r,1j,7h,99,3h,2l,5x,1e,2x,49,5s,59,31,51|2k1,23v,2uw,237,2iu,4nd,p9,3g4,ik,225,2o2,2nc,of,2ig,396,1df,14c,2ef,i2,150,1lq,29p,23b,1ap,1vg|6vegah
+D|8651858975596057137|2026-11-27|2i,4g,56,1q,2e,3q,4c,41,2p,4t,1v,1y,1h,4i,3t,1p,38,39,2n,3d,1t,3x,26,2e,1h|rr,1ef,1ot,j6,sm,1cf,18l,16n,uu,1gy,lk,ni,hi,1cw,163,ku,11t,11w,um,14l,me,19j,ox,tg,gm|15ij27j
+D|8651858975598153741|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|gc9nmz
+D|8651858985591476747|2026-11-27|1,6,1,,6,,,1,,1,1,2,1,,1,,4,,,1,5,1,4,,|b,24,c,,1v,,,h,,h,h,18,h,,n,,1v,,,h,2c,h,1v,,|1uxvysr
+D|8651858985591542665|2026-11-27|3,b,,,,,,,1,1,,,,2,,,1,1,,,,,,,1|1l,7u,,,,,,,q,q,,,,1b,,,y,q,,,,,,,p|ihpuyb
+D|8651858985591804725|2026-11-27|am,ay,au,6r,ad,5t,1l,6r,1t,4a,3y,21,39,49,3i,3p,4r,3a,2f,2p,3a,4b,4w,4z,41|5c8,596,5pk,36f,4ot,4jl,13m,4ap,1a5,2pw,2jd,1as,268,2pq,2eh,2hc,36b,25f,1of,1ow,242,3ca,3ej,381,2mi|1fuxhu8
+D|8651858985594098486|2026-11-27|3,7,4,,1,,,,,,1,1,,,,,1,,1,,,1,1,1,|13,2j,1m,,j,,,,,,j,v,,,,,h,,v,,,h,h,v,|f20121
+D|8652251719284592867|2026-11-27|22,38,3k,34,2n,2y,2b,5k,31,3e,2t,1r,2b,2h,2b,2w,2l,3j,2z,2i,3c,34,38,41,35|mm,zf,15w,xi,xe,vh,mn,1o3,vp,xt,vp,kf,mz,q7,mb,r7,qi,14j,vq,n1,xd,uf,up,17s,x5|1rltqyr
+D|8652251719284658825|2026-11-27|1,3,,1,1,,1,2,,4,,,1,,,,1,1,,8,1,,,,|n,1l,,u,r,,r,17,,2o,,,r,,,,l,r,,5k,r,,,,|1iwa92r
+D|8652431165008220451|2026-11-27|7,4,6,5,3,7,,6,b,7,7,5,c,9,a,3,3,7,7,2,3,2,5,b,5|1w,15,1o,1f,u,21,,1w,2s,2d,1z,1e,3e,32,38,u,u,1y,24,k,u,k,1g,3e,24|kj3a6s
+D|8652431165008548548|2026-11-27|7w,fl,gw,7p,de,44,2g,5d,2o,5q,3k,3e,2j,2s,3o,43,52,x,6a,5q,6b,4v,5l,5q,3l|3pp,7nh,869,3mg,6ep,2ld,18u,2sq,1ex,36d,1ut,1q8,1ch,1gl,1x0,21j,2pv,hi,39h,2xs,3br,2mm,2u2,2zy,1t3|1gdbmxy
+D|8652431495520949187|2026-11-27|5,2,5,,,,4,5,,1,2,,1,w,5,,2,2,1,3,9,5,4,,|4x,1f,33,,,,2i,64,,t,u,,46,h6,3h,,1h,u,l,54,8t,2x,3j,,|85zb9
+D|8652431565549113822|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1cc5d0y
+D|8652636783665975401|2026-11-27|5r2,dgb,fkx,9ny,gg9,6ik,4wf,cjo,572,74z,5ns,4b5,3ok,8th,7bg,7rc,35t,70o,49y,356,4v3,3vf,46y,459,42i|1v8d,2oyz,3hji,24ut,2xy9,2w6e,1z7u,4yju,2dzr,34c2,2oxu,1zo0,1s2w,2i8r,2cpt,2a2g,10sq,2m4j,1ixy,14x7,22rs,1n7c,1suh,1se9,1s89|2taiko
+D|8652636783666041201|2026-11-27|20g,2cg,24z,2fk,1zn,106,eu,17j,og,vk,t3,118,co,1bx,l9,1pw,ga,2as,cd,bv,f5,f2,fr,ir,gv|11ab,19gs,14ua,1atz,12a7,t5p,90z,ouw,eum,ijy,git,jwg,7cw,ohi,duk,wse,a7l,15ct,77i,723,8rb,935,92o,ab8,9ar|zoph9n
+D|8652636860739785565|2026-11-27|6,t,b,m,h,7,2,b,5,f,4,b,7,5,9,2,a,d,5,8,7,4,3,5,g|30,g6,5k,b8,8i,5y,w,7y,3y,b0,2w,ab,52,4i,8u,1g,7b,9e,3s,5s,52,2w,26,52,d0|bl6ues
+D|8652636863896457643|2026-11-27|eh,5w,s8,du,i7,az,5r,gr,80,f8,av,6x,7n,89,8j,7j,9a,7f,62,5p,8t,6q,69,80,9t|b3z,4r8,kzr,abk,dn9,984,4ll,dm7,6eo,cg3,8of,5iv,6l5,73a,7c6,6gw,80l,6fb,58g,4uo,7ii,5rg,5b6,70j,8f8|1hu3qn7
+D|8652636863896916048|2026-11-27|4,8,a,a,6,,5,,3,4,1,1,1,3,4,4,c,4,7,2,3,6,9,2,3|14,27,2r,2r,1s,,1v,,1d,1v,d,d,d,14,1i,17,3k,1a,26,l,w,1s,2o,l,w|1j4ohhc
+D|8652636863898489281|2026-11-27|d,a,9,9,c,4,5,g,7,8,4,,4,27,4f,2,,2,4,5,2,2,3,3,4|6d,43,3u,3w,7h,16,1g,5v,2n,2s,r,,19,5q,7x,o,,s,1o,2a,s,15,1b,1f,1u|155ow2q
+D|8652636868792979457|2026-11-27|g5,gv,gk,8h,ax,c8,2d,dh,az,116,s6,dz,jx,to,u2,51,15b,vh,fh,h7,pb,ms,8l,bm,co|8yb,8ml,8p1,4ev,5q1,78e,1gj,62r,5bu,hdx,cel,6a1,8g7,cdf,dnz,2fh,j6o,dtb,7au,80w,c1m,aza,40p,5n6,5fx|voxalj
+D|8653756537700389183|2026-11-27|2,7,f,7,5,1,2,3,1,3,2,3,,5,4,,,,,7,1,3,4,,|i,2q,5z,4c,1a,9,k,z,b,1k,i,q,,32,1l,,,,,2y,b,12,2i,,|1czkbd0
+D|8653834563460567685|2026-11-27|1u,43,35,2k,16,12,6,r,4,m,c,c,b,h,7,g,8,8,8,j,e,c,7,f,a|ng,1ig,174,15o,g1,jw,36,cl,21,aa,5y,5j,4k,8v,3k,7z,3r,3v,3r,a3,6j,5u,3s,6f,58|nax1tn
+D|8653877418792293351|2026-11-27|3,3,,,,,2,1,,2,,2,1,1,1,2,,4,f,9,a,1m,14,19,1h|1o,3k,,,,,15,p,,18,,v,j,c,j,x,,24,7w,4q,67,u9,l0,o2,sf|1awdm5s
+D|8653940256625430663|2026-11-27|1,1,2,1,3,,,4,,1,,,,1,1,,,1,1,,,3,3,2,2|t,w,1p,t,2i,,,2q,,t,,,,n,t,,,t,t,,,35,2f,1i,1a|hcqzso
+D|8654351001407688780|2026-11-27|,,,,,,,,,,,,1,,1,1,,1,,,,,,1,|,,,,,,,,,,,,f,,f,f,,f,,,,,,f,|1e4yhsv
+D|8654352068551611200|2026-11-27|c,w,1l,s,g,x,4,i,5,n,h,b,7,n,a,4,n,d,d,8,d,c,e,b,e|4h,d0,m8,a9,6c,gy,1w,8q,2b,bh,8t,5l,3b,at,4s,1r,ax,6t,6s,3n,6b,5c,79,53,6s|1gaeaiz
+D|8654894568647266810|2026-11-27|c,1h,2,10,5,f,y,u,8,1,,9,w,f,y,4,x,,1a,1,1c,6,1a,7,1h|5u,q3,z,ho,2g,7b,gj,ev,3w,i,,4e,fk,87,gk,1y,g2,,mj,i,nk,35,ms,3f,px|1xvbp8i
+D|8655418546606085017|2026-11-27|1x,74,lr,qw,53,6y,l,2x,c,4f,51,o,89,1d,3q,36,2z,9,19,1b,1y,3j,3h,3j,19|sh,30j,94u,ba3,297,43n,ez,1u7,78,2o7,2y8,dx,4v3,t5,26t,1v0,1qs,59,qn,sp,19m,239,22a,22b,ql|179ctrk
+D|8656968974205161816|2026-11-27|,,,2,,,,4,1,3,1,,,,,,,,1,,,,,,1|,,,t,,,,1n,f,18,f,,,,,,,,d,,,,,,f|1lbm99k
+D|8657764593847865753|2026-11-27|61,6n,5a,8y,9c,2y,1s,81,bt,9k,9j,b3,a4,80,a4,c6,bc,83,7x,ac,ir,8z,bc,9r,8c|pqa,scq,m9g,10xn,15v9,dzy,7wr,zl6,1ewl,15tx,15gv,1bxo,17pm,yis,17cb,1g9z,1cpu,ybg,ybd,18cu,28o2,12rp,1dtt,171c,10y4|jmjkyy
+D|8657767194447221361|2026-11-27|2,w,,5,6,2,,1,,,,,,,,1,,1,,1,1,,,,|h,as,,18,1j,u,,i,,,,,,,,f,,s,,i,e,,,,|1fqukd6
+D|8657877972527452682|2026-11-27|3,1,3,,,1,f,l,1,5,4,8,7,e,f,4,3,,3,d,b,,9,,9|24,p,24,,,10,8b,bm,k,2s,28,4f,3v,7r,8b,28,1o,,1o,77,63,,4z,,4z|1fzvgo
+D|8658120878916276556|2026-11-27|jr,fh,dd,pz,56,ew,26,jb,9z,ne,9u,37,48,5z,5q,7j,ha,7w,8d,1s,g9,el,d1,7y,an|b6p,8tx,7vt,f7w,35z,ar4,1gs,d6v,6ag,hie,7fj,1xi,3a9,4c5,3so,56t,bin,5u2,66z,1bk,b0i,9up,8iu,4zm,7rf|a21lza
+D|8659227469834326987|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|5h8xpc
+V|7494109558912025802|2026-11-27|,,2,2,2,2,5,3,2,,2,1,1,1,,,,2,1,1,2,,3,,|1,1,3,2,2,2,5,4,2,,2,1,1,2,1,,,2,1,2,2,,2,,|1,1,1,,,,,1,,,,,,1,1,,,,,1,,,,,|a06888
+V|7494141310143398979|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|98awtl
+V|7494181393175709160|2026-11-27|19,u,12,n,16,v,o,10,19,18,y,17,13,w,t,f,y,x,11,m,x,z,z,r,18|15,z,10,s,v,n,l,w,1e,13,x,1i,13,10,10,e,11,x,11,p,z,12,z,u,18|6,d,6,6,4,1,1,3,9,8,5,g,6,9,8,1,7,7,3,5,9,8,7,9,6|6noa33
+V|7494221571082258140|2026-11-27|87,7u,7p,75,61,6d,75,6e,64,4t,49,5c,67,42,53,3b,68,5p,55,5w,6z,85,7a,5o,6t|86,9n,8f,7f,7i,65,7j,78,6l,5n,5a,6l,6r,5c,5v,3v,65,5p,6d,6o,80,8y,86,7d,8f|2t,4o,2i,23,2l,12,27,22,1s,1k,21,2g,24,21,1v,1a,1j,17,28,29,2y,37,2h,2z,2w|q19stb
+V|7494226145814742087|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1cucivu
+V|7494253841134945840|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1kzmlf3
+V|7494260685273597578|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1cvkich
+V|7494260835107898459|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1a4kt9y
+V|7494260847920973728|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1l1dgu0
+V|7494260912718972196|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1uqcbla
+V|7494290669839549721|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|ksv5ba
+V|7494312465833559179|2026-11-27|g,j,m,m,j,u,j,o,12,k,g,t,x,a,r,d,1i,i,h,j,a,11,f,i,r|j,l,p,q,l,n,m,o,y,m,j,r,j,g,j,j,p,c,f,i,g,n,m,h,i|c,d,8,c,a,6,7,b,b,8,7,b,9,7,7,6,5,5,4,5,7,e,9,a,5|1tkkix0
+V|7494386218428368202|2026-11-27|1x,2g,2n,2b,1z,2h,2t,2l,2i,2a,2e,3e,4d,33,2u,23,2m,3r,30,2w,2r,3m,3s,36,2x|26,32,2y,2b,27,2k,2x,2m,2z,2j,2c,40,4c,3c,2s,2i,30,3f,3j,3c,3f,48,48,3j,3e|w,1b,q,u,m,e,l,f,y,o,p,14,v,t,q,q,m,g,10,15,16,17,19,15,10|h3wod6
+V|7494441269752661563|2026-11-27|n,v,l,m,1a,15,19,13,1a,w,i,m,t,h,e,d,k,j,d,e,i,i,f,g,f|n,y,m,n,1d,14,19,16,19,y,k,p,s,k,h,g,k,i,i,d,l,m,m,h,m|2,5,3,3,9,,2,7,6,6,4,7,3,5,3,4,7,2,6,,6,8,9,3,a|7qsqum
+V|7494448900486432374|2026-11-27|2c,2p,30,4b,2o,36,2k,2x,3z,2u,1m,1z,2r,1s,1v,17,34,2q,3e,3s,2x,3w,44,3e,4q|1v,2n,29,2k,22,22,24,2j,2z,25,1l,22,2i,23,1n,1b,2p,2g,33,2y,2u,3h,3s,38,3s|g,r,d,k,j,5,a,g,k,c,d,k,i,m,c,e,e,d,f,g,q,p,14,y,o|1y0inhc
+V|7494534483716375999|2026-11-27|r,r,k,l,i,j,u,s,m,k,e,i,k,e,w,c,w,h,c,e,g,q,j,k,n|r,w,n,r,m,k,w,p,q,n,f,q,p,m,u,g,s,j,i,m,o,z,p,y,q|4,c,5,9,9,3,7,3,a,6,5,9,b,9,6,6,4,3,8,a,b,g,9,j,a|1bpokmy
+V|7494566587104134489|2026-11-27|4h,4k,52,2t,2j,57,4e,47,4h,3s,2w,1a,1i,3s,2l,26,32,2v,36,2o,1w,2g,1r,16,c|4c,4n,50,2s,2h,4e,3w,3v,48,3e,2u,1e,1b,3k,2c,1x,2y,2p,33,2l,24,2d,1u,19,i|r,12,p,j,a,5,a,b,9,7,f,h,9,d,9,5,d,6,f,f,h,i,f,e,8|1j5kl9r
+V|7494604720910861557|2026-11-27|1s,2l,2p,1m,1m,1r,1j,1b,19,t,s,r,11,s,s,i,s,r,u,m,s,x,w,x,p|1x,30,2y,28,1n,1o,1w,1j,1o,1a,19,16,18,11,12,r,y,x,10,u,1a,19,17,13,x|w,1p,16,1a,o,e,s,r,u,m,s,r,i,f,l,d,f,a,a,e,p,n,j,g,e|1xu1wv5
+V|7494631332270867806|2026-11-27|6b,7y,7g,5p,3n,2j,33,37,3p,2z,4c,37,7a,2o,2d,a8,73,6g,72,70,54,6q,74,4e,6m|60,8m,7a,62,4f,2q,3a,36,3z,3h,4m,3g,6w,2o,2i,99,6z,5r,6k,6k,5b,77,7o,4x,6r|1s,2l,18,1f,1a,h,s,n,v,14,u,y,w,l,s,q,w,p,18,1b,1j,1x,23,1i,1q|1g0gp87
+V|7494656580924376276|2026-11-27|1w,1w,2i,1x,30,3o,3c,44,5u,3p,3g,4e,3y,1i,1n,1n,2s,2o,1u,1n,17,1w,1l,12,1j|21,27,2k,2a,2y,3d,3c,4b,4t,3l,33,43,3o,1n,1q,1p,2e,2o,20,1n,1i,22,21,1e,1c|j,m,d,n,s,b,c,u,h,n,g,v,p,f,j,c,e,a,m,g,j,k,t,m,9|1s1hikx
+V|7494690672731850263|2026-11-27|2,7,2,5,2,1,3,,5,1,2,4,4,4,a,1,4,4,4,5,6,c,i,7,f|4,4,5,7,4,3,5,2,3,1,2,3,5,6,b,2,5,5,6,6,5,d,f,7,e|2,,3,2,2,2,2,2,,,1,,1,2,2,1,1,1,3,1,,1,2,2,2|wj7qna
+V|7494750180540909521|2026-11-27|13,12,14,w,10,q,p,k,u,t,v,1s,14,r,w,x,11,1g,16,17,14,1p,10,y,1p|1e,14,18,13,13,p,r,s,u,w,10,1m,1c,s,w,y,12,1e,1a,12,1c,1u,1d,12,1i|d,b,a,9,6,1,4,a,6,9,7,4,9,9,3,4,4,4,6,5,c,i,i,b,5|leml19
+V|7494765300460258706|2026-11-27|,,,,,,,,,,,,1,,,,,,,,1,,7,2,6|,,,,,,,,,,,,1,,,1,,,1,1,1,,6,1,5|,,,,,,,,,,,,,,,1,,,2,1,,,,,|ubqk2y
+V|7494776203907335907|2026-11-27|21,1r,1l,1d,16,1d,1i,1q,15,17,y,18,12,z,13,e,1b,y,y,o,10,v,13,i,x|2g,2r,1w,1y,1m,1j,1s,1y,1n,18,1b,1n,1i,19,18,s,1a,18,17,10,1f,1a,1c,s,18|u,1e,l,p,p,e,e,f,o,9,i,o,m,i,f,e,6,c,e,d,i,i,g,d,f|6aia8d
+V|7494778209789773452|2026-11-27|,,,,,,,1,1,,,,,,,,,,,,,,,1,|1,1,3,1,1,,,2,1,,2,,,,1,,,1,1,1,1,1,2,2,1|1,1,3,1,1,,,1,,,2,,,,1,,,2,2,3,1,1,2,1,3|1mvyjo5
+V|7494826861040797392|2026-11-27|7h,84,8q,6u,b3,av,8t,7o,6z,7e,3l,5z,5y,3h,4e,3h,54,5b,51,52,3z,5k,49,47,57|7d,8x,7o,6h,7i,6w,6t,6l,69,63,3r,5d,5c,3k,44,3a,4s,42,5e,4r,47,4u,4b,4d,4i|2n,3y,26,1v,1n,y,1a,1b,17,16,w,1l,16,w,1b,p,14,g,1o,15,1j,1g,1o,12,1a|12s9wkl
+V|7494844170060072912|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|14ll8z1
+V|7495106977633372780|2026-11-27|1,3,3,,3,,,1,,1,,1,3,,1,,,,,,,1,,1,|2,5,4,,2,,2,3,2,1,2,2,4,1,3,,,,,,,1,,1,|1,4,1,,,,3,2,2,,2,1,1,1,2,,,,,,,,,,|c2x15y
+V|7495150198111636260|2026-11-27|,,,,,,,,,1,,,,,,,,,,,,,,,|,,,,,,,,,1,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1pzo2xs
+V|7495159805333768794|2026-11-27|1p,1x,2i,28,1l,23,26,32,3y,2q,23,3y,56,32,2l,2l,5c,66,5q,50,4w,5f,54,3i,4p|20,2d,2h,2b,1w,1t,20,2u,3k,2o,28,3t,4t,32,31,2m,4u,5d,5m,4w,4h,5g,4u,3t,4h|s,11,o,k,f,7,f,f,k,j,o,y,w,n,u,i,p,d,s,v,v,12,z,v,r|15o8pld
+V|7495173442985953451|2026-11-27|gs,ja,jn,ht,fa,i3,if,i7,lr,h2,di,jr,kt,ei,f5,9r,kh,j5,jj,hf,gk,ix,gl,f7,ho|ip,lv,ja,ih,ga,gu,hz,hx,le,h4,ej,lg,ld,f7,fo,b7,ka,i7,kk,j1,il,ko,if,h4,jq|6h,9l,4o,5a,4s,2i,4h,3v,4i,4n,4t,6i,62,4r,4n,3q,4s,2v,5r,60,68,6a,60,62,5s|47lwln
+V|7495200737655163799|2026-11-27|,1,,,,,,,,,,,,,,,,,,,,,,,|,1,,,,,,,,,,,,,,,,,,,,,,1,|,,,,,,,,,,,,,,,,,,,,,,,1,|1x5k6uo
+V|7495275617887947202|2026-11-27|oe,pw,tc,o3,pu,wr,xs,zk,15k,t6,uw,13a,14q,sa,np,nn,11t,1e7,14m,z9,u2,15y,yr,mv,yt|qi,vp,tb,pc,pe,t1,v5,wb,11a,sw,tm,10x,12k,rj,n5,mz,xm,16z,132,z6,uh,14b,y1,pn,y7|8m,dm,61,6b,63,3g,5r,5i,5g,65,66,89,7o,63,63,4a,56,41,7m,7v,94,9u,8x,8i,7q|1h4orju
+V|7495285689647204741|2026-11-27|2z,22,32,2v,1x,f,27,8,j,c,4,5,2b,3t,3a,1q,2v,2e,1y,1r,1m,1r,28,1v,1o|48,3g,44,40,2m,k,2p,o,v,m,i,l,2n,43,3y,2e,3a,2n,2s,2t,2r,2u,2x,2m,2m|2d,2g,1y,1u,z,7,v,k,o,k,o,l,z,1g,1k,16,12,v,1f,1o,1v,1v,1n,1q,1r|1lguhpt
+V|7495286718562273613|2026-11-27|7f,87,83,58,52,5w,51,4z,5a,67,37,63,6y,61,4o,23,4z,4r,3r,45,48,3v,62,4z,40|8q,a1,8a,6g,61,5b,64,5s,65,6o,4j,79,75,66,5g,38,5n,4z,4n,5i,5d,5h,61,5k,50|4j,5p,2i,2z,26,n,25,22,1x,2a,23,2m,2g,1m,22,1l,29,1h,26,2h,25,2q,2o,2u,2l|r7o5g9
+V|7495297045754382915|2026-11-27|16,18,1d,x,18,19,1l,1e,1d,10,z,19,13,p,t,p,1f,1o,1h,r,t,v,18,q,11|1g,1m,1e,17,1e,1a,1s,1e,1g,14,12,1i,18,v,12,w,1c,1p,1n,11,14,16,1d,11,1i|e,m,b,d,b,6,d,5,d,6,6,f,a,8,9,b,4,8,a,c,d,c,a,j,m|1txtu0r
+V|7495316882198596526|2026-11-27|6,8,d,j,5,8,8,5,6,5,4,d,c,a,9,3,8,5,6,5,c,7,5,7,a|e,e,f,i,b,c,9,b,c,a,b,g,c,c,b,5,a,6,a,9,e,b,b,d,h|8,6,5,5,6,4,2,6,7,5,7,4,2,2,3,2,2,1,4,7,4,4,6,6,7|1m9ongq
+V|7495350836452493777|2026-11-27|4g,5l,5a,4n,4n,53,4p,6i,56,5d,3s,5w,7e,5m,60,3w,6k,5v,6e,7b,7l,7x,76,6f,7e|6k,8m,6r,6b,69,5v,5k,7e,6m,6v,5g,8d,8p,6i,6z,4u,79,6t,83,8z,93,9s,9l,7o,8n|36,4m,2m,2l,2h,1d,20,2g,2i,2a,2f,3m,38,2e,2k,1t,27,22,3a,3u,3w,49,3v,2t,38|1xh6gkc
+V|7495351520906283775|2026-11-27|1w,1v,2q,1m,1v,32,1o,1o,1w,1f,18,1w,1p,13,1n,16,21,1z,1q,1g,1e,1z,1j,11,1l|2g,2m,2u,21,1w,2j,27,23,26,1l,1l,2i,27,1a,1x,1c,1w,1w,1y,1o,1t,1u,1m,16,1q|14,1k,v,s,n,b,n,j,f,k,k,14,u,e,o,j,f,9,n,h,m,l,e,n,l|4a2r9v
+V|7495352287595826003|2026-11-27|2z,2z,40,2p,3b,3f,3e,3b,38,2y,24,2r,3w,1z,2a,1f,4a,39,2x,2v,3b,2n,2v,2e,38|3k,49,47,3g,3u,3h,3h,3f,3l,37,2v,3c,3s,2o,2y,1z,49,3f,38,3f,3m,3c,38,30,3w|16,1x,11,15,17,l,u,m,y,v,10,x,p,u,v,p,s,m,s,u,w,18,15,14,11|1yq45x6
+V|7495352461964314853|2026-11-27|u,r,18,12,p,16,x,14,1l,y,o,1b,1e,l,m,m,1c,1b,17,1f,s,1j,10,u,10|z,y,17,x,v,15,w,16,1f,15,t,1b,1n,m,s,r,1d,1d,1f,1c,z,1k,12,z,13|c,8,4,8,a,4,4,8,7,c,7,7,c,4,6,6,7,5,9,f,8,b,7,7,5|1dooqdv
+V|7495465953955449052|2026-11-27|1i,1d,29,1q,1z,1o,2f,1y,2l,1o,1l,1s,23,1r,14,17,2f,2c,2d,18,15,1l,13,z,1c|1u,1m,2b,1z,1y,1o,2e,1z,2g,1t,1l,1z,1y,1n,14,19,2c,25,25,17,1g,1s,1a,1b,1f|n,g,h,d,c,8,a,d,9,d,9,e,5,a,8,8,a,6,8,5,e,f,b,e,a|a093v8
+V|7495467833010457057|2026-11-27|76,91,9n,6h,6o,7f,7d,7p,7q,66,4j,7b,9t,8h,77,4p,8r,85,9j,8s,9b,bq,a7,99,ar|73,9k,76,69,6v,6d,6s,7m,7a,63,4x,7e,8g,6h,6f,4m,7v,78,85,7y,75,9h,8k,7w,8s|3d,54,2b,2p,2m,17,22,2d,2q,1z,21,31,2m,1z,2c,1r,1t,1g,2f,2h,2h,36,3a,2t,2y|b9jp83
+V|7495487574680963859|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|h5fbyb
+V|7495510336228329611|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1jmwkwr
+V|7495514739648989419|2026-11-27|3vp,4em,4kv,3g7,3fu,3qo,3cb,39d,3hc,2mu,22k,2kv,2rv,1tp,1xy,1e3,2k8,2dq,2ap,224,1zp,2fk,24e,1vn,20r|2z3,3kn,350,2n3,2jr,2g1,2hh,2ew,2j1,21z,1qk,26i,2a3,1lk,1kt,17b,1xz,1re,1yd,1sj,1r0,233,1vk,1mk,1rx|11x,1hx,p3,qh,o7,9a,jq,je,hl,hh,hn,mr,ku,i6,hn,d2,fl,aj,kr,kd,n6,o5,ne,kd,jo|1wcwrer
+V|7495545980900641649|2026-11-27|cl,e5,ea,c8,bp,d3,ea,cu,dt,c8,8w,cu,f7,ab,a3,6x,d7,ci,bh,9b,9e,ay,96,89,93|fa,he,f0,dh,cp,ch,ep,dx,eq,c3,ad,ev,ft,ax,as,86,cx,bx,d5,ca,br,d1,bx,b1,bf|7s,9h,52,4y,4e,2g,45,4l,46,46,3w,5g,4l,3x,46,32,36,2j,4x,57,5c,5q,55,5t,56|jollg9
+V|7495586043621444520|2026-11-27|4a,6c,5q,4k,47,4r,4y,57,5o,43,34,39,44,2p,2j,26,51,59,63,4n,4o,7p,54,47,66|4s,7m,5x,59,4x,4t,4z,54,5s,42,39,3w,4m,33,2w,2a,4i,50,64,4s,55,7g,5c,4l,6h|16,2f,14,1h,11,l,q,r,v,w,p,12,12,t,x,n,k,n,12,12,1j,1b,1c,1e,1e|bsjaka
+V|7495586169586223348|2026-11-27|y,1k,26,1d,10,1e,1c,1i,1i,v,u,13,1q,t,10,r,1u,z,y,m,11,15,1a,14,11|22,3c,2n,1z,24,1u,1v,29,22,1q,1j,1w,29,1e,1j,13,22,1e,1j,18,1i,1t,21,1h,1b|1l,25,v,y,1d,j,w,16,x,10,v,y,z,q,q,d,n,j,w,t,t,10,12,s,m|15tubue
+V|7495591158445607240|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1fmzb7b
+V|7495618540617369985|2026-11-27|,1,,,,,,,,,,,,,,,,,,,,,,,|,1,,,,,,,,,,,,,,,,,,,,,,,1|,,,,,,,,,,,,,,,,,,,,,,,,2|1c8bxi6
+V|7495640762652592669|2026-11-27|a,d,8,7,a,6,5,7,a,8,j,d,8,6,7,f,f,8,g,o,j,o,p,i,k|i,q,e,g,j,a,9,d,e,c,f,o,b,d,i,k,h,c,m,v,m,s,t,u,h|c,f,6,b,9,4,4,7,9,4,5,f,4,8,b,6,7,5,b,a,7,9,a,g,3|c91pdj
+V|7495710637520750880|2026-11-27|13,1d,18,1j,14,1t,28,1s,1t,1j,1k,24,2k,1q,1o,1g,26,2a,28,2d,1s,29,2g,1s,29|1x,2e,1u,29,1n,28,2n,2e,2f,29,29,30,36,26,23,1q,2g,2b,2u,33,2k,34,3a,2m,37|17,1j,r,z,o,m,q,u,x,12,z,1b,14,l,m,i,p,d,x,19,17,19,1a,1d,1a|1d4ygai
+V|7495711219991743111|2026-11-27|,1,1,1,,1,,1,,,,,,,,1,1,2,1,,,,1,,|,1,1,1,,1,,1,,1,1,1,1,1,,1,2,3,2,,,1,2,,1|,,,,,,,,,1,2,1,2,1,,,1,1,1,,,1,1,,1|1rsn8vd
+V|7495739835782171494|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|jmt90c
+V|7495740416200838053|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|uegmwm
+V|7495759323318290948|2026-11-27|4,2,4,3,,1,4,5,5,2,,2,2,,3,2,3,5,2,2,4,8,5,2,a|8,i,8,a,7,2,6,6,8,6,4,7,5,5,8,5,8,a,5,8,7,f,8,7,e|6,j,4,8,7,1,2,1,4,4,4,5,4,5,6,3,5,5,3,6,4,9,5,6,5|17vsa2e
+V|7495793972340034053|2026-11-27|2f,25,2f,28,1c,1w,1b,20,1k,1b,12,1u,1u,1v,2b,n,1t,1p,1s,20,16,1i,1o,1c,1d|23,2f,28,20,1l,1l,1n,1y,1s,1g,17,1v,20,1v,1y,11,1x,1i,1t,20,1q,1p,1u,1n,1l|s,12,q,p,i,b,m,g,i,g,f,l,j,n,j,g,g,5,j,h,t,l,o,j,n|13r9cfj
+V|7495809372766374892|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1gqyx9d
+V|7495823638047000965|2026-11-27|6l,7u,8l,71,6j,83,6q,6p,7o,4t,3q,75,67,3z,3y,3v,54,4o,4x,4a,3u,4v,48,37,3r|5x,6v,72,5g,64,67,5l,5r,6a,4g,3k,5k,55,3f,3i,33,46,3w,4c,43,3p,4t,4c,3i,3l|14,1l,t,r,y,d,o,n,p,o,q,w,r,c,m,d,k,d,w,r,r,15,12,14,y|1l3j829
+V|7495830785034323995|2026-11-27|16z,1gy,1k6,163,18v,1c4,18k,19m,1el,137,uq,15u,1ak,wh,v9,ps,1a3,184,153,14l,13x,1ep,18t,116,190|1a0,1nb,1e7,183,175,12x,14m,15s,19u,10r,vx,15f,184,w7,ux,pb,13s,114,15x,15m,16e,1eg,1ao,13t,18p|lb,vh,f9,gf,ec,6o,c2,cr,d8,c4,c2,gh,e9,c6,br,8u,at,7h,fe,g9,i6,k6,j5,h3,g8|1ygfyqw
+V|7495838346099132849|2026-11-27|4y,4y,3i,3s,38,52,3q,4l,3p,34,20,3v,3s,2u,3w,1u,3l,39,3t,37,3f,4j,3f,2v,2q|4f,5n,3j,3y,3k,3x,3p,3r,43,3c,2l,3n,3o,2w,3p,24,3k,37,41,3a,3f,4c,3r,34,39|1l,2l,s,17,1d,h,q,o,17,u,x,y,z,r,t,k,l,i,z,u,17,1b,16,12,1f|194ovai
+V|7495839462470552523|2026-11-27|d,s,x,n,h,i,d,m,s,e,a,a,e,c,9,9,d,9,8,f,6,7,4,b,c|i,12,11,q,m,j,g,p,t,i,c,e,h,c,c,b,f,b,c,g,b,d,a,g,f|a,b,7,5,9,3,3,5,3,5,4,6,5,1,4,2,3,3,4,5,6,6,7,6,6|1ed9uvp
+V|7495840792980655024|2026-11-27|s,o,y,q,f,16,11,y,x,q,l,p,1j,y,s,i,1f,z,1c,15,z,13,1f,1f,1j|12,15,16,10,n,16,15,12,15,x,u,y,1o,10,13,n,1k,18,1j,1m,1c,1d,1i,1g,1t|f,k,b,d,8,6,9,5,b,d,c,d,j,b,g,6,b,a,8,l,f,a,9,b,f|1pii39n
+V|7495846670330989034|2026-11-27|2d,2h,1v,1v,2b,27,2b,2t,34,2q,1z,2e,3c,1v,20,1r,2m,2h,2e,2y,2i,1z,28,1u,21|29,31,2c,28,2n,29,2j,2q,2y,2l,1t,2o,3b,28,28,1t,2h,2e,30,2l,2y,2f,2u,25,2n|n,1e,r,o,w,c,p,p,s,q,d,u,q,n,n,d,j,9,16,v,13,13,16,q,13|1d8yee6
+V|7495857443730262618|2026-11-27|3s,4o,6g,45,49,3r,3x,4b,4k,3o,2b,31,38,2m,35,1n,37,2u,2o,2n,2c,3r,37,2v,31|5b,6y,6n,5l,4z,3z,4g,4v,50,4e,3p,4c,4b,3h,3b,2j,3x,39,3x,3v,3m,4s,4m,3x,4g|2r,3q,1w,2c,1r,z,1g,1h,1l,1k,1s,1r,1j,1g,14,18,1c,12,1q,1l,1n,1s,21,1t,24|1239h3r
+V|7495863993207130607|2026-11-27|1v,17,15,g,13,o,h,m,m,e,d,n,17,v,n,9,h,p,q,h,j,t,a,a,c|y,v,v,f,t,n,d,o,o,h,f,q,z,k,k,a,h,r,r,g,k,j,9,a,d|6,6,4,3,3,4,,3,5,4,3,8,3,2,4,2,1,3,2,4,5,1,1,1,5|1ob30t8
+V|7495871358119151856|2026-11-27|5,6,c,g,4,e,e,e,9,7,2,5,c,4,7,6,8,b,b,7,e,q,l,t,x|6,9,c,h,6,e,d,b,a,a,3,8,e,6,9,9,a,a,f,a,h,12,u,x,y|1,4,,3,2,,,1,4,4,1,3,2,2,3,3,2,,6,3,5,e,d,6,4|65ipwg
+V|7495877145981389397|2026-11-27|7m,6u,9f,6x,4o,6b,6b,4y,6s,3e,3f,4h,5c,1o,1q,1y,3s,2f,39,1z,1u,2g,2a,1d,2n|7h,7k,8g,6j,50,5r,5j,4n,65,5w,5h,5b,5i,24,26,2a,3k,2g,34,2c,28,2x,2h,21,2v|1e,1w,q,s,w,m,o,i,n,4a,3f,23,13,t,j,k,o,b,q,o,s,w,m,v,v|e4jf0h
+V|7495890220435540303|2026-11-27|y,z,t,n,d,m,n,o,t,d,e,m,g,7,a,9,g,g,e,b,d,n,d,b,h|1a,1n,16,w,o,l,r,q,x,l,j,z,q,g,f,d,n,m,i,m,f,w,j,h,k|f,z,f,d,d,3,6,5,6,9,5,i,d,a,6,4,b,6,7,e,5,g,7,8,9|1uklnh3
+V|7495893985193397130|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|vj40aa
+V|7495931291720976403|2026-11-27|3n,4u,4f,3u,3d,40,46,3t,54,3g,3c,45,4h,2j,2l,2g,42,3v,43,4e,3c,3q,41,2z,3y|4l,61,5a,4s,45,3x,4p,4k,56,3l,3z,4j,55,3b,3b,2w,4a,3t,4o,52,4c,4l,4w,42,4w|1r,2c,1g,1d,1d,j,12,1c,14,q,15,1d,1i,15,16,o,z,h,19,1l,1q,1s,1t,1l,1u|c1pli6
+V|7495932606228498603|2026-11-27|g,j,v,f,m,w,j,12,11,y,u,m,1i,s,g,e,14,14,1e,u,o,u,r,f,n|s,m,z,m,o,v,j,18,11,10,u,r,1i,v,j,g,17,16,1i,10,s,15,10,k,t|f,5,4,8,4,1,3,8,6,7,4,a,8,4,3,2,4,2,d,7,6,d,a,a,8|nk9p9c
+V|7495956169981266508|2026-11-27|1,1,,1,,,,1,1,1,,,2,,,3,1,,,1,,,,1,2|1,3,,1,,,,2,2,1,,,1,,1,3,1,1,,1,,1,,1,4|,2,,,,,,1,1,,,,,,2,,,1,,,,1,,,2|1m6qxro
+V|7495964358316690239|2026-11-27|e,l,r,r,11,y,13,v,13,p,q,q,r,l,e,g,z,1a,w,t,q,10,p,u,13|j,t,t,u,12,w,17,12,17,r,t,u,y,m,i,k,15,19,13,14,s,16,w,x,13|8,a,4,5,6,2,7,8,6,5,6,5,9,3,4,7,8,1,8,c,5,a,9,a,6|gd8ixw
+V|7495971491988146527|2026-11-27|6p,7y,94,6x,7h,8m,8c,85,9f,7d,69,8j,9s,6m,7p,5e,8q,8d,ad,ak,8q,al,bk,au,da|81,9f,8l,76,84,82,8t,8d,8n,7i,6i,93,9y,6t,7b,61,93,86,a1,am,9z,bn,cp,ci,ea|2m,3d,1g,1i,1t,u,1o,1p,1c,1p,1k,2k,29,1a,1o,1d,1o,11,25,24,2o,3b,3o,3z,37|16c2ut1
+V|7495990736054749969|2026-11-27|o,o,1a,13,t,10,p,13,12,q,s,q,12,t,m,j,14,19,u,r,n,12,v,x,p|10,18,1b,1a,10,l,s,18,17,v,11,12,1d,z,s,l,14,18,12,10,13,1a,17,16,10|d,o,5,f,a,2,4,a,7,6,b,j,e,b,8,4,8,3,b,9,k,c,e,f,d|9unqaf
+V|7495991461824465835|2026-11-27|3j,41,3f,30,2s,39,30,3i,37,2k,14,2c,2a,28,15,t,1t,1p,1n,1r,1t,30,27,1l,23|4l,63,4c,47,3m,3d,3p,3l,3j,2u,1w,32,2q,2d,1o,19,2d,25,2a,2l,2l,3q,2z,2f,2z|1l,2u,19,1j,1b,c,12,z,13,t,y,11,12,w,v,n,11,q,17,1a,13,1k,1b,13,16|tzpti0
+V|7495992422530583306|2026-11-27|64,7e,6u,71,64,7p,8j,75,82,76,3v,61,8e,61,4s,31,6r,7c,68,7u,84,89,73,7d,7j|6g,8s,76,70,6e,6l,7i,6t,7f,72,4m,6p,7v,60,4y,3c,69,65,6n,7c,7c,83,8c,7z,80|2m,3w,28,29,22,t,1o,1s,1r,24,1o,2d,2b,1z,1j,y,1e,1d,1z,25,26,29,2x,2o,2c|1vyca8x
+V|7496007994044811682|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|19x970o
+V|7496020745009924524|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1c4joj4
+V|7496021481315666377|2026-11-27|x,v,u,u,o,q,u,y,z,s,p,17,1n,15,y,19,1g,1o,1o,1m,1e,1z,15,x,1q|10,17,15,10,r,u,12,12,z,t,s,1d,1k,15,r,18,1m,1l,1q,1m,1o,25,1b,15,1r|d,g,d,7,4,5,9,4,1,4,7,9,8,8,2,6,7,5,b,9,c,i,e,b,b|m6czv3
+V|7496022410305702469|2026-11-27|1d,1h,1r,1l,1j,2a,1l,1y,1r,1d,1e,2k,20,1e,1m,1i,23,1w,2b,1z,1k,21,23,1u,2f|1y,28,1x,1u,1w,2b,1z,21,1z,1h,1p,2e,22,1l,1x,1j,25,1l,2u,2c,24,2l,2k,28,2k|s,13,g,e,h,c,l,l,d,h,g,h,m,m,n,e,g,9,y,w,x,13,v,q,k|1mprh3x
+V|7496025466041043176|2026-11-27|21,28,2i,27,20,2f,34,2a,2s,2b,1p,2j,2n,21,26,20,3b,3g,3m,3g,2z,42,35,2l,2c|2v,3a,2u,2m,2l,2j,3c,2r,3e,2c,2b,33,2t,24,2o,27,3c,37,3t,3e,3e,4h,3v,32,2u|1f,1o,s,u,11,e,x,r,10,r,w,19,x,l,w,n,z,n,12,p,1c,1b,1f,11,14|109u6qz
+V|7496041996710414346|2026-11-27|4n,55,5e,4g,4l,55,5k,5e,6l,5j,46,67,72,4j,54,3s,6n,62,5n,66,59,6e,6w,4g,4y|5a,6f,5o,4w,58,4r,5n,5v,77,5i,4w,6e,6y,4e,4y,3o,64,5n,5y,5w,5h,6n,69,4z,55|1s,2j,w,15,19,i,19,14,17,z,1b,1n,1e,u,13,p,x,o,15,17,1g,1f,18,1i,1b|1giaov1
+V|7496046938687769212|2026-11-27|7y,9l,9k,74,7r,90,8l,8b,94,7b,6j,83,9y,6u,7b,44,8q,8p,8a,7r,6p,7z,72,6t,6w|au,dt,bg,9o,9j,8n,9f,9d,9z,8e,7p,9q,aj,7s,7y,5c,9o,90,9p,97,8q,9y,90,82,8g|55,7v,44,49,3n,1f,35,2s,2t,39,2s,44,3k,2l,2k,29,2x,25,3e,3i,3p,3s,41,2z,35|1gwdibc
+V|7496049574924880226|2026-11-27|29,2o,37,2b,22,2g,2m,2l,36,30,3b,47,4e,2k,2u,2b,4t,55,3p,2m,1z,2r,2d,1u,29|3b,3z,3i,2x,2s,2u,2t,36,3i,2v,35,4a,4b,2l,2t,28,4g,4i,3d,2t,2f,3b,2n,29,2j|1m,1p,y,10,z,r,v,w,y,n,o,y,x,l,g,9,o,g,i,n,x,17,x,t,12|1ucvnbf
+V|7496053969826122536|2026-11-27|3d,3g,4b,3z,37,3j,39,46,3s,2e,2b,36,4r,2j,2w,28,3x,36,36,30,35,3m,3o,2r,3d|4p,5k,57,4x,3w,3n,3s,4t,4k,2x,37,4f,4t,3g,3k,2l,4a,3j,44,3r,4f,5b,4f,3o,4a|22,3b,1m,1s,1n,s,x,19,1c,10,1a,1q,1e,1e,1e,q,15,x,1j,19,1s,25,1r,1i,1l|1rpiz9v
+V|7496078219921951273|2026-11-27|1h,1l,1g,11,14,15,1b,1b,17,y,t,1a,z,t,r,1p,2y,28,1a,1a,s,1d,1b,x,o|18,15,12,q,t,q,t,u,15,r,r,y,w,n,q,n,14,z,11,q,t,13,17,x,q|a,k,5,7,4,2,5,1,6,1,6,7,8,3,6,4,6,3,6,6,6,6,8,a,6|1c13rbg
+V|7496088453040146624|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1ozyr6g
+V|7496094563398814529|2026-11-27|1e,1m,1l,1c,1a,11,1f,1v,20,1j,w,1j,1t,18,15,p,1f,1m,1n,1j,12,1a,1f,1d,10|1w,25,1r,1l,1m,18,1p,22,1u,1k,15,1y,1z,1h,1h,10,1j,1q,1r,1s,1g,1q,1w,1e,1a|u,12,b,j,l,8,e,k,c,h,i,u,f,k,i,d,b,9,c,g,h,k,t,h,e|bi9inm
+V|7496101868706368413|2026-11-27|3n,3c,4j,3s,3j,48,3s,3i,3k,30,2t,2w,3t,2h,2h,1w,3r,33,4b,41,3q,5q,4h,41,5j|4f,4i,4u,3z,3v,3x,43,44,42,2z,3g,3u,40,2k,2v,1z,3h,35,45,4s,4m,5c,4y,4r,5h|20,2n,1v,19,1f,m,14,1c,1m,x,1g,1o,1i,z,18,n,u,q,16,20,1y,1s,28,1y,1o|1kyuzqk
+V|7496114058180594622|2026-11-27|1i,1q,1z,18,1g,1m,1m,w,y,v,16,1a,1k,w,p,v,15,x,x,1b,19,1t,15,17,1x|2b,2n,2j,1u,1x,1s,21,1f,1e,19,17,1k,1w,13,15,s,1h,19,1b,1f,1s,24,1n,1p,2a|14,1c,w,w,u,a,l,l,k,j,g,i,n,d,j,7,h,e,j,d,q,n,r,o,l|91j4mt
+V|7496115126157084710|2026-11-27|18,1j,1x,19,1b,1q,1r,1g,20,15,10,1j,1n,1b,1b,r,1l,1s,1k,1t,1g,1u,23,1h,1v|1q,1z,1x,1e,1d,1n,1u,1l,29,1f,1f,1r,24,1j,1f,y,1l,1r,1n,1z,1o,24,25,1v,23|q,o,b,c,e,9,d,c,k,h,l,g,r,p,a,7,f,9,c,m,h,k,i,l,f|6v66m5
+V|7496115858924931384|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1jzqcj0
+V|7496116018107616219|2026-11-27|i,t,f,t,q,s,j,u,j,i,11,13,16,n,n,m,o,u,t,15,m,1e,x,w,y|m,v,i,u,y,s,j,x,l,l,y,15,13,m,s,m,o,u,10,y,q,19,z,14,15|a,7,5,3,a,3,1,7,5,4,9,7,6,3,8,6,3,3,9,4,8,g,8,a,e|ltsoip
+V|7496137965039815107|2026-11-27|2m,2o,37,2f,3a,4h,3i,4g,5w,44,3s,65,6r,3w,4k,45,68,6d,68,4b,43,4v,3l,31,41|39,3l,3i,2x,3o,45,43,4m,5e,45,44,5z,6a,47,40,40,5n,5l,69,4e,4r,56,4q,3u,4k|1a,1n,r,y,12,a,10,19,q,p,11,1l,19,18,t,x,11,l,1c,z,1d,1a,1u,18,1i|1pcxhjj
+V|7496142974055844204|2026-11-27|1,3,1,1,,4,3,2,,4,,2,1,3,1,2,4,2,3,1,1,,,1,3|2,4,2,3,,4,2,4,1,3,2,3,1,3,2,2,3,3,4,3,3,,,2,4|1,1,1,2,,,,2,1,,2,1,,,1,,,1,1,2,2,,,1,2|1gyulno
+V|7496152450561641105|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|15v3gph
+V|7496153453262637297|2026-11-27|3j,40,4b,3r,33,4l,41,51,5l,3t,2f,4b,47,3x,3q,2f,4y,4h,47,3t,3n,4k,3m,42,3q|45,4v,4k,42,3h,3o,3y,4o,54,42,34,52,4i,3o,3n,2s,4l,46,4l,48,4a,4o,41,45,47|1e,23,17,y,z,9,v,z,16,14,1d,1w,17,w,13,x,14,n,16,18,1p,1d,1e,13,1d|ymii7f
+V|7496153453575899446|2026-11-27|2j,3k,4h,2p,3i,2w,3i,2j,44,3e,25,3g,3s,3a,3f,25,3j,32,39,34,2m,3i,3z,3e,3j|3h,4j,48,32,3g,2k,39,33,42,3b,2p,42,48,3f,3d,26,3n,3a,3n,3l,35,45,3x,3r,41|1m,22,16,16,15,h,s,z,u,x,w,1a,z,10,z,j,10,q,1e,z,12,1k,15,16,1f|1bk0hok
+V|7496154587892844860|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|2gbdqi
+V|7496202922361850294|2026-11-27|,,,,1,,,,,,,,1,,,,,,,,,,,,|,,,,1,,,,,,,,1,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|ejipiz
+V|7496259081032927287|2026-11-27|q,1d,11,13,1b,17,1a,12,16,o,f,t,13,u,s,f,15,12,u,d,o,v,o,t,h|13,1m,15,14,18,19,1a,z,19,w,n,14,17,t,s,m,17,16,16,n,10,17,z,y,y|m,h,7,b,9,8,5,4,b,d,9,d,6,5,5,8,6,6,d,d,e,g,c,8,l|1w8ytod
+V|7496316430220233525|2026-11-27|,,1,1,,,,,,,,,,,,,1,,,,,1,1,,|,1,1,1,1,,,,,,,,,,,,1,,,,,1,1,1,|,2,,,1,,,,,,,,,,,,,,,,,,,1,|152pq2a
+V|8647261602461751275|2026-11-27|s,18,1c,t,m,11,x,13,1e,18,11,1w,1f,15,w,y,1l,1h,21,24,1m,2b,1u,1n,1z|u,1h,1g,13,q,11,16,19,1m,1b,17,1z,1q,1b,z,12,1j,1i,2b,27,1w,2m,25,1t,22|9,c,c,d,8,4,a,8,b,5,8,d,d,a,7,6,3,6,c,e,h,l,f,a,9|15jb81a
+V|8647278045968504559|2026-11-27|4,3,3,1,1,1,1,3,1,2,1,1,1,,,1,3,8,,4,2,3,,3,|5,3,3,1,2,1,2,3,1,2,1,1,1,,,1,3,8,1,3,2,3,,3,|1,,,,1,,1,,,,,,,,,,,,1,,,,,,|pl7ays
+V|8647603135664067133|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1hj4jjn
+V|8651604385414222817|2026-11-27|h,w,19,10,q,13,15,t,1e,z,14,13,1e,w,m,t,12,10,q,16,z,17,1b,11,y|o,16,1b,12,w,13,y,y,1f,16,1a,1b,1g,15,p,w,14,12,u,17,16,1k,1f,1g,12|a,e,b,9,7,5,5,9,5,c,9,a,5,c,4,6,4,5,7,8,d,i,c,i,a|hvgzfv
+V|8651645720603103776|2026-11-27|20,1x,2e,23,1t,26,2q,2d,2i,1s,1v,2g,3k,26,28,20,2z,2k,2i,2a,29,2z,2z,27,2m|22,29,2e,28,21,25,2z,2j,2d,1x,25,32,3f,27,2f,27,2v,2a,2s,2k,2u,33,31,28,2q|g,r,c,f,j,9,j,k,9,d,j,z,e,d,i,g,e,4,k,k,y,h,r,i,j|12rqacr
+V|8651645720603235226|2026-11-27|69,74,6l,40,49,5p,57,4a,5e,4j,3o,8b,6z,51,5v,3a,53,59,6z,5d,5d,6g,5n,5a,62|4x,65,5b,3j,3m,4e,4c,3l,4h,3u,3c,6x,5m,46,4l,2w,3q,3g,5e,4r,4l,5j,4v,4b,5q|1i,1r,z,o,k,d,k,b,m,p,o,16,y,p,u,j,l,b,s,u,15,11,1f,15,1b|66utzv
+V|8651726181412934083|2026-11-27|2,b,a,,1,2,3,7,6,7,2,3,,2,1,1,1,1,,2,,2,1,1,1|1,4,5,,1,2,3,3,2,2,1,2,,1,1,1,1,1,1,2,,2,1,1,1|,,,,,,,,,,,,,,,,,,1,,,,,,|p812r4
+V|8651858793344503817|2026-11-27|h,u,1k,12,1h,24,17,11,1c,13,o,19,1d,15,h,p,y,19,l,c,b,e,a,9,8|l,t,10,z,14,1n,x,z,13,t,n,17,13,y,k,g,r,w,m,d,f,h,9,c,d|8,5,2,5,2,1,2,4,1,2,3,5,3,6,7,,3,4,5,3,6,6,4,6,7|1g0i3ps
+V|8651858793344570293|2026-11-27|9,f,f,6,8,7,f,f,b,9,c,d,g,a,c,8,w,n,k,m,e,l,d,j,h|b,e,g,9,a,8,f,i,d,8,d,k,h,e,c,a,w,p,o,p,g,o,h,k,i|3,3,4,5,2,1,3,4,3,,3,8,3,4,,2,1,2,5,8,6,8,6,5,2|t7f3vt
+V|8651858793344635783|2026-11-27|14,19,1f,16,z,1f,1d,18,1g,11,u,13,1f,w,j,m,17,1s,1d,17,14,17,1m,u,1o|12,z,1a,15,v,19,17,17,14,z,q,z,13,n,n,l,15,1k,1b,19,16,14,1g,v,1h|4,4,2,5,3,,1,5,4,2,1,4,3,1,4,3,2,4,5,6,9,5,7,2,5|17lu2fi
+V|8651858975596057137|2026-11-27|z,1d,1a,12,u,18,10,z,11,u,s,11,1p,19,1j,14,2s,2n,2n,29,20,2u,1t,26,2n|18,1q,1e,18,y,19,19,12,13,14,z,1c,1o,1f,1n,16,2y,2m,2q,2f,29,3a,29,2d,30|f,p,g,j,8,5,c,c,9,e,c,i,8,h,d,a,g,a,j,h,i,10,r,m,n|1o8llrb
+V|8651858975598153741|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|2n5wev
+V|8651858985591476747|2026-11-27|1,2,1,1,2,2,4,1,4,2,2,3,1,2,1,1,,3,2,1,3,6,4,1,5|2,4,1,1,2,2,4,2,4,4,2,5,1,5,3,3,,4,4,2,5,9,5,5,7|1,2,,,,,,1,,2,,2,,3,2,2,,1,2,1,3,3,3,5,2|1v31247
+V|8651858985591542665|2026-11-27|a,d,l,f,e,m,x,m,z,m,g,f,v,d,c,b,p,n,q,c,9,g,9,c,b|h,n,j,n,h,m,10,t,z,m,h,j,p,e,f,f,n,n,p,f,c,k,c,d,f|8,c,2,9,4,2,8,9,3,7,6,f,1,1,3,4,1,2,1,3,3,6,4,2,4|1hxrz26
+V|8651858985591804725|2026-11-27|17,1j,18,14,15,1p,1g,1c,1b,14,z,y,1j,11,17,11,1t,1o,1k,26,1e,2h,1l,1t,1e|1i,1z,1b,1d,1h,1y,1l,1n,1o,1f,19,1s,1p,1d,1h,12,1s,1u,1r,2a,24,34,22,27,1u|j,t,8,e,g,g,e,g,j,g,c,y,l,i,j,a,c,f,n,n,y,11,s,s,r|10t48ur
+V|8651858985594098486|2026-11-27|k,1a,14,n,b,l,c,u,m,u,8,i,o,g,a,b,g,c,h,h,9,h,e,5,8|n,15,10,o,c,i,e,v,m,m,9,k,p,g,d,e,i,9,h,i,b,k,b,5,a|3,6,1,3,2,,2,5,2,2,1,3,4,2,3,3,2,,2,2,2,4,1,,2|1tmxzk2
+V|8652251719284592867|2026-11-27|t,i,k,e,d,h,f,l,n,a,b,d,q,f,9,6,h,i,c,a,7,c,b,2,c|15,12,10,l,o,j,p,v,t,f,l,r,10,g,h,b,k,n,n,l,d,u,j,a,j|i,t,i,7,b,6,b,f,8,b,d,r,d,4,9,6,6,7,c,b,8,j,d,8,9|6875uf
+V|8652251719284658825|2026-11-27|7,1,9,2,2,8,6,3,6,1,3,2,5,3,1,1,2,1,4,2,2,2,4,,2|8,2,e,5,6,a,6,7,2,3,4,2,7,5,2,3,3,1,7,5,4,5,6,1,4|1,1,5,3,5,2,,4,,3,1,,2,2,1,2,1,,3,3,2,3,2,1,2|1aw32sx
+V|8652431165008220451|2026-11-27|f,m,g,c,g,e,m,6,e,9,c,a,d,3,5,4,b,b,7,e,8,h,8,9,b|f,l,f,b,i,e,n,9,d,b,b,b,d,5,6,4,c,a,8,e,a,k,9,d,e|2,3,,,2,1,5,3,1,4,2,1,2,2,1,1,1,2,2,1,4,5,2,6,4|t4ea6w
+V|8652431165008548548|2026-11-27|5f,68,6q,5c,51,75,8l,5e,8u,4u,5l,6j,8h,4e,38,4d,8n,83,7y,5p,4g,6t,4k,3s,5g|56,5z,67,53,4q,66,7g,58,7q,4i,59,6d,7n,48,3c,48,7n,75,77,5t,4h,6l,4r,3x,5c|o,13,h,d,e,6,i,l,9,e,n,r,o,k,d,f,h,5,f,m,p,s,p,l,q|1ygb1f6
+V|8652431495520949187|2026-11-27|1,1,,,1,1,,1,,1,,1,,,,,,2,1,,1,,,,|2,4,,1,1,1,1,1,,1,1,3,3,1,1,1,,1,3,1,5,3,4,,|1,3,,1,,,1,,,,1,2,3,1,1,1,,,2,1,4,3,4,,|1coa2bg
+V|8652431565549113822|2026-11-27|,,,,,1,,,,,,,,,,,,,,,,,,,|,,,,,1,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1x5cp9n
+V|8652636783665975401|2026-11-27|8x,by,cb,ad,bc,ci,bi,cj,dr,cj,7y,bv,cd,ax,dv,7p,e7,cn,bj,al,9s,c6,ad,8n,8u|a0,dp,ce,b5,ax,b0,b9,ci,cy,ce,96,cc,c3,bj,e2,8b,dl,bj,cx,bu,b4,da,bm,9q,ah|44,65,3g,48,3u,1v,3i,3x,3e,3s,3l,40,3b,3j,4a,3b,2x,23,48,46,4c,4i,4o,36,3x|aqmywc
+V|8652636783666041201|2026-11-27|4j,4c,5u,40,45,44,48,4f,5n,2z,3k,3y,4o,3c,2y,30,5k,42,5b,46,3p,5k,4m,36,49|4t,5e,5f,4a,4i,3r,4h,4b,4w,3c,3l,4i,4m,3j,3j,3c,4y,42,5c,47,3x,57,4x,3x,4f|17,2n,14,14,1g,j,19,10,w,y,u,1i,1b,10,1a,10,11,l,1l,15,1c,1o,1z,1k,1d|1ftlt7c
+V|8652636860739785565|2026-11-27|9,b,b,7,6,9,3,7,d,5,e,5,9,2,5,3,5,6,5,3,4,6,5,5,6|c,e,e,9,7,c,3,7,d,7,e,6,d,3,4,2,9,7,9,7,5,9,8,7,4|4,8,3,2,2,3,,,2,2,1,1,6,1,1,,4,1,5,4,1,3,3,2,|6n0pfl
+V|8652636863896457643|2026-11-27|e,g,n,d,g,h,l,f,s,s,a,x,i,y,o,h,u,z,n,z,v,12,13,p,r|c,o,n,g,k,e,m,h,r,n,h,11,o,w,s,m,y,w,y,14,12,1a,15,u,v|3,b,6,6,8,1,6,4,3,5,7,b,6,6,7,6,5,3,d,c,e,b,a,8,8|jiixd5
+V|8652636863896916048|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|hw1ako
+V|8652636863898489281|2026-11-27|3,2,6,5,1,5,2,7,5,2,,2,,2,,1,1,2,6,1,1,5,1,,2|2,4,7,4,2,4,2,6,5,2,2,3,3,3,1,2,1,3,8,1,2,6,3,2,4|,2,2,2,1,,1,1,,,2,1,3,3,1,1,,1,3,,2,1,2,2,2|xw5nm9
+V|8652636868792979457|2026-11-27|2o,25,33,2j,2o,2u,2a,2b,2a,1x,1s,2j,2x,2g,2i,1p,2l,42,2n,41,3c,3n,3j,38,47|36,3b,37,2v,30,2k,2f,2m,2j,29,27,2x,2u,2p,2m,23,2q,3x,3c,4a,3k,47,3y,3x,4n|11,1p,t,n,v,a,i,s,k,r,s,19,o,o,n,m,l,c,x,10,z,1c,1a,1h,1g|1rnh32q
+V|8653756537700389183|2026-11-27|,,3,,2,1,,1,,1,,,,,,2,,2,,,1,,,,|,,3,,2,1,,1,,1,,,,,,2,,2,,,1,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1f1zhx
+V|8653834563460567685|2026-11-27|h,f,o,c,f,p,q,z,13,n,c,w,j,z,c,a,p,i,f,j,i,l,i,h,c|l,i,r,j,h,t,o,u,13,p,f,10,o,x,f,a,o,k,e,l,j,n,k,l,f|5,4,4,7,4,4,1,2,5,3,4,5,5,2,4,1,,3,3,2,4,5,3,5,3|z49ggc
+V|8653877418792293351|2026-11-27|d,9,e,8,5,d,9,d,b,9,3,6,d,6,7,4,6,6,5,2,6,2,3,4,3|e,d,e,9,5,d,9,d,a,9,4,7,e,6,6,4,7,4,4,2,7,2,3,4,3|4,4,,1,,,,,,,1,2,2,1,1,,1,,,,1,,,,|12b2hxp
+V|8653940256625430663|2026-11-27|,,,,,,,,,,1,,,,1,,,,,,,,,,|,,,,,,,,,,1,,,,1,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|nwn7qx
+V|8654351001407688780|2026-11-27|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|1nma9b5
+V|8654352068551611200|2026-11-27|2,3,2,1,2,6,1,1,4,2,1,6,4,2,3,3,5,5,4,7,4,6,9,8,b|2,3,2,1,2,5,1,1,4,2,2,6,4,4,4,3,5,5,5,6,4,7,8,8,9|,,,,,,,,,,2,,,2,2,,,1,1,2,,1,,1,|1h5m1lm
+V|8654894568647266810|2026-11-27|t,g,v,i,o,u,s,r,t,d,e,c,i,7,6,7,4,9,d,7,4,7,5,5,5|z,k,q,k,o,u,t,s,s,d,d,c,i,7,6,9,4,a,f,7,6,9,5,8,7|7,7,2,3,3,3,3,1,1,1,,,,,,2,,1,3,1,2,3,1,3,2|1jb04t9
+V|8655418546606085017|2026-11-27|a,e,a,c,2,7,9,8,7,3,b,i,e,f,b,a,9,e,f,e,h,17,t,m,1a|c,i,9,b,5,6,7,8,8,4,a,i,c,e,e,9,a,b,f,b,e,y,s,m,11|5,a,3,2,4,1,,2,1,1,3,8,2,2,5,2,1,1,6,1,4,8,6,a,8|v9d4hf
+V|8656968974205161816|2026-11-27|,,,,1,1,1,,1,,,1,,1,1,,3,3,1,1,1,5,3,2,4|,,,1,1,1,1,,1,,,1,,1,1,,2,3,1,1,1,7,4,2,4|,,,1,,,,,,,,,,,,,,,,,,2,1,,|k774dd
+V|8657764593847865753|2026-11-27|12,12,1a,s,s,1c,1j,1c,16,1u,u,1i,1o,1p,25,v,1e,21,1t,1g,1i,1k,1i,1m,1l|y,1i,1b,12,x,19,1b,16,1a,1h,10,1l,1r,1w,23,17,1p,1x,21,1w,2c,2m,27,27,1v|f,y,k,j,f,8,b,9,h,e,i,m,l,m,u,j,q,m,u,1c,1h,1s,1c,15,z|1bnjnfm
+V|8657767194447221361|2026-11-27|3,,2,,2,1,1,,2,1,2,3,,,2,,3,1,2,,4,4,1,2,|2,,2,,1,1,1,,1,1,2,3,,,1,,2,1,2,,2,3,1,1,|,,,,,,,,,,,,,,,,,,,,,,,,|77yqkf
+V|8657877972527452682|2026-11-27|1,,1,1,,,,1,,,,3,,,,2,5,,c,b,c,j,n,8,11|1,1,1,1,,,,1,,,,2,,,,1,3,,6,7,7,a,d,6,f|,1,,,,,,,,,,,,,,,,,1,,,,,,1|75l04y
+V|8658120878916276556|2026-11-27|34,33,44,2r,2o,3b,3o,39,2u,2d,2d,2q,2v,1k,1r,1b,2z,2h,2k,1x,1v,2p,1u,1l,2g|34,33,3p,2x,2m,2t,3a,2r,2u,28,1z,2s,30,1y,1u,1b,2w,2f,2h,25,2g,34,28,23,2x|u,10,k,q,g,a,i,g,o,m,a,m,k,s,a,d,q,f,o,s,u,12,u,p,z|yal2o8
+V|8659227469834326987|2026-11-27|,,,,,,,,,,,,1,,,1,3,2,,,2,,,,|,,,,,,,,,,,,1,,,1,3,2,,,2,,,,|,,,,,,,,,,,,,,,,,,,,,,,,|vsfm1q
+END|446|1pqaj7e
