@@ -26,9 +26,5 @@
  "채용공고": {
   "t": "2026-12-22 06:03",
   "msg": "시간 제한 10분 초과로 끊음 — 마지막 출력: 없음"
- },
- "문체부 방한관광 보도자료": {
-  "t": "2026-12-22 12:09",
-  "msg": "게시판을 못 엶: RuntimeError: pressList.jsp: URLError: <urlopen error timed out>"
  }
 }
