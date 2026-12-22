@@ -1,30 +1,26 @@
 {
  "네이버 쇼핑인사이트": {
-  "t": "2026-12-22 05:43",
+  "t": "2026-12-23 05:32",
   "msg": "인증 실패(쇼핑인사이트 권한 없음) legacy 401 {\"errorMessage\":\"Scope Status Invalid : Authentication failed. (인증에 실"
  },
  "B/L 선적": {
   "t": "2026-12-22 12:30",
   "msg": " · company/samyang-america: HTTPError HTTP Error 403: Forbidden; company/nongshim-america: HTTPError HTTP Error 403: Forbidden; supplier/nongshim: HTTPError HTTP Error 403: Forbidden (종료코드 1)"
  },
- "Qoo10": {
-  "t": "2026-12-22 05:21",
-  "msg": "수집 실패: RuntimeError: 예상 밖 응답 1620B (종료코드 1)"
+ "느려짐:트렌드": {
+  "t": "2026-12-23 05:22",
+  "msg": "1135초 걸렸습니다(제한 1200초) — 곧 잘립니다"
  },
- "대원미디어 모델": {
-  "t": "2026-12-22 05:31",
-  "msg": "관세청 수입: <urlopen error timed out>"
+ "게임머니": {
+  "t": "2026-12-23 05:25",
+  "msg": "전부 실패: 제우스:오만의신 HTTPError HTTP Error 403: Forbidden; 아이온2 HTTPError HTTP Error 403: Forbidden; 리니지M HTTPError HTTP Error 403: F (종료코드 1)"
  },
- "ECOS 소매판매": {
-  "t": "2026-12-22 05:40",
-  "msg": "시간 제한 3분 초과로 끊음 — 마지막 출력: [ECOS] 체인 슈퍼마켓    46개월 · 마지막 2026-10 113.9"
+ "K뷰티 환율": {
+  "t": "2026-12-23 05:35",
+  "msg": "[FX] 실패: The read operation timed out (종료코드 1)"
  },
- "유럽 운송비": {
-  "t": "2026-12-22 05:43",
-  "msg": "WCI HTTPError: HTTP Error 429: "
- },
- "채용공고": {
-  "t": "2026-12-22 06:03",
-  "msg": "시간 제한 10분 초과로 끊음 — 마지막 출력: 없음"
+ "게임비트": {
+  "t": "2026-12-23 05:37",
+  "msg": "전부 실패: 제우스 서버 0개 수신; 아이온2 서버 0개 수신; 리니지클래식 서버 0개 수신; 리니지M 서버 0개 수신 (종료코드 1)"
  }
 }
