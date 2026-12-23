@@ -12900,7 +12900,7 @@ function cosSetTab(t){
 }
 function cosRenderPane(t){
   const run=(f,n)=>{ try{ f(); }catch(err){ console.error(n,err); } };
-  if(t==="phase"){ run(renderCosPhase,"화장품 트렌드 국면"); run(renderCosJc,"진코스텍(추정)"); }
+  if(t==="phase"){ run(renderCosPhase,"화장품 트렌드 국면"); if(typeof renderCosPatch==="function") run(renderCosPatch,"패치·겔마스크"); run(renderCosJc,"진코스텍(추정)"); }
   if(t==="top"){ run(renderKmj,"한투 Top100"); run(renderAmzTrend,"브랜드별 추이"); }
   if(t==="brand") run(renderAmzBrand,"브랜드별 상세");
   if(t==="sub") run(renderAmzSub,"미국 세부 카테고리");
@@ -12980,6 +12980,7 @@ function renderCosJc(){
   const sk=(J.skus||[]), skm=Jm.slice(-12), tbl=`<div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">브랜드</th><th class="l">상품</th><th>최근 30일 배지</th>${skm.slice(-7,-1).map(m=>`<th>${+m.slice(5)}월</th>`).join("")}<th>3달 합</th><th>가격</th><th>3달 판매액</th><th>리뷰</th></tr></thead><tbody>${
     sk.filter(x=>x.q>=100||x.b30>0).map(x=>{ const v3=x.v?x.v.slice(-4,-1).reduce((a,b)=>a+(b||0),0):null; return `<tr><td class="l">${attr(x.b)}</td><td class="l"><a href="https://www.amazon.com/dp/${attr(x.a)}" target="_blank" rel="noopener">${attr(x.t)}</a></td><td>${x.b30?fmt(x.b30)+"+":"—"}</td>${x.u.slice(-7,-1).map(v=>`<td>${fmt(v)}</td>`).join("")}<td>${fmt(x.q)}</td><td>${x.px?"$"+x.px.toFixed(2):"—"}</td><td>${v3?cosUsd(v3):"—"}</td><td>${x.rv>0?fmt(x.rv)+(x.rt>0?` <span class="g">★${(x.rt/10).toFixed(1)}</span>`:""):"—"}</td></tr>`; }).join("")
   }</tbody></table></div><div class="note" style="margin-top:4px">3달 합 = 최근 세 완결 월 추정 판매량(배지 + 순위 보정 — 브랜드와 같은 식) · 3달 판매액 = 그달 판매량 × 그달 가격(바이박스 → 신품 최저가) · 월 100개 미만 SKU ${sk.filter(x=>!(x.q>=100||x.b30>0)).length}개는 숨김(합계에는 들어 있다)</div>`;
+  const sm=document.getElementById("cosJcSum"); if(sm) sm.innerHTML=`${+lastM.slice(5)}월 ${cosNum(J.u[jL])}개 · YoY ${pc(y3.g)} · SKU ${J.nsku}개`;
   box.innerHTML=`<div class="chart-box" style="margin-top:14px">
     <div class="asd-h">진코스텍(추정) · 고객사 SKU 묶음 · 아마존 미국<span class="sub">${attr(J.def)} · SKU ${J.nsku}개(메디힐·아비브·VT·믹순 …) · Keepa ${J.asOf}${lag}</span></div>
     <div class="kv-row" style="display:flex;flex-wrap:wrap;gap:18px;margin:6px 0 8px;font-size:13px">
@@ -13545,24 +13546,24 @@ function cosYoYBars(el, o){
     g+=`<text x="${p.l+mi*gW+gW/2}" y="${H-p.b+14}" text-anchor="middle" font-size="10.5" fill="var(--muted2)">${mi+1}${nar?"":"월"}</text>`;
     ys.forEach((y,yi)=>{ const ym=`${y}-${String(mi+1).padStart(2,"0")}`, v=byYM[ym]; if(v==null) return;
       const part=ym===P, x=xOf(mi,yi), h=Math.max(0,yOf(0)-yOf(v));
-      const AE=part?cosAmzAct(ym):null;
+      const AE=part&&!o.partLab?cosAmzAct(ym):null;
       if(part&&AE){ const va=v*AE.f;
         g+=`<rect x="${x.toFixed(1)}" y="${yOf(va).toFixed(1)}" width="${(bw-1.5).toFixed(1)}" height="${Math.max(0,yOf(0)-yOf(va)).toFixed(1)}" rx="1.5" fill="${shade(yi)}"/>`
           +`<rect x="${(x+0.5).toFixed(1)}" y="${yOf(v).toFixed(1)}" width="${(bw-2.5).toFixed(1)}" height="${Math.max(0,yOf(va)-yOf(v)).toFixed(1)}" rx="1.5" fill="url(#cpHatchA)" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3"/>`; }
       else g+=`<rect x="${x.toFixed(1)}" y="${yOf(v).toFixed(1)}" width="${(bw-1.5).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${part?"url(#cpHatchA)":shade(yi)}"${part?' stroke="var(--accent)" stroke-width="1"':""}/>`;
       if(yi===ys.length-1){ const pv=byYM[`${y-1}-${String(mi+1).padStart(2,"0")}`];
-        if(part){ const d=pv>0?v/pv-1:null; g+=`<text x="${(x+bw/2).toFixed(1)}" y="${(yOf(v)-4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${d==null?"var(--muted)":d>=0?"var(--up)":"var(--down)"}">${d==null?"예측":`≈${d>=0?"+":""}${Math.round(d*100)}%`}</text>`; }
+        if(part){ const d=o.partYoY!=null?o.partYoY:pv>0?v/pv-1:null; g+=`<text x="${(x+bw/2).toFixed(1)}" y="${(yOf(v)-4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${d==null?"var(--muted)":d>=0?"var(--up)":"var(--down)"}">${d==null?"예측":`≈${d>=0?"+":""}${Math.round(d*100)}%`}</text>`; }
         else if(pv>0&&!nar){ const d=v/pv-1; g+=`<text x="${(x+bw/2).toFixed(1)}" y="${(yOf(v)-4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${d>=0?"var(--up)":"var(--down)"}">${d>=0?"+":""}${Math.round(d*100)}%</text>`; } } });
   }
   g+=`</svg>`;
   let html=g+`<div style="display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--muted);margin-top:2px">${ys.map((y,yi)=>`<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${shade(yi)};vertical-align:-1px"></span> ${y}</span>`).join("")}
     <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:color-mix(in srgb, var(--accent) 30%, transparent);border:1px solid var(--accent);vertical-align:-1px"></span> ${P?`${+P.slice(5)}월 예측`:"진행 중인 달"}</span><span>% = YoY · ≈ = 예측</span></div>`
-    +(P?(()=>{ const AE=cosAmzAct(P); return `<div style="font-size:11px;color:var(--muted2);margin-top:2px">${+P.slice(5)}월 막대 전체 = 지금 배지('지난 30일 구매' · 한 달치) · ${AE?`실선 = ${AE.lab} 지금까지(배지 × ${AE.obs}/${AE.dim} 일할) · 점선 빗금 = 월말까지 나머지(추정)`:"빗금 = 예측"}</div>`; })():"");
+    +(o.partLab?`<div style="font-size:11px;color:var(--muted2);margin-top:2px">${o.partLab}</div>`:P?(()=>{ const AE=cosAmzAct(P); return `<div style="font-size:11px;color:var(--muted2);margin-top:2px">${+P.slice(5)}월 막대 전체 = 지금 배지('지난 30일 구매' · 한 달치) · ${AE?`실선 = ${AE.lab} 지금까지(배지 × ${AE.obs}/${AE.dim} 일할) · 점선 빗금 = 월말까지 나머지(추정)`:"빗금 = 예측"}</div>`; })():"");
   html=html.replaceAll("cpHatchA",`cpHatchA_${el.id}`); if(o.col) html=html.replaceAll("var(--accent)",o.col);
   el.innerHTML=html;
   attachChartTip(el,{W,H,pad:p,n:12,xOf:i=>p.l+i*gW+gW/2,xLab:i=>`${i+1}월`,pts:()=>[],
     html:i=>{ const mm=String(i+1).padStart(2,"0"); return `<div class="tt-h">${i+1}월 판매량</div>`+ys.map(y=>{ const v=byYM[`${y}-${mm}`], pv=byYM[`${y-1}-${mm}`], part=`${y}-${mm}`===P;
-      const AE=part?cosAmzAct(`${y}-${mm}`):null;
+      const AE=part&&!o.partLab?cosAmzAct(`${y}-${mm}`):null;
       return v==null?"":`<div class="tt-r"><span class="k">${y}${part?" (예측)":""}</span><span class="v">${part?"≈":""}${cosVN(v,o)}${pv>0?` <span style="color:${v>=pv?"var(--up)":"var(--down)"}">${part?"≈":""}${v>=pv?"+":""}${Math.round((v/pv-1)*100)}%</span>`:""}</span></div>`
         +(AE?`<div class="tt-r"><span class="k">└ 지금까지 ${AE.lab}</span><span class="v">${cosVN(v*AE.f,o)}</span></div><div class="tt-r"><span class="k">└ 월말까지 추정</span><span class="v">${cosVN(v*(1-AE.f),o)}</span></div>`:""); }).join(""); }});
 }
@@ -14040,7 +14041,7 @@ function cosStackAbs(el, o){
     } else
     o.rows.forEach(r=>{ const v=r.v[i]||0; if(v<=0) return; const y1=yOf(acc), y0=yOf(acc+v);
       g+=`<rect x="${(cx(i)-bw/2).toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,y1-y0).toFixed(1)}" fill="${r.col}" fill-opacity="${part?0.4:(r.sel?1:0.85)}"${r.sel?' stroke="var(--text)" stroke-width="1.2"':part?' stroke="var(--muted)" stroke-width="0.6" stroke-dasharray="3 2"':""}/>`; acc+=v; });
-    const pv=i>0?tot[i-1]:0, brk=o.brk&&o.brk[i], d=pv>0&&!brk?tot[i]/pv-1:null;   // brk = 그 칸부터 범위가 바뀐다(예: 틱톡샵 합류) → % 대신 글
+    const pv=i>0?tot[i-1]:0, brk=o.brk&&o.brk[i], d=pv>0&&!brk&&!o.noPct?tot[i]/pv-1:null;   // brk = 그 칸부터 범위가 바뀐다(예: 틱톡샵 합류) → % 대신 글
     g+=`<text x="${cx(i)}" y="${(yOf(tot[i])-5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${d==null?"var(--muted)":d>=0?"var(--up)":"var(--down)"}">${brk?attr(brk):d==null?"":`${part?"≈":""}${d>=0?"+":""}${Math.round(d*100)}%`}</text>`;
     g+=`<text x="${cx(i)}" y="${H-p.b+14}" text-anchor="middle" font-size="10.5" fill="${part?"var(--muted)":"var(--muted2)"}">${o.labs[i]}${part?"*":""}</text>`; }
   if(!o.legend&&!nar){ const li=o.pi===n-1?n-2:n-1; let acc=0; const pos=[];
@@ -14049,7 +14050,7 @@ function cosStackAbs(el, o){
       g+=`<text x="${W-p.r+6}" y="${(y+3.5).toFixed(1)}" font-size="10.5" fill="${q.r.sel?"var(--text)":"var(--muted)"}"${q.r.sel?' font-weight="700"':""}><tspan fill="${q.r.col}">■</tspan> ${attr(q.r.name)} ${F(q.r.v[li]||0)}</text>`; }); }
   g+=`</svg>`;
   el.innerHTML=g+((o.legend||nar)?`<div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted);margin-top:2px">${o.rows.slice().reverse().map(r=>`<span${r.sel?' style="color:var(--text);font-weight:700"':""}><span style="color:${r.col}">■</span> ${attr(r.name)}</span>`).join("")}</div>`:"")
-    +`<div style="font-size:11.5px;color:var(--muted);margin-top:2px">% = ${PL}${o.pi>=0?(split?` · * = 진행 중인 ${PW}(실선 = 지금까지 · 점선 = ${PE}까지 추정 · ≈ = 예측 합계)`:` · * = 진행 중인 ${PW}(옅게 · 예측)`):""}${o.note?` · ${o.note}`:""}</div>`;
+    +`<div style="font-size:11.5px;color:var(--muted);margin-top:2px">${o.noPct?"":`% = ${PL}`}${o.pi>=0?(split?` · * = 진행 중인 ${PW}(실선 = 지금까지 · 점선 = ${PE}까지 추정 · ≈ = 예측 합계)`:` · * = 진행 중인 ${PW}(옅게 · 예측)`):""}${o.note?`${o.noPct&&!(o.pi>=0)?"":" · "}${o.note}`:""}</div>`;
   const N=o.fmt?(x=>F(x)):(x=>Math.round(x).toLocaleString("ko-KR"));
   const totx=split?o.rows.reduce((t,r)=>t+ax(r,o.pi),0):0;
   attachChartTip(el,{W,H,pad:p,n,xOf:cx,xLab:i=>o.labs[i],pts:()=>[],

@@ -55,5 +55,15 @@
           P.done[key] = {pg, tot, last: r.last}; P.log.push(key + ' ' + pg + '쪽/' + tot + '개 끝 ' + r.last); save(); } }
     })().then(() => { P.state = 'done'; }).catch(e => { P.err = String(e && e.message || e); P.state = 'done'; save(); }); return 'started'; };
   P.st = () => (P.state + ' ' + Math.round((Date.now() - (P.t0 || Date.now())) / 1000) + 's · 상품 ' + Object.keys(P.items).length + ' · 끝낸 칸 ' + Object.keys(P.done).length + ' · ' + (P.cur || '') + (P.err ? ' ERR ' + P.err : '') + ' · ' + P.log.slice(-6).join(' / ')).replace(/[=&?;]/g, '~');
+  /* 덤프 — PT|1|날짜|구간들|n · 상품 줄 = id|샵|샵id|카테고리|가격|출시|총판매|총판매액|첫날|일별 판매량(36진)|일별 판매액($·36진)|제목 · END|n|해시(patch.py --tt 가 검산) */
+  P.text = () => { const c = s => String(s == null ? '' : s).replace(/[|\n\r~]/g, ' ').trim(), b = v => v ? Math.round(v).toString(36) : '', out = [];
+    const W = [...new Set(Object.keys(P.done).map(k => k.split('|')[0]))].sort().map(a => a + '~' + new Date(Date.parse(a) + 29 * 864e5).toISOString().slice(0, 10));
+    Object.values(P.items).forEach(x => { const ds = Object.keys(x.u).filter(d => x.u[d] || x.g[d]).sort(); if (!ds.length) return;
+      const d0 = ds[0], n = Math.round((Date.parse(ds[ds.length - 1]) - Date.parse(d0)) / 864e5) + 1, day = i => new Date(Date.parse(d0) + i * 864e5).toISOString().slice(0, 10), u = [], g = [];
+      for (let i = 0; i < n; i++) { u.push(b(x.u[day(i)])); g.push(b(x.g[day(i)])); }
+      out.push([x.id, c(x.s), c(x.sid), c(x.c), x.p, c(x.lt), x.tu, x.tg, d0, u.join(','), g.join(','), c(x.t).slice(0, 160)].join('|')); });
+    const body = ['PT|1|' + new Date().toISOString().slice(0, 10) + '|' + W.join(',') + '|' + out.length].concat(out).join('\n');
+    let h = 0; for (let i = 0; i < body.length; i++) h = (h * 31 + body.charCodeAt(i)) % 1000000007;
+    return body + '\nEND|' + out.length + '|' + h; };
   return 'pt ready';
 })();

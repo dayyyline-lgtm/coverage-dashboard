@@ -17,8 +17,8 @@ import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent
-PATHS = ["kbeauty/data", "kbeauty/config.json", "public/index.html"]
-KEEP = ["kbeauty/data", "kbeauty/config.json"]
+PATHS = ["kbeauty/data", "kbeauty/config.json", "public/index.html", "public/data/patchgel.json"]
+KEEP = ["kbeauty/data", "kbeauty/config.json", "public/data/patchgel.json"]
 SKIP = "[CI " + "Skip]"     # 쪼개 둔 이유: 이 글자가 커밋 메시지 어디에든 있으면 배포가 빠진다(CLAUDE.md)
 
 try:
