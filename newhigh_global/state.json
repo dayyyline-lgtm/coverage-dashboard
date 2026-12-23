@@ -26,15 +26,16 @@
   "poland": "2026-12-23"
  },
  "sent": {
-  "2026-12-23-asia": "notes"
+  "2026-12-23-asia": "notes",
+  "2026-12-24-west": "notes"
  },
  "req": "2026-12-24-west",
  "lastSend": {
-  "session": "2026-12-23-asia",
-  "at": "2026-12-23 18:00",
+  "session": "2026-12-24-west",
+  "at": "2026-12-24 06:43",
   "messages": "1/1",
   "chart": true,
   "mode": "rich",
-  "items": 19
+  "items": 26
  }
 }
