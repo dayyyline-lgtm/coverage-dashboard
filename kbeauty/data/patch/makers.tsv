@@ -1,4 +1,4 @@
-id	제조사	확실성(확정·통관·유력·원산지)	근거(amz·oy·shop·bpom·bl·news·web)	링크(빈칸으로 여러 개)	메모
+id	제조사	확실성(확정·통관·유력·원산지)	근거(amz·oy·shop·bpom·npra·sfda·bl·news·web)	링크(빈칸으로 여러 개)	메모
 bd-set	제닉	확정	bpom	bpom:NA26240200168	콜라겐·씨켈프
 bd-set	엔코스	확정	bpom	bpom:NA26240200170 bpom:NA26250200005	콜라겐·비타
 bd-set	아이큐어	확정	oy	oy:A000000184348	콜라겐·세라놀·PDRN
@@ -36,7 +36,6 @@ mc-koj	코스맥스	확정	oy	oy:A000000242956
 mc-pdrn	코스맥스	확정	shop	https://themedicube.co.kr/product/detail.html?product_no=1740	공식몰 화장품제조업자
 mc-pdrn	코스맥스	확정	bpom	bpom:NA26250200462	
 mc-pdrn	코스맥스	확정	oy	oy:A000000209123 oy:A000000242956 oy:A000000252726	
-mc-ejel	코스맥스	유력	news	https://blog.naver.com/forsword/224498839388	국내 미판매 — 고시가 없다. 메디큐브 겔마스크·아이패치가 모두 코스맥스 생산
 mc-epdr	코스맥스	확정	shop	https://themedicube.co.kr/product/detail.html?product_no=2714	공식몰 화장품제조업자
 mc-epdr	코스맥스	확정	oy	oy:A000000265681	
 as-txa	엔코스	확정	oy	oy:A000001002278	
@@ -161,41 +160,41 @@ sr-all	엘에스화장품	확정	bpom	bpom:NA26240200369 bpom:NA26250200228 bpom
 fs-col	(한국산)	원산지	web	https://lgbeauty.com/products/at-home-aesthetics-original-collagen-mask-set	LG생활건강 미국몰 Made in Korea
 pt-eye	(한국산)	원산지	web	https://www.yesstyle.com/en/petitfee-gold-hydrogel-eye-patch-60pcs-30pairs/info.html/pid.1052711096	
 ty-eye	엔코스	유력	bpom	bpom:NA26230200302	판다스드림 아이패치가 엔코스
-gs-all	허베이 허우더한팡	통관	bl	seair:product-under-eye-skincare-patches	수출자 HOUDE HANFANG → 수입자 BUMFUZZLE LLC(아마존의 grace & stella 판매자) · 24 PAIRS/BOX
+gs-all	허베이 허우더한팡	공급사	bl	seair:product-under-eye-skincare-patches	수출자 HOUDE HANFANG → 수입자 BUMFUZZLE LLC(아마존의 grace & stella 판매자) · 24 PAIRS/BOX
 gs-all	(중국산)	원산지	web	amz:co.uk/B014E2D6BY	아마존 상세 원산지 중국
 mk-all	(중국산)	원산지	web	https://www.ebay.co.uk/itm/188814049026	판매 페이지 Country of Origin China
 th-all	제이티	확정	shop	https://terezandhonor.kr/product/detail.html?product_no=22 https://terezandhonor.kr/product/detail.html?product_no=33 https://terezandhonor.kr/product/detail.html?product_no=34	한국 공식몰 상품설명 — 카페인·콜라겐·비타민C 3종 모두 (주)제이티 · 책임판매 (주)케이피타운
 th-all	제이티	확정	web	https://digitalcontent.target.com/vault/1780012800/CLOUD_1e6934c3-252f-4d2a-92de-fc3415499d06.pdf	Target 에 올라온 비타민C 라벨 PDF
 qs-all	(한국 배합 표기)	원산지	shop	https://officialquasi.com	공식몰 'Formulated in Korea · 서울 연구소와 협업' — 공장 이름·만든 나라 표기 없음
-tp-eye	퍼스트마켓	통관	bl	seair:product-topicals	수출자 FIRSTMARKET · 2026-05
-tp-eye	퍼스트마켓	통관	bl	iy:company/topicals	
-sf-eye	아이랩스코리아	통관	bl	seair:product-jet-lag	수출자 ILABS KOREA · 2026-11
-sf-eye	아이랩스코리아	통관	bl	iy:company/summer-fridays	
-pr-water	퍼스트마켓	통관	bl	seair:product-hydra-gel-eye-mask	2026-07 WAT DRENCH HYDRA-GEL EYE 60
-pr-water	본느	통관	bl	iy:company/peter-thomas-roth	임포트예티 공급사 목록
-pr-gold	퍼스트마켓	통관	bl	seair:product-eye-gel-patches seair:product-gold-eye-patch	2026-11 24K GOLD HYDRA-GEL · 2026-05 FIRM X COLLAGEN
-pr-oth	퍼스트마켓	유력	bl	seair:product-gold-eye-patch	같은 하이드라겔 계열을 퍼스트마켓이 공급
-lu-eye	코바스	통관	bl	iy:company/lux-unfiltered	수출자 KOVAS(품명 'Skin Care Product')
+tp-eye	퍼스트마켓(코코스타)	공급사	bl	seair:product-topicals	수출자 FIRSTMARKET · 2026-05
+tp-eye	퍼스트마켓(코코스타)	공급사	bl	iy:company/topicals	
+sf-eye	아이랩스코리아	공급사	bl	seair:product-jet-lag	수출자 ILABS KOREA · 2026-11
+sf-eye	아이랩스코리아	공급사	bl	iy:company/summer-fridays	
+pr-water	퍼스트마켓(코코스타)	공급사	bl	seair:product-hydra-gel-eye-mask	2026-07 WAT DRENCH HYDRA-GEL EYE 60
+pr-water	본느	공급사	bl	iy:company/peter-thomas-roth	임포트예티 공급사 목록
+pr-gold	퍼스트마켓(코코스타)	공급사	bl	seair:product-eye-gel-patches seair:product-gold-eye-patch	2026-11 24K GOLD HYDRA-GEL
+pr-firm	퍼스트마켓(코코스타)	공급사	bl	seair:product-gold-eye-patch	2026-05 FIRM X COLLAGEN
+lu-eye	코바스	공급사	bl	iy:company/lux-unfiltered	수출자 KOVAS(품명 'Skin Care Product')
 lu-eye	(한국산)	원산지	web	amz:com/B0DPRGGPQS	아마존 상세 Made in Korea
-po-eye	본느	통관	bl	iy:company/rare-beauty	수출자 BONNE → RARE BEAUTY BRANDS(패치올로지 본사)
-po-eye	본느	통관	bl	iy:supplier/bonne	
+po-eye	본느	공급사	bl	iy:company/rare-beauty	수출자 BONNE → RARE BEAUTY BRANDS(패치올로지 본사)
+po-eye	본느	공급사	bl	iy:supplier/bonne	
 po-face	본느	유력	bl	iy:company/rare-beauty	
-pa-eye	광저우 마이커리야	통관	bl	seair:product-hyaluronic-acid-eye-mask	수출자 GUANGZHOU MAIKELIYA · 2026-10·11
-px-all	한웅	통관	bl	seair:product-detoxifeye	수출자 HANWOONG · DETOXIFEYE·FORTIFEYE·NUTRIFEYE·DREAM-Y·BEAUTIFEYE
-px-all	한웅	통관	bl	iy:company/pixi	
+pa-eye	광저우 마이커리야	공급사	bl	seair:product-hyaluronic-acid-eye-mask	수출자 GUANGZHOU MAIKELIYA · 2026-10·11
+px-all	한웅	공급사	bl	seair:product-detoxifeye	수출자 HANWOONG · DETOXIFEYE·FORTIFEYE·NUTRIFEYE·DREAM-Y·BEAUTIFEYE
+px-all	한웅	공급사	bl	iy:company/pixi	
 lo-face	(중국산)	원산지	web	https://www.ocado.com/products/l-oreal-paris-revitalift-filler-glass-skin-mask-4pk/685531011	오카도 원산지 표기
 bl-all	(중국산)	원산지	web	https://www.ebay.de/itm/226733679870	판매 페이지 원산지
 os-all	(중국산)	원산지	web	https://www.ebay.com/itm/237049404043	판매 페이지 원산지
-jl-all	제이앤디(JND)	통관	bl	seair:product-eye-gels	수출자 JND CORP · BRO MASK·EYE GELS · 2026-07
+jl-all	제이앤디(JND)	공급사	bl	seair:product-eye-gels	수출자 JND CORP · BRO MASK·EYE GELS · 2026-07
 nz-all	(중국산)	원산지	web	https://www.ebay.com/itm/237205542037	판매 페이지 원산지
 ai-all	(중국산)	원산지	web	https://www.ebay.com/itm/205161316023	상자 사진 Made in China
 gm-eye	(한국산)	원산지	web	https://theskincarelibrary.com/products/good-molecules-caffeine-energizing-hydrogel-eye-patches-single-60-patches	판매 페이지 Made in Korea
 lp-all	(한국산)	원산지	web	https://loopsbeauty.com/pages/about-loops-beauty	공식몰
-sp-all	장저우 앨릴리	통관	bl	seair:product-spalife	수출자 ZHANGZHOU ALILY BIOTECHNOLOGY → MY SPA LIFE · 2026-10
-sp-all	광저우 스페이	통관	bl	iy:company/my-spalife	2026-11 SHIFEI
+sp-all	장저우 앨릴리	공급사	bl	seair:product-spalife	수출자 ZHANGZHOU ALILY BIOTECHNOLOGY → MY SPA LIFE · 2026-10
+sp-all	광저우 스페이	공급사	bl	iy:company/my-spalife	2026-11 SHIFEI
 ye-eye	(한국산)	원산지	web	amz:co.uk/B0CFL71BR4	아마존 상세 Made in Korea
 aq-eye	(프랑스산)	원산지	web	https://www.amazon.fr/dp/B0DKY7KRBY	아마존 원산지 프랑스
-wb-eye	마크앤팀스	통관	bl	seair:product-baggage-claim	수출자 MARK AND TEAMS · 2026-10
+wb-eye	마크앤팀스	공급사	bl	seair:product-baggage-claim	수출자 MARK AND TEAMS · 2026-10
 11-eye	뷰티화장품	확정	bpom	bpom:NA26240200279 bpom:NA26240200230 bpom:NA26240200231	
 eb-face	(한국산)	원산지	web	amz:com/B0F28WJZR3	아마존 상세 Made in Korea
 do-eye	(중국산)	원산지	web	https://poshmark.com/listing/DERMORA-Golden-Glow-Eye-Patches-15-Pairs-6b01d8155ad4bef521d4f45c	포장 문구 Made in China(중고 판매글)
@@ -203,6 +202,224 @@ el-eye	제닉	확정	bpom	bpom:NA26260200277 bpom:NA26200200462 bpom:NA262602002
 sk-eye	(한국산)	원산지	web	https://skyniceland.com/pages/hydrocool-eye-gels	공식몰
 fo-eye	씨앤텍	확정	bpom	bpom:NA26260200265	
 br-eye	광저우 보판	확정	bpom	bpom:NA11260200145 bpom:NA11260200146 bpom:NA11260200131	
-mb-eye	에이팩벤처스코리아	통관	bl	seair:product-hydrating-eye-mask	수출자 APAC VENTURES KOREA · 2026-06
+mb-eye	에이팩벤처스코리아	공급사	bl	seair:product-hydrating-eye-mask	수출자 APAC VENTURES KOREA · 2026-06
 ga-eye	퉁링 제야	확정	bpom	bpom:NA11200200108	
 lap	엔코스	확정	amz	amz:com/B0DTQ11K1B	
+la-eye	광저우 보판	확정	bpom	bpom:NA11240200138	레티놀 하이드라겔 아이패치 · 등록자 JNR SOSIAL INDONESIA
+la-face	광저우 보판	확정	bpom	bpom:NA11250200215	글로우 콜라겐 페이셜 마스크 34g
+eld-eye	싱푸 바이오(광둥)	확정	bpom	bpom:NA11250200431 bpom:NA11250200433 bpom:NA11250200440	24K 골드·제비집·해조
+ci-eye	산터우 잉러우	확정	bpom	bpom:NA11250200455 bpom:NA11250200461	2025-11 등록
+ci-eye	광저우 아이롄	확정	bpom	bpom:NA11230200224 bpom:NA11230200131	2023 등록 · 2026 갱신
+dd-eye	샹양 테크놀로지	확정	bpom	bpom:NA18260200483 bpom:NA18260200482	인도네시아 공장
+bd-bio	제닉	확정	npra	npra:NOT240805922K npra:NOT261204845K	
+bd-cera	엔코스	확정	npra	npra:NOT240805920K npra:NOT260804848K	
+bd-cavm	아이큐어	확정	npra	npra:NOT251008274K	
+bd-kelp	제닉	확정	npra	npra:NOT250106474K	
+bd-vita	엔코스	확정	npra	npra:NOT250105678K	
+bd-ecav	코스맥스	확정	npra	npra:NOT260500944K	
+bd-evit	씨엔에프	확정	npra	npra:NOT260800239K	
+bd-ecol	코스맥스	확정	npra	npra:NOT260500939K	
+bd-duo	제닉	확정	npra	npra:NOT240805922K	바이오 콜라겐 마스크 쪽
+bd-duo	코스맥스	확정	npra	npra:NOT260500939K	아이패치 쪽
+mc-nad	코스맥스	확정	npra	npra:NOT260902012K	
+mc-koj	코스맥스	확정	npra	npra:NOT260902003K	
+mc-pdrn	코스맥스	확정	npra	npra:NOT260901999K	
+mc-ekoj	코스맥스	확정	npra	npra:NOT260902015K	
+mc-epdr	코스맥스	확정	npra	npra:NOT260902005K	
+as-txa	엔코스	확정	npra	npra:NOT250402024K	
+cx-esn	코스맥스	확정	npra	npra:NOT261107393K	
+cx-epd	이미인	확정	npra	npra:NOT260204384K	
+cx-epe	이미인	확정	npra	npra:NOT250101423K	
+cx-face	엔코스	확정	npra	npra:NOT250101422K npra:NOT250402731K npra:NOT250402730K	
+ab-epd	진코스텍	확정	npra	npra:NOT250701356K	
+ab-egl	코스맥스	확정	npra	npra:NOT260406000K	
+ab-eco	코스맥스	확정	npra	npra:NOT241000541K	
+ab-gel	코스맥스	확정	npra	npra:NOT261100549K npra:NOT261204023K	
+dm-eye	진코스텍	확정	npra	npra:NOT260506540K	
+bj-eye	한국콜마	확정	npra	npra:NOT251207850K	
+mh-hyp	이미인	확정	npra	npra:NOT250805508K npra:NOT250805510K	
+mh-nude	아이큐어	확정	npra	npra:NOT260104068K npra:NOT260103296K	
+sb-oth	이미인	확정	npra	npra:NOT250403829K npra:NOT250404652K	
+sb-oth	코스맥스	확정	npra	npra:NOT260404085K npra:NOT260404083K	
+sb-deep	이미인	확정	npra	npra:NOT250404524K	
+sb-deep	코스맥스	확정	npra	npra:NOT250904457K npra:NOT260404082K	
+an-eye	이미인	확정	npra	npra:NOT260901298K	
+an-peach	메가코스	확정	npra	npra:NOT250201955K npra:NOT250201956K	
+an-heart	메가코스	확정	npra	npra:NOT250201954K	
+an-vita	제닉	확정	npra	npra:NOT260304107K npra:NOT260304108K	
+da-vit	코스맥스	확정	npra	npra:NOT260805417K	
+gd-eye	코스맥스	확정	npra	npra:NOT250710435K	
+gd-gel	엔코스	확정	npra	npra:NOT250702597K npra:NOT250702604K	
+nb-eye	씨엔에프	확정	npra	npra:NOT250604908K	
+nb-film	이미인	확정	npra	npra:NOT250603935K	
+vt-2st	뷰티맥스	확정	npra	npra:NOT250306687K npra:NOT250401338K npra:NOT250403303K	
+vt-face	뷰티맥스	확정	npra	npra:NOT250303211K	
+vt-eye	진코스텍	확정	npra	npra:NOT260606304K	
+mx-all	진코스텍	확정	npra	npra:NOT260602331K	
+to-eye	코바스	확정	npra	npra:NOT260402146K	
+to-fp	코바스	확정	npra	npra:NOT260402144K	
+to-gel	코스맥스	확정	npra	npra:NOT250106514K npra:NOT260905262K	
+rl-1025	엔코스	확정	npra	npra:NOT241004635K npra:NOT251103297K	
+rl-vl	한국콜마	확정	npra	npra:NOT250507076K	
+rl-fi	코스맥스	확정	npra	npra:NOT241005526K	
+rj-pore	코스메카코리아	확정	npra	npra:NOT260303324K	
+cm-ret	코스메카코리아	확정	npra	npra:NOT260706884K	
+is-all	씨앤텍	확정	npra	npra:NOT250306453K npra:NOT260408167K	
+bw-eye	이미인	확정	npra	npra:NOT250807585K	
+ar-sup	엔코스	확정	npra	npra:NOT261204834K	
+ar-sup	한국화장품제조	확정	npra	npra:NOT250309044K	
+ar-cica	뷰티화장품	확정	npra	npra:NOT260202353K	
+ar-cica	한국화장품제조	확정	npra	npra:NOT250901668K	
+ar-bot	제닉	확정	npra	npra:NOT260404995K	BOTULCARE MASK EX
+ar-bot	한국화장품제조	확정	npra	npra:NOT251100909K	BOTULCARE MASK LX
+ar-pow	엔코스	확정	npra	npra:NOT260202355K npra:NOT261201815K	
+ps-tea	제닉	확정	npra	npra:NOT250503670K	
+hm-eye	진코스텍	확정	npra	npra:NOT221101494K npra:NOT221107237K	
+nc-gel	진코스텍	확정	npra	npra:NOT250106207K	
+lv-gel	피코스텍	확정	npra	npra:NOT250304179K npra:NOT260702898K	
+in-ret	이미인	확정	npra	npra:NOT260804718K	
+in-ret	씨엔에프	확정	npra	npra:NOT250506916K npra:NOT260803428K	
+in-gel	이미인	확정	npra	npra:NOT261204281K	
+in-gel	씨엔에프	확정	npra	npra:NOT250505619K npra:NOT260400679K	
+dj-pdrn	코스맥스	확정	npra	npra:NOT260202691K	
+sk-wg	이미인	확정	npra	npra:NOT250705049K	
+bh-all	코스맥스	확정	npra	npra:NOT260105829K	
+pd-all	씨앤텍	확정	npra	npra:NOT240801713K npra:NOT240800395K	
+fs-col	엔코스	확정	npra	npra:NOT250301581K npra:NOT250301578K npra:NOT250708908K	
+gb-eye	코스메카코리아	확정	npra	npra:NOT260600239K	
+px-all	한웅	확정	npra	npra:NOT250710360K npra:NOT250900145K npra:NOT260500990K	
+lo-face	코스맥스차이나	확정	npra	npra:NOT260202982K	
+11-eye	뷰티화장품	확정	npra	npra:NOT241106013K npra:NOT241104509K	
+pr-firm	뷰티화장품	확정	npra	npra:NOT220804087K npra:NOT250703278K	
+pr-oth	뷰티화장품	확정	npra	npra:NOT230202232K npra:NOT230603505K	
+c24-eye	코바스	확정	npra	npra:NOT260305775K	
+ln-eye	진코스텍	확정	npra	npra:NOT260703834K	
+ac-face	한국콜마	확정	npra	npra:NOT260800072K	
+dml-all	더말코리아	확정	npra	npra:NOT250607345K npra:NOT250702086K	
+cfc-face	엔코스	확정	npra	npra:NOT250504825K	
+mu-face	엔코스	확정	npra	npra:NOT261102431K	
+sp-eye	진코스텍	확정	npra	npra:NOT261100519K npra:NOT261100518K	
+ckd-face	이미인	확정	npra	npra:NOT250404035K	
+csm-eye	진코스텍	확정	npra	npra:NOT250504040K	
+og-face	엔코스	확정	npra	npra:NOT250602969K	
+rk-face	엔코스	확정	npra	npra:NOT260202328K npra:NOT260201242K npra:NOT260201243K	
+bn-face	씨앤텍	확정	npra	npra:NOT251206289K	
+jm-all	뷰티화장품	확정	npra	npra:NOT250106587K npra:NOT261203581K	
+mb-face	뷰티화장품	확정	npra	npra:NOT260106095K	
+ab-all	뷰티화장품	확정	npra	npra:NOT241205313K npra:NOT230703982K	
+mr-eye	TCI(대만)	확정	npra	npra:NOT220406221K	
+sh-eye	시세이도	확정	npra	npra:NOT210503877K	자사 생산
+pr-gold	June Jacobs Labs	유력	npra	npra:NOT180601798K	2018년 말레이시아 신고엔 계열 June Jacobs Laboratories(미국)가 제조사 — 2025~26 통관은 한국 퍼스트마켓이 수출
+pr-water	June Jacobs Labs	유력	npra	npra:NOT180601796K	2018년 말레이시아 신고엔 계열 June Jacobs Laboratories(미국)가 제조사 — 2025~26 통관은 한국 퍼스트마켓이 수출
+pr-cuc	June Jacobs Labs	유력	npra	npra:NOT180601799K	2018년 말레이시아 신고엔 계열 June Jacobs Laboratories(미국)가 제조사 — 2025~26 통관은 한국 퍼스트마켓이 수출
+po-eye	본느	유력	sfda	sfda:CN-2023-60193	사우디 신고서 제조사 칸도 Bonne Co. Ltd(플래시패치 나이트) — 이 칸엔 유통사가 적히는 일도 있다
+lc-face	제닉	확정	npra	npra:NOT191202258K	2019년 신고
+pr-gold	퍼스트마켓(코코스타)	공급사	thfda	thfda:1026200035455	주소가 종로 사무실 — 코코스타 자기 겔패치도 뷰티화장품·진코스텍이 만든다
+mc-ejel	광저우 웨이신 바이오	확정	thfda	thfda:1026900031561	PDRN 핑크 콜라겐 젤리 아이마스크 · 2026-08-25 신고 · 중국 광저우 바이윈구
+mc-ejel	광저우 웨이신 바이오	확정	npra	npra:NOT260603974K	코직 비타 젤리 아이마스크 — 말레이시아에서 이 제조사 이름으로 찾으면 이 제품 하나만 나온다
+ctl-eye	제이티	확정	thfda	thfda:1026800017097	태국 신고 2025-05
+bst-eye	뉴트리케어 코스메틱	공급사	thfda	thfda:1026700016252	태국 신고 2024-06 · 주소는 서울 종로 사무실 — 공장은 따로일 수 있다
+tk-eye	프레스코 인터내셔널	확정	thfda	thfda:1226200050138 thfda:1026100019191	태국 신고 2018~2019 · 스페인 바르셀로나
+chx-eye	광둥 베스트 바이오	확정	thfda	thfda:5026800031317	태국 신고 2025
+sg-face	광저우 싸이메이캉	확정	thfda	thfda:1026800032969 thfda:1026800029232	태국 신고 2025
+dn-eye	뷰티온라인 바이오(광둥)	확정	thfda	thfda:1226900010850	태국 신고 2026
+is-face	광둥 조이안 바이오	확정	thfda	thfda:1026700021858	태국 신고 2024-07
+ck-eye	광둥 즈옌 바이오	확정	thfda	thfda:1026800045092	태국 신고 2025
+sy-face	광저우 구위안	확정	thfda	thfda:1026800038756 thfda:1126900028957	태국 신고 2024~2026(콜라겐 젤리·펩타이드 하이드로겔)
+sk-eye	원즈(ONES)	공급사	thfda	thfda:1026100055230 thfda:1026100052712	2018년 태국 신고 제조사 · 서울 마포 사무실 주소라 공장은 따로일 수 있다
+po-eye	더말코리아	확정	thfda	thfda:1026400006180 thfda:1026300033943	태국 신고 2019~2021 · 2024~2026 통관 수출자는 본느
+pr-water	본느	공급사	thfda	thfda:1026200017542	태국 신고 2019-04 · 주소가 분당 사무실
+pr-cuc	퍼스트마켓(코코스타)	공급사	thfda	thfda:1026800040728 thfda:1026500000394	주소가 종로 사무실 · 태국 신고 2019 · 2022 · 2025
+pr-cuc	본느	공급사	thfda	thfda:1026300016165	태국 신고 2020-05 · 주소가 분당 사무실
+pr-gold	퍼스트마켓(코코스타)	공급사	thfda	thfda:1026800032570	주소가 종로 사무실 — 코코스타 자기 겔패치도 뷰티화장품·진코스텍이 만든다
+pr-oth	퍼스트마켓(코코스타)	공급사	thfda	thfda:1026900027975 thfda:1026300031157	주소가 종로 사무실 · 포텐트C 2020 · 풀사이즈 세트 2026
+pr-oth	뷰티화장품	확정	thfda	thfda:1026900046003 thfda:1026700038902	이븐스무더 2024 · 디졸빙 2026
+mc-pdrn	한국콜마	유력	thfda	thfda:1026800014123	2025-04 태국 신고 한 건만 한국콜마 — 다른 신고·국내 고시는 전부 코스맥스
+rk-melt	코스리거	확정	thfda	thfda:1026800012571 thfda:1026800012572	태국 신고 2025-04 · 코스리거글로벌 자회사(시흥 공장)
+rk-melt	이씨스코스메틱	확정	thfda	thfda:1026700022210 thfda:1026700022209	태국 신고 2024-08 — 같은 제품을 2025-04 에 코스리거로 다시 신고
+rk-eye	엔코스	확정	thfda	thfda:1026900017899 thfda:1026900016220	태국 신고 2026
+rk-face	더말코리아	확정	thfda	thfda:1026900022372 thfda:1026900020760	태국 신고 2026-06 · B5-엑토인 · PDRN-세라좀
+th-face	광저우 오차드	확정	thfda	thfda:6626800033474 thfda:6626800033475	태국 신고 2025
+ss-face	퓨어앤텍	확정	thfda	thfda:1026900001023	태국 신고 2026-01 · 경기 화성 공장
+hd-eye	제이코스(태국)	확정	thfda	thfda:7416700029858 thfda:7416700028994	태국 국내 제조 신고 2024 · 사뭇사콘 공장
+hd-face	제이코스(태국)	확정	thfda	thfda:7416800010417 thfda:7416800010414	태국 국내 제조 신고 2025 · 사뭇사콘 공장
+pc-face	광저우 위메이	확정	thfda	thfda:1026800036548	태국 신고 2025-10
+eh-eye	광저우 광이 바이오	확정	thfda	thfda:1126900006371 thfda:1126800024385	태국 신고 2024~2026
+eh-eye	광둥 충성 제약	확정	thfda	thfda:1126900030658 thfda:1126900018525	태국 신고 2026 · 같은 제품을 중국 6개 공장 이름으로 신고
+dn-face	뷰티온라인 바이오(광둥)	유력	thfda	thfda:1226900003378	태국에 신고된 Dr.DN 얼굴 하이드로겔은 이것 하나(Marine Magic) — 판매 이름(911)과 다르다
+la-eye	광저우 보판	확정	thfda	thfda:7426800000862 thfda:7426700033246	태국 신고 2024~2025
+la-eye	광저우 마오예	확정	thfda	thfda:7426700001533 thfda:7426600027934	태국 신고 2023~2024
+la-face	광저우 보판	확정	thfda	thfda:7426900007991 thfda:7426800020668	태국 신고 2025~2026
+la-face	광저우 마오예	확정	thfda	thfda:7426900006183	태국 신고 2026-02 · 퍼밍 콜라겐
+to-gel	한솔바이오텍	확정	thfda	thfda:1026600040145	태국 신고 2023-12 — 2024년부터는 코스맥스
+gs-all	허베이 허우더한팡	확정	bl	https://www.importgenius.com/suppliers/hebei-houde-hanfang-medical-devices https://freshdi.com/supplier/Hebei-Houde-Hanfang-Medical-Devices-Co-Ltd-	수출자가 공장 본인 — 허베이 정딩의 패치 공장(콜라겐 아이마스크 하루 5만 쌍 설비) · 미국 고객에 Grace and Stella Co. · 중국 무역상(취안저우) 선적도 보여 다른 공장 몫이 있을 수 있다
+cl-eye	허베이 허우더한팡	공급사	bl	https://www.importgenius.com/suppliers/hebei-houde-hanfang-medical-devices	미국 고객 목록에 CELOR LLP · 품명은 안 나온다
+pt-q10	제이티	확정	thfda	thfda:1026100008906	태국 신고 2018-02
+pt-eye	제이티	유력	thfda	thfda:1026100008906 thfda:1026100008903	같은 브랜드 CoQ10 아이패치 · 블랙펄&골드 겔마스크의 2018년 신고 제조사
+px-nut	중산 푸린	확정	thfda	thfda:1026900000401	태국 신고 2026-01
+px-nut	중산 센웰바이오	확정	thfda	thfda:1026600000977	태국 신고 2023-01
+px-nut	한웅	공급사	bl	seair:product-detoxifeye	미국향 선적 품명에 NUTRIFEYE
+al-pep	씨앤텍	확정	thfda	thfda:1026800020494	태국 신고 2025-06
+sn-eye	씨앤텍	확정	thfda	thfda:1026900019108 thfda:1026900019110	프렙 듀얼팝 아이패치 · 태국 신고 2026-05
+11-eye	뷰티화장품	확정	thfda	thfda:1026600009610 thfda:1026400022632	신고 이름은 ATTIRANCE 이지만 공장 주소가 뷰티화장품(음성 원남산단로 274-14)
+tk-bio	에이치앤비(HNB)	확정	thfda	thfda:1226400016065	태국 신고 2021-07 · 경기 광주 초월읍
+gr-slice	(한국 배합 표기)	원산지	news	https://www.marieclaire.com/beauty/skincare/sliced-hydrogel-eye-patch-drama-explained/ https://www.ipsy.com/blog/sliced-eye-patches	돌려서 잘라 쓰는 용기는 삼화(KKR 소유) — 펜티·후다뷰티·원더배스도 같은 용기 · 겔을 만든 공장은 공개 안 됨
+jj-eye	코스맥스	유력	thfda	thfda:1026800007506 thfda:1026800009499	그린티·로젤티 아이 겔 패치의 2025년 신고 제조사(라벤더티는 신고 없음)
+vg-eye	에센스 칸티카 인도네시아	확정	bpom	bpom:NA18260200715	인도네시아 판매분 · 등록 2026-11
+dk-eye	레인보우(인천)	유력	thfda	thfda:1026800010253	같은 브랜드 스파 아이마스크의 2025년 신고 제조사
+bd-bio	제닉	확정	thfda	thfda:1026900007605 thfda:1026700005029	태국 신고 2024~2026
+bd-bio	엔코스	확정	thfda	thfda:1226500005663	태국 신고 2022
+bd-cera	엔코스	확정	thfda	thfda:1026700017297	태국 신고 2024
+bd-kelp	제닉	확정	thfda	thfda:1026700033696	태국 신고 2024
+bd-vita	엔코스	확정	thfda	thfda:1026700033691	태국 신고 2024
+bd-ecav	코스맥스	확정	thfda	thfda:1026900008793	태국 신고 2026
+bd-ecol	코스맥스	확정	thfda	thfda:1026900009805 thfda:1026900005916	태국 신고 2026
+mc-koj	코스맥스	확정	thfda	thfda:1026900028802 thfda:1326800028640	태국 신고 2025~2026 · 3건
+mc-pdrn	코스맥스	확정	thfda	thfda:1326900035292 thfda:1026900006517	태국 신고 2025~2026 · 4건
+mc-epdr	코스맥스	확정	thfda	thfda:1026900030155	태국 신고 2026
+cx-esn	코스맥스	확정	thfda	thfda:1026900042208 thfda:1026600006828	태국 신고 2023~2026
+cx-epd	이미인	확정	thfda	thfda:1026900023536 thfda:1026900015823	태국 신고 2026
+cx-epe	이미인	확정	thfda	thfda:1026700037975 thfda:1026700036511	태국 신고 2024
+cx-face	엔코스	확정	thfda	thfda:1026900005839 thfda:1026800046600	태국 신고 2024~2026 · 9건
+ab-epd	진코스텍	확정	thfda	thfda:1026900009902 thfda:1026900002459	태국 신고 2025~2026 · 3건
+ab-egl	코스맥스	확정	thfda	thfda:1026900004946	태국 신고 2026
+ab-eco	코스맥스	확정	thfda	thfda:1026900009901 thfda:1026800033684	태국 신고 2023~2026 · 5건
+ab-gel	코스맥스	확정	thfda	thfda:1026900046968 thfda:1026900046967	태국 신고 2022~2026 · 18건
+mh-hyp	이미인	확정	thfda	thfda:1026900046677 thfda:1226800019719	태국 신고 2025~2026 · 3건
+sb-oth	코스맥스	확정	thfda	thfda:1026900015788 thfda:1026900015787	태국 신고 2026
+sb-oth	이미인	확정	thfda	thfda:1026800003665 thfda:1026800003664	태국 신고 2025 · 3건
+sb-deep	이미인	확정	thfda	thfda:1026800003663 thfda:1026700004618	태국 신고 2024~2025
+sb-deep	코스맥스	확정	thfda	thfda:1026900017346	태국 신고 2026
+an-eye	이미인	확정	thfda	thfda:1126900034268 thfda:1026900044397	태국 신고 2026 · 3건
+an-peach	메가코스	확정	thfda	thfda:1126900012335 thfda:1126900012332	태국 신고 2026
+an-heart	메가코스	확정	thfda	thfda:1126900012331	태국 신고 2026
+an-vita	제닉	확정	thfda	thfda:1126900021005 thfda:1026900007913	태국 신고 2026 · 6건
+gd-eye	코스맥스	확정	thfda	thfda:1026900016699 thfda:1026800041322	태국 신고 2025~2026 · 3건
+gd-gel	엔코스	확정	thfda	thfda:1026900040633 thfda:1026900013661	태국 신고 2025~2026 · 7건
+nb-eye	씨엔에프	확정	thfda	thfda:1026900042764 thfda:1026900036389	태국 신고 2025~2026 · 9건
+nb-film	이미인	확정	thfda	thfda:1026900035840 thfda:1026900004066	태국 신고 2025~2026 · 3건
+vt-face	뷰티맥스	확정	thfda	thfda:1126900028248 thfda:1026800010501	태국 신고 2025~2026
+vt-eye	진코스텍	확정	thfda	thfda:1026900023713	태국 신고 2026
+mx-all	진코스텍	확정	thfda	thfda:1026800021369	태국 신고 2025
+to-eye	코바스	확정	thfda	thfda:1026900014794	태국 신고 2026
+to-gel	코스맥스	확정	thfda	thfda:1026700028131 thfda:1026700002454	태국 신고 2024
+rl-1025	엔코스	확정	thfda	thfda:1026900003729 thfda:1026800040961	태국 신고 2021~2026 · 5건
+rl-vl	한국콜마	확정	thfda	thfda:1026900013744 thfda:1026800032641	태국 신고 2025~2026
+rl-fi	코스맥스	확정	thfda	thfda:1026900042243 thfda:1026900029938	태국 신고 2025~2026 · 5건
+rj-pore	코스메카코리아	확정	thfda	thfda:1026900042526 thfda:1026900019489	태국 신고 2026
+ar-sup	코스메카코리아	확정	thfda	thfda:1026900016876	태국 신고 2026
+ar-cica	뷰티화장품	확정	thfda	thfda:1026900020324 thfda:1026900016116	태국 신고 2026
+sn-eye	제이티	확정	thfda	thfda:1026800043092 thfda:1026800043089	태국 신고 2017~2025 · 10건
+al-gel	엔코스	확정	thfda	thfda:1026900017215 thfda:1026900016758	태국 신고 2026 · 5건
+px-all	한웅	확정	thfda	thfda:1026900038551 thfda:1026800036512	태국 신고 2022~2026 · 9건
+fo-eye	씨앤텍	확정	thfda	thfda:1026900022323 thfda:1026500042907	태국 신고 2022~2026
+rk-face	엔코스	확정	thfda	thfda:1026900044793 thfda:1026900042247	태국 신고 2024~2026 · 15건
+bn-face	씨앤텍	확정	thfda	thfda:1026900034543 thfda:1026800048194	태국 신고 2025~2026
+lp-all	뷰티화장품	확정	sds	https://digitalcontent.target.com/vault/1773100800/CLOUD_18938f91-d4d8-40cf-a18c-26505ed98fa2.pdf	클린 슬레이트 · 2025-06 작성
+lp-all	코스맥스	확정	sds	https://digitalcontent.target.com/vault/1772668800/CLOUD_b0c65598-9b39-4efa-b79c-042bbf8f172a.pdf	드림 슬립 슬러깅 · 2022-11 작성
+lp-all	코스맥스아이큐어	확정	sds	https://digitalcontent.target.com/vault/1772668800/CLOUD_b0c65598-9b39-4efa-b79c-042bbf8f172a.pdf	선라이즈 서비스 · 더블 테이크 · 위클리 리셋 · 2020-02 작성
+lp-all	퓨어앤텍	확정	sds	https://digitalcontent.target.com/vault/1775606400/CLOUD_f8c6773a-992a-4684-bd98-6da7436ae1a4.pdf	나이트 시프트 · 2026-04 작성
+pr-gold	뷰티화장품	확정	sds	https://digitalcontent.target.com/vault/1780876800/CLOUD_c215a232-e600-4b55-b9c7-744c7114d735.pdf	2023-08 작성
+pr-water	뷰티화장품	유력	sds	https://digitalcontent.target.com/vault/1780876800/CLOUD_c215a232-e600-4b55-b9c7-744c7114d735.pdf	같은 하이드라겔 계열(24K 골드 · 펌엑스 · 이븐스무더)을 뷰티화장품이 만든다
+pr-cuc	뷰티화장품	유력	sds	https://digitalcontent.target.com/vault/1780876800/CLOUD_c215a232-e600-4b55-b9c7-744c7114d735.pdf	같은 하이드라겔 계열(24K 골드 · 펌엑스 · 이븐스무더)을 뷰티화장품이 만든다
+pp-eye	코스메덱스 바이오	공급사	sds	https://digitalcontent.target.com/vault/1774483200/CLOUD_530fb01f-463b-4446-8b0a-f3d428bd9f51.pdf	자료를 낸 회사(미국 델라웨어 COSMEDX BIO LLC) — 공장은 안 적혀 있다 · 2024-11
