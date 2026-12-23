@@ -508,6 +508,12 @@ def resolve_code(name):
     return (items[0]["code"], items[0]["typeCode"]) if items else (None, None)
 
 
+# 사명이 바뀐 종목 — 화면 이름(DATA)은 그대로 두고 종목코드로 받는다. (코드, 시장)
+CODE_FIX = {
+    "동국제약":   ("086450", "KOSDAQ"),      # 2026-12 DK센텔리안
+    "탑코미디어": ("134580", "KOSDAQ"),      # 엔키AX
+}
+
 SLOW_KEYS = ("cons", "ret1w", "ret1m", "ret3m", "ret6m", "ret1y", "retYtd", "px", "pxd", "pxg")
 
 
@@ -525,11 +531,18 @@ def collect(names, prev=None, deep=True):
     stocks, researches, events, fails = {}, [], [], []
     for i, nm in enumerate(names, 1):
         try:
-            code, mkt = resolve_code(nm)
-            if not code:
-                fails.append(nm); continue
             # 이어받을 값이 있어야 얕게 갈 수 있다. 새로 들어온 종목은 무조건 전부 받는다.
             old = prev.get(nm) or {}
+            # 종목코드는 한 번 알면 그대로 쓴다 — 이름으로 매번 찾으면 **사명이 바뀐 날 종목이 통째로 사라진다**
+            #   (탑코미디어 → 엔키AX, 2026-12 동국제약 → DK센텔리안 · 2026-12-23 발견).
+            if nm in CODE_FIX:
+                code, mkt = CODE_FIX[nm]
+            elif old.get("code"):
+                code, mkt = old["code"], old.get("market")
+            else:
+                code, mkt = resolve_code(nm)
+            if not code:
+                fails.append(f"{nm}: 종목코드를 못 찾음(사명 변경?)"); continue
             reuse = (not deep) and ("cons" in old)
             d = getj(f"https://m.stock.naver.com/api/stock/{code}/integration")
             b = getj(f"https://m.stock.naver.com/api/stock/{code}/basic")
@@ -569,6 +582,9 @@ def collect(names, prev=None, deep=True):
             print(f"  [{i}/{len(names)}] {nm} ({code}) OK")
         except Exception as e:
             fails.append(f"{nm}: {str(e)[:40]}")
+            stocks.pop(nm, None)
+        if nm not in stocks and (prev.get(nm) or {}).get("code"):
+            stocks[nm] = prev[nm]                 # 이번 회차만 실패 — 직전 값을 남긴다(사라지면 화면·모델이 통째로 빈다)
         nap(0.25)
     return stocks, researches, events, fails
 
@@ -675,6 +691,8 @@ def main():
         note_health("네이버 금융(시세)", "수집 결과 0종목")
     else:
         note_health("네이버 금융(시세)", None)
+    gone = [n for n in names if n not in stocks]      # 한 종목이라도 통째로 비면 알린다 — 두 종목이 몇 주째 비어도 조용했다
+    note_health("시세 빠진 종목", ("시세가 아예 없음: " + ", ".join(gone[:6])) if gone else None)
     market = collect_market()
     sector_trend = collect_sector_trend((market or {}).get("sectors") or [])
     add_topfick_index(sector_trend, html)      # 탑픽 포트폴리오 지수 편입
