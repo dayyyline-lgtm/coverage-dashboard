@@ -60,8 +60,8 @@ dm-tx	코스메카코리아	확정	amz	amz:com/B0GL7N9FNL
 dm-eye	진코스텍	확정	shop	https://m.shilladfs.com/estore/kr/ko/p/5823046	신라면세점 상품고시
 bj-eye	한국콜마	확정	amz	amz:com/B0FHH37MZJ	
 bj-eye	한국콜마	확정	bpom	bpom:NA26260200051	
-bj-eye	제이티	확정	bpom	bpom:NA26260200341	
-bj-eye	제이티	확정	oy	oy:A000000265019	
+bj-new	제이티	확정	bpom	bpom:NA26260200341	2026-09 등록 · 60매 100g(앞선 한국콜마판은 93g)
+bj-new	제이티	확정	oy	oy:A000000265019	국내 상품고시
 mh-eye	진코스텍	확정	amz	amz:com/B0D4Q8SR9Z	
 mh-eye	진코스텍	확정	oy	oy:A000000233468 oy:A000000233470	
 mh-hyp	이미인	확정	oy	oy:A000000212351 oy:A000000212350	콜라겐·PDRN·마데카소사이드
@@ -415,11 +415,15 @@ px-all	한웅	확정	thfda	thfda:1026900038551 thfda:1026800036512	태국 신고
 fo-eye	씨앤텍	확정	thfda	thfda:1026900022323 thfda:1026500042907	태국 신고 2022~2026
 rk-face	엔코스	확정	thfda	thfda:1026900044793 thfda:1026900042247	태국 신고 2024~2026 · 15건
 bn-face	씨앤텍	확정	thfda	thfda:1026900034543 thfda:1026800048194	태국 신고 2025~2026
-lp-all	뷰티화장품	확정	sds	https://digitalcontent.target.com/vault/1773100800/CLOUD_18938f91-d4d8-40cf-a18c-26505ed98fa2.pdf	클린 슬레이트 · 2025-06 작성
-lp-all	코스맥스	확정	sds	https://digitalcontent.target.com/vault/1772668800/CLOUD_b0c65598-9b39-4efa-b79c-042bbf8f172a.pdf	드림 슬립 슬러깅 · 2022-11 작성
-lp-all	코스맥스아이큐어	확정	sds	https://digitalcontent.target.com/vault/1772668800/CLOUD_b0c65598-9b39-4efa-b79c-042bbf8f172a.pdf	선라이즈 서비스 · 더블 테이크 · 위클리 리셋 · 2020-02 작성
-lp-all	퓨어앤텍	확정	sds	https://digitalcontent.target.com/vault/1775606400/CLOUD_f8c6773a-992a-4684-bd98-6da7436ae1a4.pdf	나이트 시프트 · 2026-04 작성
+lp-clean	뷰티화장품	확정	sds	https://digitalcontent.target.com/vault/1773100800/CLOUD_18938f91-d4d8-40cf-a18c-26505ed98fa2.pdf	클린 슬레이트 · 2025-06 작성
+lp-var	뷰티화장품	확정	sds	https://digitalcontent.target.com/vault/1773100800/CLOUD_18938f91-d4d8-40cf-a18c-26505ed98fa2.pdf	클린 슬레이트 · 2025-06 작성
+lp-dream	코스맥스	확정	sds	https://digitalcontent.target.com/vault/1772668800/CLOUD_b0c65598-9b39-4efa-b79c-042bbf8f172a.pdf	드림 슬립 슬러깅 · 2022-11 작성
+lp-var	코스맥스	확정	sds	https://digitalcontent.target.com/vault/1772668800/CLOUD_b0c65598-9b39-4efa-b79c-042bbf8f172a.pdf	드림 슬립 슬러깅 · 2022-11 작성
+lp-sun	코스맥스아이큐어	확정	sds	https://digitalcontent.target.com/vault/1772668800/CLOUD_b0c65598-9b39-4efa-b79c-042bbf8f172a.pdf	선라이즈 서비스 · 더블 테이크 · 위클리 리셋 · 2020-02 작성
+lp-var	코스맥스아이큐어	확정	sds	https://digitalcontent.target.com/vault/1772668800/CLOUD_b0c65598-9b39-4efa-b79c-042bbf8f172a.pdf	선라이즈 서비스 · 더블 테이크 · 위클리 리셋 · 2020-02 작성
+lp-night	퓨어앤텍	확정	sds	https://digitalcontent.target.com/vault/1775606400/CLOUD_f8c6773a-992a-4684-bd98-6da7436ae1a4.pdf	나이트 시프트 · 2026-04 작성
 pr-gold	뷰티화장품	확정	sds	https://digitalcontent.target.com/vault/1780876800/CLOUD_c215a232-e600-4b55-b9c7-744c7114d735.pdf	2023-08 작성
 pr-water	뷰티화장품	유력	sds	https://digitalcontent.target.com/vault/1780876800/CLOUD_c215a232-e600-4b55-b9c7-744c7114d735.pdf	같은 하이드라겔 계열(24K 골드 · 펌엑스 · 이븐스무더)을 뷰티화장품이 만든다
 pr-cuc	뷰티화장품	유력	sds	https://digitalcontent.target.com/vault/1780876800/CLOUD_c215a232-e600-4b55-b9c7-744c7114d735.pdf	같은 하이드라겔 계열(24K 골드 · 펌엑스 · 이븐스무더)을 뷰티화장품이 만든다
 pp-eye	코스메덱스 바이오	공급사	sds	https://digitalcontent.target.com/vault/1774483200/CLOUD_530fb01f-463b-4446-8b0a-f3d428bd9f51.pdf	자료를 낸 회사(미국 델라웨어 COSMEDX BIO LLC) — 공장은 안 적혀 있다 · 2024-11
+al-pep	엔코스	확정	amz	amz:co.jp/B0F2MZ22C4	일본 아마존 제조사 칸

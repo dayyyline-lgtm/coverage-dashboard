@@ -28,6 +28,7 @@ ab-gel	abib|アビブ	콜라겐 겔마스크(부활초·어성초·수분초)	fa
 dr-eye	drmtlgy	브라이트닝 아이마스크	eye	.	
 dm-tx	drmelaxin	TX 아스타잔틴 하이드로겔 마스크	face	.	
 dm-eye	drmelaxin	시멘리트 칼슘 볼륨 아이패치	eye	.	
+bj-new	beautyofjoseon	리바이브 인삼 레티날 아이패치(리뉴얼판)	eye	renewed|リニューアル	
 bj-eye	beautyofjoseon	리바이브 인삼 레티날 아이패치	eye	.	
 mh-eye	mediheal	콜라겐 앰플·캡슐 아이패치	eye	retinol|レチノール|vita|ビタ|pdrn|rose|ampoule|アンプル|capsule|カプセル	
 mh-hyp	mediheal	하이퍼 겔마스크	face	hyper|ハイパー	
@@ -123,13 +124,18 @@ pa-eye	peauamie|yeokoe	언더아이 패치	eye	.
 px-nut	^pixi	뉴트리파이 아이패치	eye	nutrif	
 px-all	^pixi	디톡시파이 등 아이패치		eye|patch	
 lo-face	lorealparis	글래스스킨 하이드로겔 마스크	face	glass skin	
-bl-all	bloomora	언더아이 패치		.	
+bl-all	bloomora	아이패치·얼굴 겔마스크		.	
 os-all	onespring	언더아이 패치		.	
 jl-all	jaxonlane	브로 마스크		.	
 nz-all	nazano	24K 골드 아이패치		.	
 ai-all	aileory	언더아이 패치		.	
 gm-eye	goodmolecules	카페인 하이드로겔 아이패치	eye	.	
-lp-all	^loops	하이드로겔 마스크		.	
+lp-var	^loops	버라이어티 키트(5종 한 장씩)	face	variety	
+lp-clean	^loops	클린 슬레이트 마스크	face	clean slate	
+lp-dream	^loops	드림 슬립 마스크	face	dream sleep	
+lp-sun	^loops	선라이즈 서비스·더블 테이크·위클리 리셋 마스크	face	sunrise|double take|weekly reset	
+lp-night	^loops	나이트 시프트 마스크	face	night shift	
+lp-all	^loops	듀 클라우드·하이퍼 스무드 등(아이마스크 포함)		.	
 sp-all	spalife	언더아이 패치		.	
 ye-eye	yepoda	디퍼프 아이스프레소	eye	.	
 aq-eye	aloeparis	하이드로겔 아이패치	eye	.	

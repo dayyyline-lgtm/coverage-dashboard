@@ -7,6 +7,9 @@
   tt-<나라>.json.gz     틱톡샵 — fastmoss_patch.js 덤프를 날짜로 이어 붙인 것(us gb de fr it es jp id vn th my ph sg mx)
   lines.tsv             제품 줄 — 브랜드·제목 정규식으로 SKU 를 한 제품으로 묶는다(손으로 고친다)
   makers.tsv            제품 줄 → 누가 만드나 + 근거 링크(손으로 고친다 · 한 줄 = 근거 하나)
+  splits.tsv            한 제품에 제조사가 둘 이상일 때 누구 몫으로 세나(나라·시작달·비율 · 자료/가정 · 까닭 · 손으로 고친다)
+  packs.tsv             한 상자에 몇 장·몇 쌍인지 제목으로 안 읽히는 SKU(손으로 확인 · 나머지는 patch_pack.py 가 제목에서 읽는다)
+  filed.tsv             회사가 정기보고서에 적은 하이드로겔 생산실적(제닉·진코스텍·아이큐어)과 분기 매출(rev — 그 셋 + 코스맥스 그룹 하이드로겔 공장인 코스맥스비티아이) · 분기마다 손으로
   oy_makers.tsv         올리브영 상품정보제공고시 '화장품제조업자'(2026-12-23 270개 · makers.tsv 의 근거 원본)
   bpom_makers.tsv       인도네시아 식약청(BPOM) 등록 제조공장(2026-12-23 927건 · 근거 원본)
 쓰는 법
@@ -18,11 +21,14 @@
 화면 = 화장품 트렌드 탭 '국면' 칸 맨 아래 #cosPatch(js/patchgel.js · 그 칸을 열 때만 받는다).
 
 판매량 = 그달 배지('지난 달 N+ 구매') 구간 안을 판매 순위로 보정한 값(국면 지도와 같은 식) · 10만+ 배지는 위가 막혀 10만으로 센다(하한 · CLAUDE.md Keepa 원칙 4).
+생산량 = 판매량 × 한 상자에 든 장·쌍(얼굴 겔마스크 = 장 · 아이패치 = 쌍 · 60매 = 30쌍) — 장과 쌍은 더하지 않는다. 우리가 보는 판매분만이라 공장 전체 생산량이 아니다(공시와 맞대 본 비율을 화면에 적는다).
 제조사 = 네 단계로 적는다. 확정(제조사 이름이 적힌 자료) · 공급사(미국 수입 선하증권의 수출자, 또는 신고서의 제조사 주소가 사무실인 회사 — 물건을 대 준 회사이고 공장은 다를 수 있다) · 유력 · 원산지만.
 """
 import collections, csv, datetime as dt, gzip, json, os, re, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import patch_pack
 D = os.path.join(HERE, "data", "patch")
 OUT = os.path.join(HERE, "..", "public", "data", "patchgel.json")
 CAP = 100000
@@ -125,6 +131,8 @@ def classify(t):
         if (VOL.search(t) or re.search(r"(eye|optic) cream", t, re.I)) and not COUNT.search(t) and not re.search(r"patch|pads?\b", t, re.I):
             return "-바르는 마스크(튜브·단지)"
         return "-여러 화장품을 묶은 세트" if mixed(t) else "eye"
+    if re.search(r"デイリー ?マスク|\d+枚\(\d+ ?ml\)", t, re.I):          # 이니스프리 데일리 마스크 30매(320mL 통) — 제목에 'gel mask' 가 붙었지만 천 시트
+        return "-천·셀룰로오스 시트"
     if GELN.search(t) or (VNG.search(t) and VNC.search(t) and not FIBER.search(t)):
         return "face"
     if FACEFORM.search(t) and GEL.search(t) and not NOTG.search(t):
@@ -195,8 +203,9 @@ def bname(k, raw, KB):
 FAC = [  # 아마존 Manufacturer 칸에 적힌 공장 이름 → 회사 · 종목코드
     ("진코스텍", I(r"jin\s*cos\s*tech")), ("이미인", I(r"\bim[i1]ne\b")), ("제닉", I(r"\bgenic\b")), ("코스맥스", I(r"\bcosmax\b")), ("한국콜마", I(r"\bkolm(ar|ask)|korea kolmar")), ("코스메카코리아", I(r"\bcosmecc?a\b")), ("엔코스", I(r"\b(ancors|encos)\b")),
     ("아이큐어", I(r"\bicure\b")), ("씨엔에프", I(r"\bcnf\b")), ("씨앤텍", I(r"\bc ?& ?tech|\bcntech\b")), ("코바스", I(r"\bkovas\b")), ("제이티", I(r"^jt\b|\bjt co\b")), ("뷰티맥스", I(r"beauty ?max\b")), ("뷰티화장품", I(r"beauty cosmetic co")), ("피코스텍", I(r"picostech")), ("메가코스", I(r"\bmegacos\b")),
-    ("코스온", I(r"\bcoson\b")), ("엘에스화장품", I(r"\bls cosmetic")), ("미스킨", I(r"\bmiskin\b")), ("라파스", I(r"\braphas\b")), ("셀바이오휴먼텍", I(r"cell\s*bio\s*human")), ("본느", I(r"^bonne\b"))]
-CODE = {"제닉": "123330", "한국화장품제조": "003350", "코스맥스차이나": "코스맥스 중국법인", "TCI(대만)": "대만 8436", "시세이도": "일본", "June Jacobs Labs": "미국", "코스맥스": "192820", "한국콜마": "161890", "코스메카코리아": "241710", "아이큐어": "175250", "라파스": "214260", "셀바이오휴먼텍": "318160", "본느": "226340", "메가코스": "토니모리 자회사",
+    ("코스온", I(r"\bcoson\b")), ("엘에스화장품", I(r"\bls cosmetic")), ("미스킨", I(r"\bmiskin\b")), ("라파스", I(r"\braphas\b")), ("셀바이오휴먼텍", I(r"cell\s*bio\s*human")), ("본느", I(r"^bonne\b")),
+    ("허베이 허우더한팡", I(r"hou ?de han ?fang")), ("광저우 웨이신 바이오", I(r"guangzhou wei ?xin bio"))]
+CODE = {"제닉": "123330", "코스맥스비티아이": "044820", "진코스텍": "250030", "한국화장품제조": "003350", "코스맥스차이나": "코스맥스 중국법인", "TCI(대만)": "대만 8436", "시세이도": "일본", "June Jacobs Labs": "미국", "코스맥스": "192820", "한국콜마": "161890", "코스메카코리아": "241710", "아이큐어": "175250", "라파스": "214260", "셀바이오휴먼텍": "318160", "본느": "226340", "메가코스": "토니모리 자회사",
         "퍼스트마켓(코코스타)": "비상장", "아이랩스코리아": "수출자", "한웅": "비상장", "제이앤디(JND)": "수출자", "마크앤팀스": "수출자", "에이팩벤처스코리아": "수출자", "허베이 허우더한팡": "중국", "광저우 마이커리야": "중국", "장저우 앨릴리": "중국", "광저우 스페이": "중국", "광저우 보판": "중국", "광저우 웨이신 바이오": "중국", "광둥 베스트 바이오": "중국", "광저우 싸이메이캉": "중국", "뷰티온라인 바이오(광둥)": "중국", "광둥 조이안 바이오": "중국", "광둥 즈옌 바이오": "중국", "광저우 구위안": "중국", "프레스코 인터내셔널": "스페인", "뉴트리케어 코스메틱": "비상장", "원즈(ONES)": "비상장", "광저우 오차드": "중국", "광저우 위메이": "중국", "광저우 광이 바이오": "중국", "광둥 충성 제약": "중국", "광저우 마오예": "중국", "제이코스(태국)": "태국", "퓨어앤텍": "비상장", "이씨스코스메틱": "비상장", "한솔바이오텍": "비상장", "코스리거": "코스리거글로벌 자회사", "싱푸 바이오(광둥)": "중국", "산터우 잉러우": "중국", "광저우 아이롄": "중국", "샹양 테크놀로지": "인도네시아", "에센스 칸티카 인도네시아": "인도네시아", "코스맥스아이큐어": "코스맥스 계열", "코스메덱스 바이오": "미국", "중산 푸린": "중국", "중산 센웰바이오": "중국", "에이치앤비(HNB)": "비상장", "레인보우(인천)": "비상장", "퉁링 제야": "중국",
         "(한국산)": "공장 모름", "(중국산)": "공장 모름", "(프랑스산)": "공장 모름", "(한국 배합 표기)": "공장 모름"}
 CHN = I(r"\b(guangdong|guangzhou|shenzhen|foshan|hebei|zhuhai|yiwu|shantou|zhejiang|jinhua|jiangmen|zhangzhou|chengdu)\b.*(co\b|ltd|company|technology|bio|cosmetic)")
@@ -225,14 +234,47 @@ def tables():
         if r[0] in seen:
             raise SystemExit("lines.tsv id 겹침: " + r[0])
         seen.add(r[0])
-        L.append({"id": r[0], "b": re.compile(r[1], re.I), "n": r[2], "k": r[3], "i": re.compile(r[4] or ".", re.I), "x": re.compile(r[5], re.I) if r[5] else None, "ev": []})
+        L.append({"id": r[0], "b": re.compile(r[1], re.I), "n": r[2], "k": r[3], "i": re.compile(r[4] or ".", re.I), "x": re.compile(r[5], re.I) if r[5] else None, "ev": [], "sp": []})
     by = {l["id"]: l for l in L}
     for r in rd("makers.tsv"):
         r += [""] * (6 - len(r))
         if r[0] not in by or r[2] not in SURE or r[3] not in HOW:
             raise SystemExit("makers.tsv 줄을 못 읽음: " + "|".join(r))
         by[r[0]]["ev"].append([r[1], SURE[r[2]], r[3], [link(u) for u in r[4].split()], r[5]])
+    ok = {c[0] for c in CC} | set(TTC)
+    for r in rd("splits.tsv"):         # 줄 id · 나라 · 시작달 · 몫 · 자료/가정 · 까닭 · 설명 · 링크
+        r += [""] * (8 - len(r))
+        q = [(m, float(v)) for m, v in (x.rsplit(":", 1) for x in r[3].split(","))]
+        ev = {e[0] for e in by[r[0]]["ev"]} if r[0] in by else set()
+        if r[0] not in by or abs(sum(v for _, v in q) - 1) > .001 or r[4] not in ("자료", "가정") or r[5] not in WHY or (r[1] and r[1].lstrip("-") not in ok) or [m for m, _ in q if m not in ev]:
+            raise SystemExit("splits.tsv 줄을 못 읽음(제조사는 makers.tsv 에 근거가 있어야 한다): " + "|".join(r))
+        by[r[0]]["sp"].append([r[1], r[2], q, int(r[4] == "가정"), WHY.index(r[5]), r[6], [link(u) for u in r[7].split()]])
     return L
+
+
+WHY = ["지역", "시기", "구성", "동시"]      # 한 제품에 제조사가 여럿인 까닭 — 나라마다 다름 · 바뀜 · 묶음 상품 · 같은 때 나눠 만듦
+
+
+def share(s, L, c, ym):
+    """SKU 하나 · 나라 · 달 → ([(제조사, 몫)], 상태) — 화면(js/patchgel.js cpgShare)과 같은 식
+    상태 0 한 곳 확정 · 1 여럿인데 자료로 가름 · 2 여럿인데 가정으로 나눔 · 3 공급사 · 4 유력 · 5 원산지만 · 9 모름"""
+    R = [r for r in L[s["ln"]]["sp"] if not r[0] or (c != r[0][1:] if r[0][0] == "-" else c == r[0])] if s["ln"] >= 0 else []
+    if R:
+        r = max((r for r in R if r[1] <= ym), key=lambda r: r[1], default=R[0])
+        lv = min(s["m"].get(m, 9) for m, _ in r[2])
+        return r[2], (lv + 2 if lv in (1, 2, 3) else 2 if r[3] else 1)
+    lv = min(s["m"].values(), default=9)
+    A = [m for m, v in s["m"].items() if v == lv]
+    return [(m, 1 / len(A)) for m in A], 9 if lv == 9 else 2 if len(A) > 1 and lv == 0 else 0 if lv == 0 else lv + 2
+
+
+def filed():
+    """공장 전체 숫자 — 생산실적(face·eye) · 하이드로겔 매출(rev 분기 · ytd 그해 1월부터 누계 · 억원) · 글(note). [[제조사, 종류, 단위, [[기간, 값, 접수번호·링크]…], 설명]…]"""
+    o = {}
+    for l in open(os.path.join(D, "filed.tsv"), encoding="utf-8").read().rstrip("\n").split("\n")[1:]:
+        m, k, q, v, u, rc, why = l.split("\t")
+        o.setdefault((m, k), [m, k, u, [], why])[3].append([q, float(v) if k in ("rev", "ytd") else int(v or 0), rc])
+    return list(o.values())
 
 
 def line_of(L, k, raw, titles, ty):
@@ -248,9 +290,10 @@ def line_of(L, k, raw, titles, ty):
 
 
 def fac(man):
+    man = re.sub(r"[\u200b-\u200f\ufeff]", "", man or "")          # 보이지 않는 글자(U+200E)가 붙어 같은 회사가 둘로 갈렸다
     f = [n for n, p in FAC if p.search(man or "")]
     if not f and CHN.search(man or ""):
-        f = [re.sub(r"[,.]? ?(co|ltd|limited|inc|corp|company)\b.*$", "", man, flags=re.I).strip(" ,.")[:34]]
+        f = [" ".join(w.capitalize() if w.isupper() or w.islower() else w for w in re.sub(r"[,.]? ?(co|ltd|limited|inc|corp|company|cp)\b.*$", "", man, flags=re.I).strip(" ,.")[:34].split())]
     return f
 
 
@@ -429,7 +472,7 @@ def glitch(x):
     return cut
 
 
-def tt_block(c, KB, L, F, S):
+def tt_block(c, KB, L, F, S, AZ=()):
     o = json.load(gzip.open(TF(c), "rt", encoding="utf-8"))
     cur_ = TTC[c][1]
     tk = [t[0] for t in TYPES]
@@ -449,7 +492,7 @@ def tt_block(c, KB, L, F, S):
     step = 7 if nd >= 28 else 1
     nb = nd // step
     st = D1(end, -(nb * step) + 1)
-    items, ex, cut, gv = [], collections.defaultdict(lambda: [0, 0]), 0, 0
+    items, ex, cut, gv, pk = [], collections.defaultdict(lambda: [0, 0]), 0, 0, []
     fx = lambda d: F.get(d[:7], F[max(F)]).get(cur_) or F[max(F)][cur_]
     up = lambda x: (lambda u, g: g / u if u else 0)(sum(v[0] for v in x["d"].values()), sum(v[1] for v in x["d"].values()))
     med = sorted(v for v in map(up, o["it"].values()) if v > 0)
@@ -485,8 +528,14 @@ def tt_block(c, KB, L, F, S):
         bn, kr, co = bname(k, ab.get(k, ""), KB) if k else (x["s"].strip()[:28], 0, "")
         gv += w3[0][1]
         cut += gl
+        won = w3[0][1] / w3[0][0] if w3[0][0] else x["p"] * fx(end)
+        gr = L[line_of(L, k, x["s"], [x["t"]], ty)]["id"] if k and line_of(L, k, x["s"], [x["t"]], ty) >= 0 else "b:" + (k or nm(x["s"]))
+        pk.append({"id": i, "ty": ty, "titles": [x["t"]], "won": won, "grp": gr, "alt": "b:" + (k or nm(x["s"])), "w": w3[0][1] / 1e8})
         items.append([i, tk.index(ty), bn, kr, co, x["s"][:30], re.sub(r"\s+", " ", x["t"]).strip()[:92], x["p"], dt.datetime.fromtimestamp(int(x["lt"]), dt.timezone.utc).strftime("%Y-%m-%d") if x["lt"].isdigit() else x["lt"][:10], x["tu"],
                       [w[0] for w in w3], [round(w[1] / 1e4) for w in w3], ",".join(str(v) if v else "" for v in u), ",".join(str(round(v / 1e4)) if v else "" for v in g), cmp_, line_of(L, k, x["s"], [x["t"]], ty) if k else -1])
+    R = patch_pack.fill(pk + AZ)              # 아마존 같은 제품 줄의 장수·값을 같이 넣어 제목에 장수가 없는 상품을 메운다
+    for r in items:
+        r += [int(R[r[0]][0]) if R[r[0]][0] == int(R[r[0]][0]) else R[r[0]][0], R[r[0]][1]]
     items.sort(key=lambda r: -r[10][0])
     print(f"틱톡샵 {TTC[c][0]:<6} 상품 {len(items):>4} / {len(o['it'])} · 30일 {sum(r[10][0] for r in items):>9,}개 · {gv / 1e8:.1f}억원 · 작년 {sum(r[10][2] for r in items):,} · 단가 튐 {cut * fx(end) / 1e8:.2f}억원 고침 · 뺌 {sum(v[1] for v in ex.values()):,}")
     return {"n": TTC[c][0], "cur": cur_, "end": end, "win": W, "step": step, "bk": [D1(st, i * step) for i in range(nb)], "tmin": tm, "cnt": len(items), "it": items, "ex": sorted(([k, v[0], v[1]] for k, v in ex.items()), key=lambda r: -r[2]), "cut": round(cut * fx(end) / 1e4)}
@@ -519,6 +568,9 @@ def status(s, L):
     return m
 
 
+AZ = []          # build() 가 채운다 — 아마존 SKU 의 제목·값(틱톡샵 장수 메우기에도 쓴다)
+
+
 def build():
     KB, L, F = kbph(), tables(), fxt()
     S, asof, ex, n, M, cnt = amazon(KB, L)
@@ -527,6 +579,15 @@ def build():
     val = lambda s: sum(x["u"][j] * px_at(x["px"], j) * fx[CC[ci][2]][j] / 1e8 for ci, x in s["c"].items() for j in range(23, 35))
     for s in S.values():
         s["v12"], s["m"] = val(s), status(s, L)
+
+    def won(s):              # 가장 많이 팔린 나라의 상자 값(원) — 장수를 제목에서 못 읽을 때만 쓴다
+        ci, x = max(s["c"].items(), key=lambda z: (sum(z[1]["u"][23:]), sum(z[1]["u"])))
+        return px_at(x["px"], 34) * fx[CC[ci][2]][34]
+    g = lambda s: L[s["ln"]]["id"] if s["ln"] >= 0 else "b:" + s["k"]
+    AZ[:] = [{"id": s["a"], "ty": s["ty"], "titles": [s["t"][c[0]] for c in CC if c[0] in s["t"]], "won": won(s), "grp": g(s), "alt": "b:" + s["k"], "w": s["v12"]} for s in S.values()]
+    R = patch_pack.fill(AZ)
+    for s in S.values():
+        s["n"], s["nh"] = R[s["a"]]
     return KB, L, F, S, asof, ex, n, M, cnt, fx
 
 
@@ -562,6 +623,17 @@ def main():
             x[3] = min(x[3], b)
         for k, v in sorted(g.items(), key=lambda x: -x[1][0])[:80]:
             print(f"{v[0]:7.1f}억 {['확정', '공급사', '유력', '원산지만'][v[3]] if v[3] < 9 else '모름':5} {k[1]:4} {k[0]} · SKU {v[1]} · {v[2]}")
+        print("── 공장이 둘 이상인데 똑같이 나눈 제품(자료를 찾으면 splits.tsv 에)")
+        g = collections.Counter()
+        for s in S.values():
+            for ci, x in s["c"].items():
+                if share(s, L, CC[ci][0], M[34])[1] == 2:
+                    g[s["ln"]] += sum(x["u"][23:35]) * px_at(x["px"], 34) * fx[CC[ci][2]][34] / 1e8
+        for i, v in g.most_common(20):
+            print(f"{v:7.1f}억 {L[i]['id']:9} {L[i]['n']}")
+        print("── 한 상자 장수를 짐작한 상품(상품 페이지에서 확인되면 packs.tsv 에)")
+        for s in sorted((s for s in S.values() if s["nh"] == 2), key=lambda s: -s["v12"])[:25]:
+            print(f"{s['v12']:7.1f}억 {s['a']} {s['ty']:4} ≈{s['n']:g} · {s['ti'][:90]}")
         return
     tk = [t[0] for t in TYPES]
     mk, mi = [], {}
@@ -571,9 +643,10 @@ def main():
             mi[x] = len(mk)
             mk.append([x, CODE.get(x, "비상장" if re.search("[가-힣]", x) else "중국")])
         return mi[x]
-    lines = [[l["n"], [[M_(e[0]), e[1], e[2], e[3], e[4]] for e in l["ev"]]] for l in L]
+    num = lambda v: int(v) if v == int(v) else v
+    lines = [[l["n"], [[M_(e[0]), e[1], e[2], e[3], e[4]] for e in l["ev"]], [[r[0], r[1], [[M_(m), v] for m, v in r[2]], r[3], r[4], r[5], r[6]] for r in l["sp"]]] for l in L]
     brands, bi, skus = [], {}, []
-    rest = {c[0]: {k: [[0] * 36, [0] * 36, 0, [0, 0, 0]] for k in tk} for c in CC}
+    rest = {c[0]: {k: [[0] * 36, [0] * 36, 0, [0, 0, 0], [0] * 36, [0, 0, 0]] for k in tk} for c in CC}
     for s in sorted(S.values(), key=lambda s: -s["v12"]):
         big = {ci: x for ci, x in s["c"].items() if s["m"] or max(x["mf"]) >= CC[ci][5] or sum(x["u"][-24:]) >= CC[ci][5] * 3}
         for ci, x in s["c"].items():
@@ -583,8 +656,10 @@ def main():
                 for j in range(36):
                     q[0][j] += x["u"][j]
                     q[1][j] += x["u"][j] * px_at(x["px"], j)
+                    q[4][j] += x["u"][j] * s["n"]
                 for j in range(3):
                     q[3][j] += x["r"][j]
+                    q[5][j] += x["r"][j] * s["n"]
         if not big:
             continue
         if s["k"] not in bi or not s["k"]:
@@ -592,9 +667,9 @@ def main():
             brands.append(list(bname(s["k"], s["b"], KB)))
         rd = lambda p: [round(v) if v >= 1000 else round(v, 2) for v in p]
         skus.append([s["a"], bi[s["k"]], tk.index(s["ty"]), s["ln"], s["ti"][:92], [[M_(f), ci] for f, ci in s["am"]],
-                     [[ci, ",".join(str(v) if v else "" for v in x["u"]), rd(x["px"]), x["r"], x["rv"], x["rt"], x["fb"]] for ci, x in sorted(big.items())]])
+                     [[ci, ",".join(str(v) if v else "" for v in x["u"]), rd(x["px"]), x["r"], x["rv"], x["rt"], x["fb"]] for ci, x in sorted(big.items())], num(s["n"]), s["nh"]])
     o = {"asOf": asof, "months": M, "types": TYPES, "c": [[c[0], c[1], c[2], c[3]] for c in CC], "fx": fx, "mk": mk, "how": HOW, "lines": lines, "brands": brands, "skus": skus,
-         "rest": {c: {k: [[round(x) for x in v[0]], [round(x) for x in v[1]], v[2], v[3]] for k, v in q.items()} for c, q in rest.items() if c in asof}, "n": n, "cnt": cnt,
+         "rest": {c: {k: [[round(x) for x in v[0]], [round(x) for x in v[1]], v[2], v[3], [round(x) for x in v[4]], [round(x) for x in v[5]]] for k, v in q.items()} for c, q in rest.items() if c in asof}, "why": WHY, "filed": [[M_(f[0]), tk.index(f[1]), f[2], f[3], f[4]] for f in filed() if f[1] in tk], **{k: [[M_(f[0]), f[3], f[4]] for f in filed() if f[1] == k] for k in ("rev", "ytd", "note")}, "n": n, "cnt": cnt,
          "ex": sorted(([k, v[0], v[1]] for k, v in ex.items()), key=lambda x: -x[2])}
     print(f"아마존 {len(S):,} ASIN({n:,}줄) · 실음 {len(skus):,} · 12개월 {tot:,.0f}억원 · 나라 {cnt}")
     # 검산 — 추정 ÷ 배지 아랫값(1.8배 넘으면 원인을 볼 것)
@@ -615,7 +690,7 @@ def main():
             new = [f for f, _ in s["am"] if f not in [e[0] for e in L[s["ln"]]["ev"]]]
             if new:
                 print(f"[제조사 확인] {s['a']} {L[s['ln']]['n']} — 아마존 칸에 {new} (표엔 {sorted({e[0] for e in L[s['ln']]['ev']})})")
-    T = {c: tt_block(c, KB, L, F, S) for c in TTC if os.path.exists(TF(c))}
+    T = {c: tt_block(c, KB, L, F, S, AZ) for c in TTC if os.path.exists(TF(c))}
     if T:
         o["tt"] = T
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
