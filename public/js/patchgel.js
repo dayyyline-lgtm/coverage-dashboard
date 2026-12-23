@@ -104,7 +104,10 @@ function renderCosPatch(){
       <b>뺀 것</b> — 여드름패치 · 코패치 · 마이크로니들 · 주름·목·입술 패치 · 천 시트마스크 · 튜브에 든 떼어 내는 마스크(메디큐브 랩핑 등) · 수면안대·실리콘. 목 패치는 겔 제품도 있지만 뺐다.<br>
       <b>판매량</b> — 아마존 '지난 달 N+ 구매' 배지를 판매 순위로 구간 안에서 보정했다(국면 지도와 같은 식). 10만+ 는 위가 막혀 10만으로 센다 → 메디큐브·바이오던스는 실제보다 작다. 판매액 = 판매량 × 그달 가격 × 그달 평균 환율. 최근 30일 증감은 배지 아랫값을 같은 날짜끼리 견준다(진행 중인 달 막대는 오늘까지 30일치). 거의 안 팔리는 상품 ${Object.values(D.rest).reduce((t,q)=>t+Object.values(q).reduce((a,x)=>a+x[2],0),0).toLocaleString("ko-KR")}건은 합계에만 들어 있다.</p></div></details></div>`;
   const labs=i=>`${M[i].slice(2,4)}.${M[i].slice(5)}`, full=i=>`${M[i].slice(0,4)}년 ${+M[i].slice(5)}월`, run=(f,k)=>{ try{ f(); }catch(e){ console.error("겔마스크류 "+k,e); } }, el=i=>document.getElementById(i);
-  run(()=>cosYoYBars(el("cpgA"),{months:M, u:tot, partial:M[L], asOf, partYoY:r2>0?r0/r2-1:null, partLab:`${+M[L].slice(5)}월 막대 = 오늘까지 30일(${d30}~${dT}) · % 는 작년 같은 30일과 비교`, ...(cpgU==="u"?{}:{fmt:F, vlab:"판매액"})}),"3개년");
+  // 6·7월은 합쳐 읽는다 — 프라임데이가 25년 7월 → 26년 6월로 옮겼고, 25년 6월 바이오던스 4매입 셋의 배지가 10만+ → 1천으로 꺼졌다(16매입은 절반만 빠졌다 = 품절로 보인다 · 국면 지도·회사 채널 모델도 같은 모양)
+  const j5=M.indexOf("2025-06"), jp=j5>=0&&j5+13<L&&M[L].slice(0,4)==="2026"&&RS.includes("us")?tot[j5]+tot[j5+1]:0,
+    jun=jp>0?`<br>6~7월을 합치면 ${cpgPc(tot[j5+12]+tot[j5+13],jp,0)} — 프라임데이가 25년 7월 → 26년 6월로 옮겼다${A.some(x=>x.s.a==="B0B2RM68G2")?" · 25년 6월은 바이오던스 4매입이 품절로 보인다":""}`:"";
+  run(()=>cosYoYBars(el("cpgA"),{months:M, u:tot, partial:M[L], asOf, partYoY:r2>0?r0/r2-1:null, partLab:`${+M[L].slice(5)}월 막대 = 오늘까지 30일(${d30}~${dT}) · % 는 작년 같은 30일과 비교${jun}`, ...(cpgU==="u"?{}:{fmt:F, vlab:"판매액"})}),"3개년");
   run(()=>{ const W=nar?7:13, ix=Array.from({length:W},(_,i)=>n-W+i), at=y=>ix.map(j=>y[j]); let G, un=null;
     if(cpgG==="mk"){ const g=grp(A,x=>x.s.bk); G=g.filter(q=>q.a[0].s.lv<3); un=g.filter(q=>q.a[0].s.lv>=3); }
     else if(cpgG==="cc") G=rows.map(q=>({k:D.c[q.i][1],y:M.map((_,j)=>q.all.reduce((t,x)=>t+x.y[j],0))}));

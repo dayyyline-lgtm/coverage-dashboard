@@ -299,6 +299,23 @@ def fxt():
     return F
 
 
+def launch(R):
+    """새 옵션이 첫 달에 형제 옵션의 배지(같은 값)나 10만+ 를 달았다가 다음 달부터 4분의 1 밑으로 꺼진 것 → 그 달은 다음 달 값으로.
+    2026-12-23 메디큐브 NAD EGF 겔마스크 26.07 이 100,000 → 26.08 8,000 (같은 달 형제 PDRN 4만의 순위 보정값은 구간 맨 아래 = 부모가 더 팔린 달이 아니었다)"""
+    par, out = collections.defaultdict(list), {}
+    for r in R:
+        par[r["par"] or r["a"]].append(r)
+    for r in R:
+        mf = d36(r["mf"])
+        i = next((j for j, x in enumerate(mf) if x), None)
+        if not i or i > 33 or mf[i] < 2000 or mf[i] < 4 * max(mf[i + 1], mf[i + 2], 1):
+            continue
+        sib = [d36(x["mf"])[i] for x in par[r["par"] or r["a"]] if x is not r]
+        if sib and (mf[i] in sib or mf[i] >= CAP):
+            out[r["a"]] = i
+    return out
+
+
 def amazon(KB, L):
     """나라별 덤프 → SKU(ASIN) 하나에 나라 칸 여러 개"""
     S, asof, ex, n, M0, cnt = {}, {}, collections.defaultdict(lambda: [0, 0]), 0, None, {}
@@ -314,7 +331,7 @@ def amazon(KB, L):
         M0 = M0 or M
         if M != M0:
             raise SystemExit(f"{c}: 36개월 구간이 미국과 다르다({M[0]} ≠ {M0[0]}) — 같은 달에 받은 덤프로 맞출 것")
-        cnt[c] = 0
+        cnt[c], LX = 0, launch(R)
         for r in R:
             ty = TY[r["a"]]
             bs = [int(v or 0) for v in r["bs"].split(",")]
@@ -326,6 +343,10 @@ def amazon(KB, L):
             n += 1
             mf = d36(r["mf"])
             u = [CAP if f >= CAP else v for v, f in zip(d36(r["m"]), mf)]
+            if r["a"] in LX:
+                j = LX[r["a"]]
+                print(f"[첫 달 배지] {c} {r['a']} {M[j]} {mf[j]:,} → {mf[j + 1]:,} · {r['t'][:60]}")
+                u[j], mf[j] = u[j + 1], mf[j + 1]
             px = [int(v or 0) / (1 if cur == "JPY" else 100) for v in r["px"].split(",")]
             s = S.setdefault(r["a"], {"a": r["a"], "b": r["b"], "t": {}, "ty": ty, "c": {}, "am": []})
             s["b"] = s["b"] if len(nm(s["b"])) > 1 else r["b"]
