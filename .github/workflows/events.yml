@@ -115,7 +115,7 @@ jobs:
       # ⚠ 네이버 데이터랩 전일치는 KST 10시경에 열린다 — 여기선 그제까지, 어제치는 refresh.yml 10시 회차가 붙인다.
       - name: 트렌드 전체 갱신 (네이버·구글·얀덱스)
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 32   # 2026-12-23 1,135초(그룹 37개 · 구글 간격 때문에 줄일 수 없다) — 20분이면 곧 잘린다
         env:
           NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
           NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
@@ -413,11 +413,7 @@ jobs:
         timeout-minutes: 6
         run: python runstep.py "스토어 순위" fetch_storerank.py
 
-      # 게임비트 쌀먹 거래대금 — 하루 ~130요청, 회당 ~5분.
-      - name: 게임비트 거래대금 수집
-        continue-on-error: true
-        timeout-minutes: 9
-        run: python runstep.py "게임비트" fetch_gamebit.py
+      # 게임비트 쌀먹 거래대금은 2026-12-23 에 멈췄다 — 사이트가 시세를 암호화하고 자동 수집을 막았다(403). 우회하지 않는다.
 
       # 채용 공고(사람인) — 40종목 × 1~2요청, 회당 ~5분. 회사명 정확일치.
       - name: 채용 공고 수집

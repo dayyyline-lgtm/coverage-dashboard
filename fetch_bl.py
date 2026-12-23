@@ -189,7 +189,7 @@ def main():
 
     if not got and fails and all("403" in f for f in fails) and old.get("asOf"):
         age = (now - datetime.datetime.strptime(old["asOf"][:16], "%Y-%m-%d %H:%M").replace(tzinfo=KST)).total_seconds() / 3600
-        if age < 72:
+        if age < 24 * 45:
             print(f"[B/L] 러너 IP 403 — 크롬 경로 블록이 {age:.0f}시간 전 것이라 그대로 둔다"); return
     if not got and (blocked or fails):
         note_health("B/L 선적", ("조회 한도(빈 화면)" if blocked else "") + (" · " + "; ".join(fails[:3]) if fails else ""))

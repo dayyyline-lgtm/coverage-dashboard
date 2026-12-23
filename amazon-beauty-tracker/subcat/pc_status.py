@@ -67,7 +67,8 @@ def main():
             line += f" · 로봇 확인 {p['blocks']}"
         if hours_since(at, now) > PROG_H and not p.get("until"):
             bad.append(f"AMZSUB PC 수집이 {hours_since(at, now):.0f}시간째 안 돎 — PC 의 KrCollect 작업 확인")
-        if p.get("rc") not in (0, None):
+        # rc 10 = 한 바퀴를 막 끝냄(정상) · 3 = 로봇 확인으로 쉬는 중(정상 · 다시 돌리지 않는다) · 1 = 오류
+        if p.get("rc") not in (0, 3, 10, None):
             bad.append(f"AMZSUB PC 수집 rc={p.get('rc')} · {p.get('why', '')[:80]}")
     else:
         bad.append("pc_progress.json 이 없음")

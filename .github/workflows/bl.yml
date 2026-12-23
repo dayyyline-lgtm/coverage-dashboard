@@ -6,8 +6,7 @@
 name: bl
 
 on:
-  schedule:
-    - cron: "40 22 * * *"           # UTC 22:40 = KST 07:40 (아침 수집·레터와 안 겹치게)
+  # 2026-12-23 정기 회차를 껐다 — 러너 IP 는 12/4 부터 403 이고, 사이트가 "긁어 가지 말라 · IP 당 25장 뒤 로그인" 을 띄운다. 손으로만.
   workflow_dispatch:
 
 permissions:

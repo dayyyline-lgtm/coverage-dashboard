@@ -159,7 +159,16 @@ def wci_from_html(html):
                 return _num(x.group(1))
         return None
 
-    row = [d, _num(comp.group(1)) if comp else None, lane("Rotterdam"), lane("Genoa")]
+    ro, ge = lane("Rotterdam"), lane("Genoa")
+    # 'Shanghai to Rotterdam and Shanghai to Genoa increased 15% to $4,869 and $6,670 per 40ft …, respectively' — 두 노선을 한 문장에.
+    # 2026-12-17 에 이 꼴을 못 읽어 제노바에 로테르담 값이 들어갔다.
+    two = re.search(r"to (Rotterdam|Genoa) and (?:(?:from )?Shanghai (?:to|–|-) )?(Rotterdam|Genoa)(?:(?!\.\s|•)[^$]){0,90}?\$([\d,]{4,6}) and (?:[^$.]{0,40}?)\$([\d,]{4,6})", body)
+    if two and two.group(1) != two.group(2):
+        v = {two.group(1): _num(two.group(3)), two.group(2): _num(two.group(4))}
+        ro, ge = v["Rotterdam"], v["Genoa"]
+    elif ro is not None and ro == ge:
+        ge = None                       # 두 노선이 똑같은 값이면 한쪽을 잘못 읽은 것 — 비워 둔다
+    row = [d, _num(comp.group(1)) if comp else None, ro, ge]
     for v in row[1:]:
         if v is not None and not (500 <= v <= 25000):
             raise RuntimeError(f"WCI 값 범위 밖 {row}")
@@ -173,6 +182,22 @@ def merge_wci(old_h, row):
     cur = by.get(row[0], [row[0], None, None, None])
     by[row[0]] = [row[0]] + [n if n is not None else o for n, o in zip(row[1:], cur[1:])]
     return [by[k] for k in sorted(by)]
+
+
+KCCI = "https://www.forwarder.kr/freight/index/kcci"   # 공개 페이지(robots 허용) · 종합지수만 · 회차당 1요청
+
+
+def kcci_from_html(html):
+    """KCCI 종합지수 한 줄 [기준일, 값, None, None] — 북유럽·지중해는 이 페이지에 없다(기사로 손 입력)."""
+    t = re.sub(r"<script.*?</script>|<style.*?</style>", " ", html, flags=re.S)
+    t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))
+    m = re.search(r"KCCI K-컨테이너 종합 운임지수 ([\d,]+) .{0,40}?(\d{4}-\d\d-\d\d) 기준", t)
+    if not m:
+        raise RuntimeError("KCCI 종합지수를 못 찾음(페이지 구조 바뀜)")
+    v = int(m.group(1).replace(",", ""))
+    if not 300 < v < 20000:
+        raise RuntimeError(f"KCCI 값이 이상하다 {v}")
+    return [m.group(2), v, None, None]
 
 
 # ── 블록 ──────────────────────────────────────────────────────────────────
@@ -224,6 +249,18 @@ def main():
 
     # 손으로 넣는 값
     out["man"] = json.load(open("freight/manual.json", encoding="utf-8"))
+    # ③ KCCI 종합지수(2026-12-23~ 자동) — 손 입력(노선별 포함)이 이기고, 없는 주만 자동 값으로 잇는다
+    weeks = {r[0]: r for r in (((old.get("man") or {}).get("kcci") or {}).get("w") or [])}
+    if not xlsx:
+        try:
+            row = kcci_from_html(get(KCCI, timeout=30).decode("utf-8", "replace"))
+            weeks.setdefault(row[0], row)
+            print(f"[FREIGHT] KCCI {row[:2]}")
+        except Exception as e:
+            bad.append(f"KCCI {type(e).__name__}: {e}")
+            print(f"[FREIGHT] KCCI 실패 {e}")
+    weeks.update({r[0]: r for r in out["man"]["kcci"]["w"]})
+    out["man"]["kcci"]["w"] = [weeks[k] for k in sorted(weeks)]
     out.pop("asOf", None)
     note_health("유럽 운송비", "; ".join(bad) if bad else None)
     if m and json.dumps({k: v for k, v in old.items() if k != "asOf"}, sort_keys=True) == json.dumps(out, sort_keys=True):

@@ -11,6 +11,7 @@ import csv
 import datetime as dt
 import io
 import sys
+import time
 import urllib.request
 from pathlib import Path
 
@@ -26,8 +27,14 @@ API = "https://data-api.ecb.europa.eu/service/data/EXR/{f}.{c}.EUR.SP00.A?startP
 
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "coverage-dashboard/kbeauty fx", "Accept": "text/csv"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return r.read().decode("utf-8")
+    for k in range(3):                                      # ECB 가 가끔 읽다가 끊긴다(2026-12-23 05시 timed out) — 세 번까지
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return r.read().decode("utf-8")
+        except OSError:                                     # URLError · 시간 초과 · 연결 끊김
+            if k == 2:
+                raise
+            time.sleep(5 * (k + 1))
 
 
 def series(freq, start):
