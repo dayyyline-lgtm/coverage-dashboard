@@ -263,7 +263,7 @@ const STALE_H = {LIVE:30, NEWS:30, TRADE:960, AMAZON:168, KMJAMZ:120, AMZSUB:96,
    화면 맨 위(시세 스트립 아래)에 '지연된 것만' 칩으로 띄우고, 전체는 펼쳐서 본다. */
 const FRESH_LIMITS = [
   ["LIVE","시세·컨센",30],["NEWS","종목 뉴스",30],["TREND","검색 트렌드",200],["TRADE","수출입(관세청)",960],
-  ["C2MODEL","컴투스 모델",960],["DWMODEL","대원미디어 모델",3120],["ISM","종목별 분기 손익(DART)",3120],["CASINO","카지노 월간 실적",960],["GRANK","게임 매출순위(gamerscroll)",48],["ECOS","소매판매 지수(ECOS)",1080],["SHOPINS","네이버 쇼핑인사이트",216],["KOSIS","통계청 온라인쇼핑 거래액",1080],["SEOULSALES","서울 상권 카드 추정매출",3120],["RETAIL","산업부 유통업체 매출동향(크롬 예약)",1080],["STEAMM","Steam 월별 동접",960],["TOURS","K-pop 투어",720],["ISMSRCH","네이버 월별 검색(손익 모델)",960],["ISMKP","Keepa 지누스(손익 모델)",1080],["KGMODEL","카카오게임즈 모델",3120],["DYMODEL","디어유 모델(+버블 앱 순위)",96],["AMAZON","아마존 트래커(환산 재료)",168],["CIRCLE","써클차트 앨범",216],["SPOTIFY","Spotify",48],
+  ["C2MODEL","컴투스 모델",960],["DWMODEL","대원미디어 모델",3120],["ISM","종목별 분기 손익(DART)",3120],["CASINO","카지노 월간 실적",960],["GRANK","게임 매출순위(gamerscroll)",48],["ECOS","소매판매 지수(ECOS)",1080],["KOSIS","통계청 온라인쇼핑 거래액",1080],["SEOULSALES","서울 상권 카드 추정매출",3120],["RETAIL","산업부 유통업체 매출동향(크롬 예약)",1080],["STEAMM","Steam 월별 동접",960],["TOURS","K-pop 투어",720],["ISMSRCH","네이버 월별 검색(손익 모델)",960],["ISMKP","Keepa 지누스(손익 모델)",1080],["KGMODEL","카카오게임즈 모델",3120],["DYMODEL","디어유 모델(+버블 앱 순위)",96],["AMAZON","아마존 트래커(환산 재료)",168],["CIRCLE","써클차트 앨범",216],["SPOTIFY","Spotify",48],
   ["STEAM","Steam 동접",48],["TOURISM","방한 관광객",840],["SHOP","해외 쇼핑",240],["CHZZK","치지직",30],
   ["SOOP","SOOP",30],["TOPTOON","탑툰챗",30],["AICHAT","AI챗 앱순위",30],["GAMEMONEY","게임머니",30],
   ["DCGALL","디시 글수",30],["APPRANK","앱 매출순위",30],["STORERANK","스토어 순위",30],
@@ -3119,10 +3119,9 @@ const DEPT_IR={q:["24.3Q","24.4Q","25.1Q","25.2Q","25.3Q","25.4Q","26.1Q","26.2Q
     ["온라인쇼핑 거래액 · 화장품", [/^화장품/], bySub("화장품").concat(["파마리서치"])],
     ["온라인쇼핑 거래액 · 음식료", [/^음.?식료품/, /^농축수산물/], bySub("음식료").filter(n=>n!=="KT&G")],
     ["온라인쇼핑 거래액 · 패션", [/^의복/, /^신발/, /^가방/, /^패션용품/], ["신세계","롯데쇼핑","현대백화점"]],
-    ["온라인쇼핑 거래액 · 전체", [/^(합계|계|총계)$/, /^음식서비스/, /^e쿠폰/], bySub("유통")],
+    ["온라인쇼핑 거래액 · 전체", [/^(합계|계|총계)$/, /^음식서비스/, /^(e|이)쿠폰/], bySub("유통")],
     ["온라인쇼핑 거래액 · 여행·레저", [/^여행/, /^문화및레저/], bySub("레져")],
     ["온라인쇼핑 거래액 · 아동·유아용품", [/^아동/], ["SAMG엔터"]],
-    ["온라인쇼핑 거래액 · 음반·비디오·악기", [/^음반/], ["하이브","JYP Ent.","에스엠","와이지엔터"]],
   ];
   const ek=v=>v==null||isNaN(v)?"—":Math.abs(v)>=1e4?`${+(v/1e4).toFixed(2)}조`:`${Math.round(v).toLocaleString("ko-KR")}억`;
   const pct=(a,b)=>(a!=null&&b>0)?((a/b-1)*100):null, sg=v=>v==null?"—":`${v>=0?"+":""}${v.toFixed(1)}%`;
@@ -7452,7 +7451,7 @@ function trendCardStats(gname, stock){
     const tot=(V.months||[]).map((_,j)=>ser0.reduce((a,s)=>a+((s||[])[j]||0),0)).slice(-N);
     const last=lastNN(tot), prev=tot.length>1?tot[tot.length-2]:null;
     return {freq, k:1, rows:[{label:"합계", ser:tot}], lead:{label:"합계"}, valTxt:V.fmt?V.fmt(last):nAbbr(last),
-            chg:(prev>0&&last!=null)?(last/prev-1)*100:null, dRank:null};
+            chg:(prev>0&&last!=null)?(last/prev-1)*100:null, chgLab:freq==="date"?"전일":freq==="week"?"전주":"전월", dRank:null};
   }
   const rows=ser0.map((s,i)=>{ const full=k>1?smoothSeries(s,k):s; const cut=(full||[]).slice(-N);
     const raw=(V.rawSer&&V.rawSer[i])?V.rawSer[i].slice(-N):null;

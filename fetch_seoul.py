@@ -7,34 +7,82 @@
   · 서울 '상권' 안 매출만이다(상권 밖 가게는 없다) — 서울 전체 매출이 아니라 같은 표본의 추이로 읽을 것.
 업종마다 분기 합계 · 관광특구 합계 · 여성 매출 · 20대 매출을 쌓는다. 화면은 app.js injectSeoulTrends(작년 같은 분기와 비교).
 
-키: 서울 열린데이터광장 인증키(무료) → GitHub 시크릿 SEOUL_API_KEY. 없으면 건너뛴다.
-분기 자료는 다음 분기 셋째 달쯤 올라온다(2026-09-11 에 2Q26). 이미 있는 분기는 다시 안 받는다 — 회차마다 '다음 분기가 생겼나' 1요청.
+키가 필요 없다(2026-12-23 사용자 "제대로 돌아가게") — 열린데이터광장 화면의 '내려받기'가 쓰는 공개 주소 두 개를 쓴다. 전에는 인증키를 기다리느라 내내 비어 있었다.
+  ① 연도 파일 zip(2021~) = datafile.seoul.go.kr/bigfile/iot/inf/nio_download.do  (첫 회차 · 빠진 옛 분기 채울 때만)
+  ② Sheet CSV(작년 1분기~지금까지 · 약 59MB · 16초) = …/bigfile/iot/sheet/csv/download.do  (새 분기가 나왔을 만할 때만)
+분기 자료는 다음 분기 셋째 달쯤 올라온다(2026-09-11 에 2Q26) → 분기가 끝나고 65일이 지났는데 아직 없으면 하루 한 번 받아 본다.
 
-python fetch_seoul.py
+python fetch_seoul.py            # 새 분기가 나올 때가 됐으면 받는다
+python fetch_seoul.py --force    # 바로 받기
 """
-import datetime, json, os, re, time, urllib.request
+import csv, datetime, io, json, re, sys, tempfile, urllib.parse, urllib.request, zipfile
 
-from collector_health import note_health
+from collector_health import note_health, ua
 
 KST = datetime.timezone(datetime.timedelta(hours=9))
 HTML = "public/index.html"
-KEY = os.environ.get("SEOUL_API_KEY", "")
-SVC = "VwsmTrdarSelngQq"
+BASE = "https://datafile.seoul.go.kr/bigfile/iot/"
+PAGE = "https://data.seoul.go.kr/dataList/OA-15572/S/1/datasetView.do"
+ZIPS = {"2021": "47", "2022": "48", "2023": "49", "2024": "50", "2025": "51"}      # 연도 파일 번호(화면 downloadFile)
 FIRST = "20211"
-PAGE = 1000
-MAX_Q_PER_RUN = 6          # 첫 회차 백필은 여러 날에 나눈다(Actions 스텝 시간 보호)
+LAG_DAYS = 65
+MIN_ROWS = 15000           # 분기마다 2.1만 행 안팎 — 이보다 적으면 덜 올라온 것이라 버린다
 
 
-def _get(a, b, q):
-    u = f"http://openapi.seoul.go.kr:8088/{KEY}/json/{SVC}/{a}/{b}/{q}"
-    d = json.loads(urllib.request.urlopen(u, timeout=60).read().decode("utf-8", "replace"))
-    v = d.get(SVC) or {}
-    code = (v.get("RESULT") or d.get("RESULT") or {}).get("CODE", "")
-    if code == "INFO-200":           # 해당하는 데이터가 없습니다
-        return 0, []
-    if code and code != "INFO-000":
-        raise RuntimeError(f"{code} {(v.get('RESULT') or d.get('RESULT') or {}).get('MESSAGE')}")
-    return int(v.get("list_total_count") or 0), v.get("row") or []
+def _post(path, form):
+    req = urllib.request.Request(BASE + path, data=urllib.parse.urlencode(form).encode(), headers=ua(referer=PAGE, doc=True))
+    f = tempfile.TemporaryFile()
+    with urllib.request.urlopen(req, timeout=90) as r:
+        while True:
+            b = r.read(1 << 20)
+            if not b:
+                break
+            f.write(b)
+    f.seek(0)
+    return f
+
+
+def reduce_rows(fh):
+    """CSV(cp949) → {분기: {업종: [매출 억, 건수, 관광특구 억, 여성 억, 20대 억]}} · 행 수"""
+    rd = csv.reader(io.TextIOWrapper(fh, encoding="cp949", errors="replace", newline=""))
+    head = next(rd)
+    ix = {}
+    for key, want in (("q", "기준_년분기_코드"), ("se", "상권_구분_코드"), ("nm", "서비스_업종_코드_명"), ("amt", "당월_매출_금액"),
+                      ("cnt", "당월_매출_건수"), ("f", "여성_매출_금액"), ("a20", "연령대_20_매출_금액")):
+        if want not in head:
+            raise RuntimeError(f"칸 이름이 바뀜: {want} 없음")
+        ix[key] = head.index(want)
+    fl = lambda x: float(x or 0)
+    agg, n = {}, {}
+    for r in rd:
+        if len(r) < len(head):
+            continue
+        q, nm = r[ix["q"]], r[ix["nm"]].strip()
+        if not nm:
+            continue
+        n[q] = n.get(q, 0) + 1
+        g = agg.setdefault(q, {}).setdefault(nm, [0.0] * 5)
+        amt = fl(r[ix["amt"]])
+        g[0] += amt; g[1] += fl(r[ix["cnt"]])
+        if r[ix["se"]] == "U":
+            g[2] += amt
+        g[3] += fl(r[ix["f"]]); g[4] += fl(r[ix["a20"]])
+    out = {q: {k: [round(v[0] / 1e8, 1), round(v[1]), round(v[2] / 1e8, 1), round(v[3] / 1e8, 1), round(v[4] / 1e8, 1)]
+               for k, v in d.items()} for q, d in agg.items() if n[q] >= MIN_ROWS}
+    return out, n
+
+
+def from_zip(year):
+    z = zipfile.ZipFile(_post("inf/nio_download.do?useCache=false", {"infId": "OA-15572", "seq": ZIPS[year], "infSeq": "3", "seqNo": ""}))
+    with z.open(z.infolist()[0]) as fh:
+        return reduce_rows(fh)
+
+
+def from_sheet():
+    # 값은 전부 화면의 폼이 보내는 기본값 그대로다(작년 1분기부터)
+    return reduce_rows(_post("sheet/csv/download.do", {
+        "srvType": "S", "infId": "OA-15572", "serviceKind": "1", "pageNo": "1", "gridTotalCnt": "", "ssUserId": "SAMPLE_VIEW",
+        "strWhere": " AND STDR_YYQU_CD > TO_CHAR(ADD_MONTHS(now(), -12), 'YYYY')", "strOrderby": "STDR_YYQU_CD DESC", "filterCol": "", "txtFilter": ""}))
 
 
 def quarters(first, last):
@@ -48,59 +96,36 @@ def quarters(first, last):
     return out
 
 
-def fetch_quarter(q):
-    total, rows = _get(1, PAGE, q)
-    if not total:
-        return None
-    for a in range(PAGE + 1, total + 1, PAGE):
-        time.sleep(0.25)
-        _, r = _get(a, min(a + PAGE - 1, total), q)
-        rows += r
-    agg = {}
-    for r in rows:
-        nm = (r.get("SVC_INDUTY_CD_NM") or "").strip()
-        if not nm:
-            continue
-        g = agg.setdefault(nm, [0.0, 0.0, 0.0, 0.0, 0.0])
-        amt = float(r.get("THSMON_SELNG_AMT") or 0)
-        g[0] += amt
-        g[1] += float(r.get("THSMON_SELNG_CO") or 0)
-        if r.get("TRDAR_SE_CD") == "U":
-            g[2] += amt
-        g[3] += float(r.get("FML_SELNG_AMT") or 0)
-        g[4] += float(r.get("AGRDE_20_SELNG_AMT") or 0)
-    # 원 → 억원(매출) · 건수는 그대로 · 소수 1자리
-    return {k: [round(v[0] / 1e8, 1), round(v[1]), round(v[2] / 1e8, 1), round(v[3] / 1e8, 1), round(v[4] / 1e8, 1)]
-            for k, v in agg.items()}, total, len(rows)
+def expected(today):
+    """끝난 지 65일이 지난 마지막 분기 — 이건 있어야 한다."""
+    d = today - datetime.timedelta(days=LAG_DAYS)
+    y, q = d.year, (d.month - 1) // 3          # d 가 든 분기의 바로 앞 분기
+    return f"{y}{q}" if q else f"{y - 1}4"
 
 
 def main():
-    if not KEY:
-        print("[서울 상권] SEOUL_API_KEY 없음 — 건너뜀(키를 넣기 전엔 알림도 안 보낸다)"); return
     now = datetime.datetime.now(KST)
     html = open(HTML, encoding="utf-8").read()
     m = re.search(r"^const SEOULSALES = (\{.*?\});$", html, re.M | re.S)
     old = json.loads(m.group(1)) if m else {}
     have = dict(old.get("q") or {})
-    cur = f"{now.year}{(now.month - 1) // 3 + 1}"
-    want = [q for q in quarters(FIRST, cur) if q not in have]
-    got, bad = 0, []
-    for q in want:
-        if got >= MAX_Q_PER_RUN:
-            print(f"[서울 상권] 이번 회차 {MAX_Q_PER_RUN}분기까지 — 나머지는 다음 회차"); break
+    exp, before = expected(now.date()), json.dumps(have, sort_keys=True)
+    miss = [q for q in quarters(FIRST, exp) if q not in have]
+    if not miss and "--force" not in sys.argv:
+        print(f"[서울 상권] {max(have)} 까지 있음 — 다음 분기 공개 전이라 생략"); note_health("서울 상권 추정매출", None); return
+    bad = []
+    jobs = [("zip " + y, lambda y=y: from_zip(y)) for y in ZIPS if any(q[:4] == y for q in miss)]
+    if "--force" in sys.argv or any(q[:4] not in ZIPS for q in miss):
+        jobs.append(("sheet", from_sheet))                      # 새 값이 이긴다(작년 분기 수정 반영)
+    for name, job in jobs:
         try:
-            r = fetch_quarter(q)
+            agg, n = job()
         except Exception as e:
-            bad.append(f"{q} {type(e).__name__}"); print(f"[서울 상권] {q} 실패: {str(e)[:150]}"); break
-        if r is None:
-            print(f"[서울 상권] {q} 아직 없음"); continue
-        agg, total, n = r
-        if n < total * 0.98:
-            bad.append(f"{q} 행 부족 {n}/{total}"); print(f"[서울 상권] {q} 행 부족 {n}/{total} — 버림"); continue
-        have[q] = agg; got += 1
-        print(f"[서울 상권] {q} {n:,}행 · 업종 {len(agg)} · 화장품 {agg.get('화장품', ['-'])[0]}억")
+            bad.append(f"{name} {type(e).__name__}: {str(e)[:80]}"); print(f"[서울 상권] {name} 실패: {str(e)[:150]}"); continue
+        have.update(agg)
+        print(f"[서울 상권] {name} · " + " · ".join(f"{q} {n[q]:,}행 화장품 {agg[q].get('화장품', ['-'])[0]}억" if q in agg else f"{q} 행 부족 {n[q]:,} 버림" for q in sorted(n)))
     note_health("서울 상권 추정매출", "; ".join(bad) if bad else None)
-    if not got:
+    if json.dumps(have, sort_keys=True) == before:
         print("[서울 상권] 새 분기 없음"); return
     out = {"asOf": now.strftime("%Y-%m-%d %H:%M KST"),
            "cols": ["매출(억원)", "건수", "관광특구 매출(억원)", "여성 매출(억원)", "20대 매출(억원)"],
