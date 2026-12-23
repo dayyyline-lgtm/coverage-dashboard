@@ -1,102 +1,149 @@
 #!/usr/bin/env python3
-"""패치·겔마스크 SKU 전체 → public/data/patchgel.json (2026-12-23 · 사용자 "패치류·겔마스크류 싹 정리해서 그 사업자들 SKU 전체의 동향을 추적")
+"""겔마스크류(아이패치 · 얼굴 겔마스크) SKU 전체 → public/data/patchgel.json
+(2026-12-23 · 사용자 "겔마스크 아닌 류들은 없애 · 지역도 다 넓혀서 · sku 하나하나 누가 만드는지 레퍼런스 다 확인해서 쌓아야")
 
-재료
-  data/patch/keepa-us.txt.gz  아마존 미국 — patch_keepa.js 덤프(__PK.text · 36개월을 매번 통째로 다시 받는다 → 파일 하나를 갈아 끼운다)
-  data/patch/tt-us.json.gz    틱톡샵 미국 — fastmoss_patch.js 덤프를 날짜로 이어 붙인 것(--tt 로 더한다)
+재료(data/patch/)
+  keepa-<나라>.txt.gz   아마존 8개국(us uk ca de fr it es jp) — patch_keepa.js 덤프(36개월을 매번 통째로 다시 받는다 → 파일을 갈아 끼운다)
+  tt-<나라>.json.gz     틱톡샵 — fastmoss_patch.js 덤프를 날짜로 이어 붙인 것(us gb de fr it es jp id vn th my ph sg mx)
+  lines.tsv             제품 줄 — 브랜드·제목 정규식으로 SKU 를 한 제품으로 묶는다(손으로 고친다)
+  makers.tsv            제품 줄 → 누가 만드나 + 근거 링크(손으로 고친다 · 한 줄 = 근거 하나)
+  oy_makers.tsv         올리브영 상품정보제공고시 '화장품제조업자'(2026-12-23 270개 · makers.tsv 의 근거 원본)
+  bpom_makers.tsv       인도네시아 식약청(BPOM) 등록 제조공장(2026-12-23 927건 · 근거 원본)
 쓰는 법
-  python3 kbeauty/patch.py                       블록 파일 다시 만들기
-  python3 kbeauty/patch.py --keepa <텍스트>      Keepa 덤프 갈아 끼우고 다시
-  python3 kbeauty/patch.py --tt <텍스트> [...]   틱톡샵 덤프 더하고 다시
-화면 = 화장품 트렌드 탭 '국면' 칸 맨 아래 #cosPatch(app.js renderCosPatch · 파일은 그 칸을 열 때만 받는다) — index.html 블록이 아니라 다른 수집과 충돌하지 않는다.
+  python3 kbeauty/patch.py                       다시 만들기
+  python3 kbeauty/patch.py --keepa <텍스트> [...]  Keepa 덤프 갈아 끼우고 다시(머리줄의 나라 번호로 파일을 고른다)
+  python3 kbeauty/patch.py --tt <텍스트> [...]   틱톡샵 덤프 더하고 다시(상품 번호 앞 'GB:' 로 나라를 가른다 · 없으면 미국)
+  python3 kbeauty/patch.py --todo                제조사를 모르는 제품을 판매액 큰 순으로 — 조사할 차례
+  python3 kbeauty/patch.py --due                 정기 회차가 부른다
+화면 = 화장품 트렌드 탭 '국면' 칸 맨 아래 #cosPatch(js/patchgel.js · 그 칸을 열 때만 받는다).
 
 판매량 = 그달 배지('지난 달 N+ 구매') 구간 안을 판매 순위로 보정한 값(국면 지도와 같은 식) · 10만+ 배지는 위가 막혀 10만으로 센다(하한 · CLAUDE.md Keepa 원칙 4).
+제조사 = 네 단계로 적는다. 확정(제조사 이름이 적힌 자료) · 통관(미국 수입 선하증권의 수출자 — 공급한 회사이고 공장은 다를 수 있다) · 유력 · 원산지만.
 """
-import collections, datetime as dt, gzip, json, os, re, sys
+import collections, csv, datetime as dt, gzip, json, os, re, sys, unicodedata
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 D = os.path.join(HERE, "data", "patch")
-KF, TF = os.path.join(D, "keepa-us.txt.gz"), os.path.join(D, "tt-us.json.gz")
 OUT = os.path.join(HERE, "..", "public", "data", "patchgel.json")
 CAP = 100000
+# 나라 — 키 · 이름 · 통화 · 아마존 주소 · Keepa 번호 · 싣는 문턱(월 판매 배지 최고)
+CC = [("us", "미국", "USD", "com", 1, 300), ("uk", "영국", "GBP", "co.uk", 2, 100), ("ca", "캐나다", "CAD", "ca", 6, 100), ("de", "독일", "EUR", "de", 3, 100),
+      ("fr", "프랑스", "EUR", "fr", 4, 100), ("it", "이탈리아", "EUR", "it", 8, 100), ("es", "스페인", "EUR", "es", 9, 100), ("jp", "일본", "JPY", "co.jp", 5, 100)]
+TTC = {"us": ("미국", "USD"), "gb": ("영국", "GBP"), "de": ("독일", "EUR"), "fr": ("프랑스", "EUR"), "it": ("이탈리아", "EUR"), "es": ("스페인", "EUR"), "jp": ("일본", "JPY"),
+       "id": ("인도네시아", "IDR"), "vn": ("베트남", "VND"), "th": ("태국", "THB"), "my": ("말레이시아", "MYR"), "ph": ("필리핀", "PHP"), "sg": ("싱가포르", "SGD"), "mx": ("멕시코", "MXN"), "br": ("브라질", "BRL")}
+VND = 1 / 26300          # 동은 ECB 에 없다 — 달러당 26,300 고정(kbeauty/phase.py 와 같게)
 
 
-def H(t):
-    h = 0
-    for c in t:
-        h = (h * 31 + ord(c)) % 1000000007
+def H(t):                    # 브라우저의 charCodeAt 와 같게 — 이모지는 두 칸(UTF-16)으로 센다
+    h, u = 0, t.encode("utf-16-le")
+    for i in range(0, len(u), 2):
+        h = (h * 31 + u[i] + 256 * u[i + 1]) % 1000000007
     return h
 
 
-# ── 분류 ─────────────────────────────────────────────────────────────
 def I(p):
     return re.compile(p, re.I)
 
 
-TYPES = [("eye", "아이패치"), ("face", "얼굴 겔마스크"), ("acne", "여드름패치"), ("local", "주름·목·입 패치"), ("micro", "마이크로니들"), ("nose", "코패치·코팩")]
+# ── 분류: 'eye' 아이패치 · 'face' 얼굴 겔마스크 · '-이유' 는 뺀다 ─────────────
+TYPES = [("eye", "아이패치"), ("face", "얼굴 겔마스크")]
 X = [
-    ("수면안대·온열·기기", I(r"sleep (eye )?mask|sleeping (eye )?mask(?!.*(gel|collagen|hydrogel))|blackout|blindfold|heated|steam|warm(ing)? eye|\bled\b|red light|(silk|satin).{0,25}(eye|sleep)|(eye|sleep) mask.{0,20}(silk|satin)|weighted|electric|massager|usb|reusable.{0,30}(cooling|gel bead|ice)|gel bead|ice pack|cooling (gel )?(eye|face) mask.{0,40}(reusable|ice|bead)|cold (compress|pack)|hot cold|microcurrent|cryo|ice roller|contact lens|eye wash|dry eye|compress")),
-    ("재사용 실리콘·벨트", I(r"silicone (eye|under|wrinkle|forehead|face|scar|patch|pad|anti)|reusable (silicone|under eye|eye (mask|patch|pad))|face (belt|strap|lift(ing)? (tape|strap|belt))|v.?line (belt|strap)|chin.?strap|scar (sheet|tape|patch|gel)|mouth tape|kinesi|bra\b")),
-    ("헤어·바디·속눈썹·의약", I(r"\bhair\b(?!.*removal)|foot (mask|patch|peel)|(?<!crow.s )(?<!crows )feet(?! line)|lash (extension|lift|pad)|eyelash (extension|gel)|lash curler|motion sickness|nicotine|weight|sleep patch|melatonin|vitamin patch|energy patch|detox|pain relie|heating|callus|corn |wart|bunion|bug bite|mosquito|tattoo|iron.on|embroider|sew.on|nipple|sticker sheet|lidocaine|menopause|hormone|glp|castor oil pack")),
-    ("필오프·클레이·세안", I(r"peel.?off (mask|face|facial|black)|clay|mud mask|rubber mask|modeling mask|jelly mask powder|powder|charcoal mask|bubble mask|wash.?off|cleanser|scrub|tool|vacuum|extractor|applicator|brush|headband|spatula")),
-    ("크림·세럼", I(r"\b(cream|serum|lotion|moisturizer|ampoule|essence|stick|roller|toner|oil|balm|sunscreen|capsules?|gummies|supplement|peptides? drink)\b")),
+    ("수면안대·온열·냉찜질·기기", I(r"sleep(ing)? (eye )?mask(?!.*(gel|collagen|hydrogel))|blackout|blindfold|heated|\bsteam\b|warm(ing)? eye|\bled\b|red light|(silk|satin).{0,25}(eye|sleep)|(eye|sleep) mask.{0,20}(silk|satin)|weighted|electric|massager|\busb\b|reusable.{0,30}(cooling|gel bead|ice)|gel bead|ice (pack|mask)|cooling (gel )?(eye|face) mask.{0,40}(reusable|ice|bead)|cold (compress|pack)|hot (&|and)? ?cold|microcurrent|ice roller|contact lens|eye wash|dry eye|compress(?!ed)|3d cooling|"
+                              r"schlafmaske|schlafbrille|wärm|dampf|kühlbrille|kühlmaske|heizung|chauffant|masque de sommeil|masque pour dormir|vapeur|bandeau|mascherina|per dormire|riscalda|vapore|antifaz|para dormir|térmic|frío|self.?(cooling|heating)|jade (eye|stone|mask)|stone eye|cooling face mask and cooling eye|gewichts|aromatherap|benda per occh|ambliop|\bplush\b|migraine|hand cream|睡眠|安眠|遮光|ホットアイ|蒸気|スチーム|シルク|温熱|あずき|めぐりズム|refrigerant|raffreddant|冷却ジェルマスク|アイスマスク|イラスト|仮装|cooling gel mask for|gel eye mask cold|beevines|beeves|bean bag|goggle")),
+    ("재사용 실리콘·벨트", I(r"silicone|silikon|silicona|reusable|wiederverwendbar|réutilisable|riutilizzabil|reutilizable|シリコン|\bdieux\b|face (belt|strap|lift(ing)? (tape|strap|belt))|v.?line (belt|strap|mask|band)|v shape|v-shape|chin.?strap|double chin|scar (sheet|tape|patch|gel)|mouth tape|kinesi|\bbra\b|lifting tape|nastro lifting|テープ|小顔ベルト")),
+    ("헤어·바디·속눈썹·의약", I(r"\bhair\b(?!.*removal)|foot (mask|patch|peel)|\bfoot\b|hand (mask|pack|patch)|\bgloves?\b|(eye ?shadow|make.?up|eyeliner) shield|lash (extension|lift|pad)|eyelash|lashes? (extension|pad)|wimpern|\bcils\b|ciglia|pestañas|まつ ?げ|まつエク|golf|sunscreen patch|lash curler|motion sickness|nicotine|weight loss|sleep patch|melatonin|vitamin patch|energy patch|detox patch|pain relie|callus|\bcorn\b|\bwarts?\b|bunion|bug bite|mosquito|tattoo|iron.on|embroider|sew.on|nipple|sticker sheet|lidocaine|menopause|hormone|\bglp|castor oil pack|adhesive eye patch|lazy eye|amblyop|occhio pigro|cartoon|pirate|piratas|cotton swab|wattestäb|\blobes?\b|glasses|brillen|lutein|blueberry sleep")),
+    ("여드름·점 패치", I(r"pimple|\bacne|\bzit|blemish|breakout|spot (patch|dot|treatment patch|cover)|hydrocolloid|hydrokolloid|hydrocolloïde|idrocolloid|hidrocoloide|starface|mighty patch|hydro.?star|whitehead|master patch|invisible patch|pickel|\bbouton|granos|espinill|brufoli|ニキビ|ニキピ|スポット|アクネ|ハイドロコロイド|ポイントパッチ|トラブルパッチ|cicaパッチ|spotpatch|dark spot.*patch|spot serum patch|cold sore|jerawat|mụn|สิว")),
+    ("마이크로니들", I(r"micro.?(needle|dart|point|structure|spear|cone|crystal|channel|nadel|aiguille|aguj|aghi)|microneedling|dissolv(ing|able).{0,20}(needle|patch|dart)|needle patch|spicule|spikul|ニードル|針")),
+    ("코팩·모공", I(r"pore (strip|cleans|patch)|nose (strip|patch|pore|mask)|blackhead|mitesser|points noirs|puntos negros|punti neri|鼻パック|鼻用|角栓|毛穴パック|毛穴すっきり|komedo|mụn đầu đen")),
+    ("주름·목·입술 패치", I(r"forehead|smile line|nasolabial|laugh line|frown|wrinkle (patch|pad|tape|remover patch)|face tape|facial (patch|tape)|11 line|elevens|\bneck\b|\bchin\b|\bchest\b|decollet|décollet|\bjaw|\bcheek|melting patch|anti.?wrinkle patch|anti.?falten.?(patch|pad|pflaster)|stirn|zornesfalte|\bhals\b|\bfront\b|\bcou\b|fronte|\bcollo\b|frente|entrecejo|cuello|escote|antiarrugas (frente|frownies)|parches antiarrugas|parches para arrugas|patch antirughe|cerotti antirughe|しわ|シワ|ほうれい|法令線|眉間|おでこ|首|デコルテ|リップ|唇|口元ほほ|ほほ用|"
+                          r"\blips?\b.{0,20}(mask|patch|gel|sheet)(?!.*eye)|lip (mask|patch)(?!.*eye)")),
 ]
-MASKW = I(r"mask|patch|pad\b|pads\b|strip|sheet|dots?\b|sticker|tape|microdart|needle|hydrocolloid|hydro.?star|gels\b")
-T = [
-    ("micro", I(r"micro.?(needle|dart|point|structure|spear|cone|crystal|channel)|microneedling|dissolv(ing|able).{0,20}(needle|patch|dart)|needle patch|spicule patch")),
-    ("acne", I(r"pimple|acne|zit|blemish|breakout|spot (patch|dot|treatment patch)|hydrocolloid|starface|mighty patch|hydro.?star|whitehead|spot cover|master patch|invisible patch")),
-    ("nose", I(r"pore (strip|cleans|patch)|nose (strip|patch|pore|mask)|blackhead")),
-    ("eye", I(r"under.?eye|eye (mask|patch).{0,12}(&|and|\+).{0,6}lip|lip mask.{0,8}(&|and|\+).{0,6}(eye|lip)|lip and eye")),
-    ("lip", I(r"\blips?\b.{0,20}(mask|patch|gel|sheet)|lip (mask|patch)")),
-    ("eye", I(r"under.?eye|\beyes?\b|eye (gel|patch|mask|pad)|dark circle|puffy|crow.?s? feet")),
-    ("local", I(r"forehead|smile line|nasolabial|laugh line|frown|wrinkle (patch|pad|tape)|face tape|facial (patch|tape)|11 line|elevens|neck|chin|chest|decollet|jaw|cheek|wrinkle.*(patch|pad)|(patch|pad).*wrinkle|frownies|melting patch|gel patch|dark spot.*patch|spot serum patch|facial patches|face patch")),
-    ("face", I(r"hydro.?gel|real deep|rejuvenating mask|gel (face )?mask|jelly (gel )?mask|collagen (over ?night|face|facial|deep|real deep|night|sheet|wrapping|gel|melting)?.{0,30}mask|overnight.{0,30}mask|bio.?cellulose|gel sheet|face mask|facial mask|sheet mask")),
-]
-GEL = I(r"hydro.?gel|rejuvenating mask|glow boosting mask|\bgel\b|jelly|bio.?collagen|melting|transparent|overnight collagen|collagen overnight|deep (collagen )?mask|collagen (over ?night|night|real deep|deep|wrapping)")
+EYE = I(r"under.?eye|\beyes?\b|eye (gel|patch|mask|pad)|dark circle|puffy|crow.?s? feet|augen|yeux|cernes|oculaire|occhi|occhiaie|\bojos\b|ojeras|ocular|アイ(パッチ|マスク|シート|ゲル|ジェル|ケア|パック|アンプル|ゾーン)|目元|目もと|目の下|目尻|クマ|masker mata|\bmata\b|mặt nạ mắt|\bmắt\b|ใต้ตา|รอบดวงตา|มาส์กตา|แผ่นตา|olhos|olheiras")
+EYEFORM = I(r"patch|mask|pad\b|pads\b|padz|strip|sheet|\bgels\b|film|jelly|jellies|maske|pflaster|masque|coussinet|maschera|cerott|cuscinett|dischett|parche|mascarilla|máscara|almohadill|パッチ|マスク|シート|パック|フィルム|stickers?\b|collagen eye|eye collagen|\bpairs?\b|pcs\b|pezzi|piezas|pièces|stück|mặt nạ|miếng|มาส์ก|แผ่น")
+FACEFORM = I(r"mask\b|masks\b|maske|masque|maschera|mascarilla|máscara|マスク|パック|masken|gelmask|masker|mặt nạ|มาส์ก|\bmasks?er\b")
+GEL = I(r"deep collagen|gel sheet|h[iy]?dro.?gel|idro.?gel|ハイドロゲル|ゲル|ジェル|\bgel\b|gelmask|gelmaske|\bjelly\b|jellied|bio.?[ck]ollag|バイオコラーゲン|melting|transparent|rejuvenating mask|glow boosting mask|régénérant avancé pdrn|rejuvenecedora avanzada pdrn|overnight collagen|collagen overnight|deep (collagen )?mask|real deep|リアルディープ|collagen (over ?night|night|real deep|deep)|ディープ ?コラーゲン|glass skin.{0,12}(mask|hydrogel)")
+SHEET = I(r"sheet mask|tuchmaske|en tissu|in tessuto|de tela|シートマスク|シート ?マスク|cotton|tissue mask|フェイスシート")
+HG = I(r"h[iy]?dro.?gel|idro.?gel|ハイドロゲル|gel mask|gelmask|ゲルマスク|ジェルマスク|gel maske|gel sheet|masque gel|deep collagen.{0,40}(overnight|mask)|bio.?[ck]ollag|jelly gel|ゲルシート|ゲルパック|เจลมาส์ก|ไฮโดรเจล")
+PEEL = I(r"peel.?off|peeling off|wrapping|wrap mask|wickelmaske|abzieh|peelable|ラッピング|ラップ|剥が|塗る|clay|\bmud\b|rubber mask|modeling|modelling|powder|pulver|poudre|polvere|polvo|charcoal|bubble|wash.?off|rinse|cleanser|cleansing|reiniger|nettoyant|detergente|limpiador|洗顔|クレンジング|scrub|\btool\b|vacuum|extractor|applicat|brush|pinsel|pinceau|headband|spatula|toner pad|\btoner\b|トナーパッド|拭き取り|ふき取り|ふきとり|化粧水|tube|チューブ|sleeping mask|スリーピング|cushion|makeup|make.?up|foundation|\bprimer\b|holder|storage|container|tray")
+CREAM = I(r"\b(cream|creme|crème|crema|serum|siero|sérum|lotion|moisturi[sz]er|ampoules?|essence|stick|roller|roll.on|oil|balm|sunscreen|capsules?|gummies|supplement|peptides? drink)\b|クリーム|美容液$")
+NOTG = I(r"gel.?cream|co2lift|carboxy|facials professional|sleep mask with|eye tightener|cucumber.{0,30}(gel|jelly) mask|chlorophyll|gel facial mask|jelly mask powder|water sleeping|\bjar\b.{0,10}mask|tub\b")
+FIBER = I(r"lyocell|tencel|\bcotton\b|non.?woven|bio.?cellulose|biocellulose|コットン|不織布")          # 젤이 아니라 천·셀룰로오스 시트
+VOL = I(r"\d(\.\d+)? ?(ml|fl\.? ?oz|oz)\b|sleeping mask|night mask|sleep(ing)? (jelly|gel)")             # 튜브·단지에 든 바르는 마스크
+COUNT = I(r"\d ?(ea|pcs?|pieces?|count|ct|cts|pairs?|sheets?|packs?|pads?|patches|masks|sachets|x)\b|\bx ?\d|(set|box|pack) of \d|\bpairs?\b|\d ?枚|\d ?(stück|stk|paare|pièces|paires|pezzi|paia|piezas|pares|unidades|lembar|miếng|แผ่น|คู่)|h[iy]?dro.?gel")
+
+
+# 제목에 '겔'이 없지만 하이드로겔인 제품 — 브랜드 상품 설명으로 하나씩 확인한 것만(2026-12-23 · 아누아 쌀·복숭아·어성초 70 = 1mm 하이드로겔 · 피치앤릴리 40g 투명해지는 마스크 · 토니모리 Mask Melt · 메디힐 하이퍼)
+GELN = I(r"anua.{0,60}((rice|peach|heartleaf|ライス|桃|ドクダミ).{0,40}|vita |ceramide barrier )(collagen|kollagen|コラーゲン)|glass skin ginseng collagen mask|tony ?moly.{0,20}mask melt(?!.*wrapping)|mediheal.{0,30}(hyper|ハイパー).{0,30}(mask|マスク)|plantifique korean collagen mask")
+
+
+# 여러 화장품을 묶은 세트 — 아이패치·겔마스크는 그중 하나일 뿐이라 판매액이 부푼다. '세트' 말이 있고 다른 화장품이 두 갈래 이상(루틴·부스터 세트는 하나 이상)이면 뺀다 · 둘짜리(멀티밤 + 아이패치)는 남긴다
+SETW = I(r"\b(sets?|kits?|trio|routine|bundle|regimen|cofanetto|coffret|collection|gift ?box)\b|\d ?-?(piece|teilig|pezzi|piezas|pièces)|스킨케어 세트|combo|paket|セット|ชุด|เซ็ต")
+OTH = [I(r"\b(serums?|sérums?|seren|sier[oi]|ampoules?|essence|mist|shake|toner|tónico|tonico)\b|huyết thanh|เซรั่ม|美容液"), I(r"\b(cream|creme|crème|crema|moisturi[sz]er|lotion|krim|pelembab)\b|kem dưỡng|ครีม|クリーム"), I(r"\b(balm|balsam|bálsamo|balsamo)\b"),
+       I(r"\b(cleanser|cleansing|foam|detergente|limpiador|nettoyant|reiniger|facial wash|face wash)\b|sữa rửa mặt|洗顔"), I(r"\b(mascara|eyeliner|palette|lipstick|cushion|foundation)\b"), I(r"\bneck cream|hand cream|body (wash|lotion|scrub)\b")]
+
+
+def mixed(t):
+    k = sum(bool(p.search(t)) for p in OTH)
+    return bool(SETW.search(t)) and (k >= 2 or (k >= 1 and bool(re.search(r"routine|booster set|\b([5-9]|1\d|2\d) ?-?(piece|pcs|pezzi)\b.{0,30}(skin ?care|care set)|sakura", t, re.I))))
+
+
+def norm(t):
+    return unicodedata.normalize("NFKC", t or "")
 
 
 def classify(t):
-    """제목 → 종류 키, 뺄 것은 '-이유'"""
-    for i, (n, p) in enumerate(X[:3]):
-        if p.search(t):
-            if i == 2 and re.search(r"pimple|acne|zit|hydrocolloid|under eye|hydrogel", t, re.I) and not re.search(r"nicotine|motion|embroider|iron.on|foot|lash|nipple", t, re.I):
+    t = norm(t)
+    ey, hg = bool(EYE.search(t)), bool(HG.search(t))
+    for n, p in X:
+        m = p.search(t)
+        if not m:
+            continue
+        if n == "주름·목·입술 패치":       # 아이패치 설명에 '목에도 붙인다' · 겔마스크 설명에 '얼굴·목' 이 붙은 것은 살린다
+            if ey and re.search(r"under.?eye|eye (patch|mask|gel|pad)|augen(pad|patch|maske|pflaster)|patchs? (pour )?(les )?(contour des )?yeux|patch (per )?(gli )?occhi|contorno occhi|parches? (de |para |pour )?(los )?ojos|アイパッチ|アイマスク|目元", t, re.I) and not re.search(r"frownies|forehead|stirn|zornes|frente|fronte|entrecejo|おでこ|眉間|ほうれい|neck patch(es)? for neck", t, re.I):
                 continue
-            return "-" + n
-    ty = next((n for n, p in T if p.search(t)), None)
-    if X[3][1].search(t) and ty in (None, "face", "nose", "acne", "lip") and not re.search(r"patch|strip|hydrocolloid|hydro.?gel|gel mask", t, re.I):
-        return "-" + X[3][0]
-    if ty == "nose" and re.search(r"scrub|vacuum|tool|extract|cleanser|mask", t, re.I) and not re.search(r"strip|patch", t, re.I):
-        return "-" + X[3][0]
-    if ty == "acne" and re.search(r"under.?eye|tired eyes", t, re.I) and not re.search(r"pimple|acne|zit|blemish|breakout", t, re.I):
-        ty = "eye"
-    if ty == "face" and not GEL.search(t):
-        return "-일반 시트마스크"
-    if ty in ("eye", "local", "acne", "micro", "lip") and not MASKW.search(t):
-        return "-" + X[4][0]
-    if ty in ("eye", "local") and X[4][1].search(t) and not re.search(r"patch|mask|pad|strip|tape|gels\b|sheet", t, re.I):
-        return "-" + X[4][0]
-    if ty == "face" and re.search(r"wrapping", t, re.I) and not re.search(r"\dea\b|\d ?sheets?|\bpcs\b|hydro.?gel|serum face mask", t, re.I):
-        return "-" + X[3][0]          # '콜라겐 (나이트·오버나이트) 랩핑 마스크' = 튜브에 든 바르고 떼는 마스크
-    if ty == "lip" and re.search(r"balm|sleeping|butter", t, re.I) and not re.search(r"patch|hydro.?gel|sheet|pairs|crystal|pads", t, re.I):
-        return "-" + X[4][0]
-    if ty == "lip":
-        return "local"
-    return ty or "-미분류"
+            if ey and re.fullmatch(r".*lip.*", m[0], re.I) and re.search(r"eye.{0,14}(mask|patch|pad|gel)|collagen (crystal )?eye", t, re.I) and not re.search(r"forehead|\bneck\b|chin", t, re.I):
+                continue
+            if hg and re.search(r"face|facial|visage|gesicht|viso|rostro|フェイス|mask", t, re.I) and not re.search(r"patch|parche|for neck|neck (mask|patch|sheet)|chin|lip mask|forehead|パッチ|tape", t, re.I):
+                continue
+        if n == "여드름·점 패치" and ey and re.search(r"under.?eye|eye patch|eye mask", t, re.I) and not re.search(r"pimple|acne|zit|spot", t, re.I):
+            continue
+        return "-" + n
+    if ey and EYEFORM.search(t):
+        if re.search(r"toner|トナーパッド|holder|storage|container|tray|spatula only|applicat", t, re.I):
+            return "-필오프·패드·도구"
+        if CREAM.search(t) and not re.search(r"patch|mask|pads?\b|strip|gels\b|sheet|maske|pflaster|masque|cerott|cuscin|parche|mascar|パッチ|マスク|シート|パック|pairs?", t, re.I):
+            return "-크림·세럼"
+        if FIBER.search(t) and not hg:
+            return "-천·셀룰로오스 시트"
+        if (VOL.search(t) or re.search(r"(eye|optic) cream", t, re.I)) and not COUNT.search(t) and not re.search(r"patch|pads?\b", t, re.I):
+            return "-바르는 마스크(튜브·단지)"
+        return "-여러 화장품을 묶은 세트" if mixed(t) else "eye"
+    if GELN.search(t):
+        return "face"
+    if FACEFORM.search(t) and GEL.search(t) and not NOTG.search(t):
+        if PEEL.search(t) and not (hg and not re.search(r"peel.?off|wrapping|wrap mask|wickel|abzieh|ラッピング|ラップ|cleans|powder|nettoy|clay|modeling|rubber(?!tm)|brush|cushion|make.?up|toner|sleeping|charcoal|scrub|polish|wash.?off", t, re.I)):
+            return "-필오프·패드·도구"
+        if (SHEET.search(t) or FIBER.search(t)) and not hg:
+            return "-천·셀룰로오스 시트"
+        if VOL.search(t) and not COUNT.search(t):
+            return "-바르는 마스크(튜브·단지)"
+        return "-여러 화장품을 묶은 세트" if mixed(t) else "face"
+    if FACEFORM.search(t) or SHEET.search(t):
+        return "-필오프·패드·도구" if PEEL.search(t) else "-일반 시트마스크·그 밖 마스크"
+    return "-그 밖"
 
 
-# ── 브랜드 · 주인 · 제조사 ───────────────────────────────────────────
-nm = lambda s: re.sub(r"[^a-z0-9]", "", (s or "").lower())
-ALIAS = {"cosrxinc": "cosrx", "heroCosmetics": "mightypatch", "herocosmetics": "mightypatch", "hero": "mightypatch", "sungbooneditor": "sungboon", "vt": "vtcosmetics", "manyofactory": "manyo", "mediheal": "mediheal", "terezandhonor": "terezhonor", "biore": "biore", "bior": "biore",
-         "centellian": "centellian24", "dalba": "dalbapiedmont", "peachlily": "peachslices", "elaimei": "elaimei", "yecuce": "elaimei", "zitstickainc": "zitsticka", "starface": "starfaceworld", "bodyrestore": "bodyrestore", "aprilskinus": "aprilskin", "klairs": "dearklairs", "topicals": "topicals", "peaceoutskincare": "peaceout", "raeldaily": "rael", "graceandstella": "gracestella"}
-# 화면 이름 · 한국 브랜드 · 상장 주인(국면 바구니에 없는 것만 — 바구니 브랜드는 KBPH 에서 가져온다)
-BR = {"mightypatch": ("마이티패치(히어로)", 0, "처치앤드와이트"), "biore": ("비오레", 0, "가오"), "neutrogena": ("뉴트로지나", 0, "켄뷰"), "gracestella": ("그레이스앤스텔라", 0, ""), "rael": ("라엘", 0, ""), "topicals": ("토피컬스", 0, ""),
-      "starfaceworld": ("스타페이스", 0, ""), "peachslices": ("피치슬라이스", 0, ""), "panoxyl": ("판옥실", 0, ""), "goodmolecules": ("굿몰레큘스", 0, ""), "differin": ("디페린", 0, "갈더마"), "patchology": ("패치올로지", 0, ""), "luxunfiltered": ("럭스 언필터드", 0, ""),
-      "snp": ("SNP", 1, ""), "petitfee": ("쁘띠페", 1, ""), "genabelle": ("제나벨", 1, ""), "tonymoly": ("토니모리", 1, "토니모리"), "acropass": ("아크로패스", 1, "라파스"), "drrejuall": ("닥터리쥬올", 1, ""), "dearklairs": ("클레어스", 1, ""), "dermal": ("더말", 1, ""),
-      "koreanaskin": ("코리아나", 1, ""), "franz": ("프란츠", 1, ""), "medytox": ("메디톡스", 1, ""), "verafect": ("베라펙트", 1, ""), "skit": ("스킷", 1, ""), "bringgreen": ("브링그린", 1, "CJ올리브영"), "ootd": ("#OOTD", 1, ""), "leegeehaam": ("이지함", 1, ""), "derladie": ("더라디", 1, ""), "luvum": ("러븀", 1, ""), "avca": ("아브카", 1, "")}
-ODM = [  # 아마존 상품 상세 Manufacturer 칸 → 겔마스크·패치 제조 사업자
-    ("진코스텍", "비상장", I(r"jin\s*cos\s*tech")), ("이미인", "비상장", I(r"\bim[i1]ne\b")), ("제닉", "123330", I(r"\bgenic\b")), ("코스맥스", "192820", I(r"\bcosmax\b")), ("한국콜마·콜마스크", "161890", I(r"\bkolm")),
-    ("코스메카코리아", "241710", I(r"\bcosmecc?a\b")), ("라파스", "214260", I(r"\braphas\b")), ("셀바이오휴먼텍", "318160", I(r"cell\s*bio\s*human")), ("코바스", "비상장", I(r"\bkovas\b")), ("CNF", "비상장", I(r"\bcnf\b")),
-    ("YK헬스케어", "비상장", I(r"\by&?k health")), ("앤코스", "비상장", I(r"\bancors\b")), ("엔코스", "비상장", I(r"\bencos\b")), ("니코메디칼", "비상장", I(r"nico\s*medical"))]
+# ── 브랜드 ───────────────────────────────────────────────────────────
+nm = lambda s: re.sub(r"[^a-z0-9]", "", "".join(c for c in unicodedata.normalize("NFKD", s or "") if not unicodedata.combining(c)).lower())
+JPB = {"アイソイ": "isoi", "バイオダンス": "biodance", "メディキューブ": "medicube", "アヌア": "anua", "コスアールエックス": "cosrx", "アビブ": "abib", "メディヒール": "mediheal", "イニスフリー": "innisfree", "グーダル": "goodal", "ナンバーズイン": "numbuzin", "トリデン": "torriden", "プリメラ": "primera", "バイオヒールボ": "biohealboh", "ラネージュ": "laneige", "リジュラン": "rejuran"}
+ALIAS = {"sungbooneditor": "sungboon", "vt": "vtcosmetics", "terezandhonor": "terezhonor", "manyofactory": "manyo", "centellian": "centellian24", "dalbapiedmont": "dalba", "aprilskinus": "aprilskin", "klairs": "dearklairs", "graceandstella": "gracestella", "drjart": "drjart", "miseensceneofficial": "miseenscene",
+         "medihealofficial": "mediheal", "yeokoe": "peauamie", "enaskinnaturals": "enaskin", "loreal": "lorealparis", "celorcosmetics": "celor", "pky": "pyunkangyul", "thefaceshoplghh": "thefaceshop", "novoy": "llvyuo", "koreanaskin": "koreanaskin", "garcestella": "gracestella"}
+# 화면 이름 · 한국 브랜드 · 상장 주인 — 국면 바구니(KBPH)에 없는 것만. 해외 브랜드는 원래 이름 그대로 둔다
+BR = {"snp": ("SNP", 1, ""), "petitfee": ("쁘띠페", 1, ""), "genabelle": ("제나벨", 1, ""), "tonymoly": ("토니모리", 1, "토니모리"), "drrejuall": ("닥터리쥬올", 1, ""), "dearklairs": ("클레어스", 1, ""), "verafect": ("베라펙트", 1, ""), "bringgreen": ("브링그린", 1, "CJ올리브영"), "ootd": ("#OOTD", 1, ""),
+      "luvum": ("러븀", 1, ""), "bewants": ("비원츠", 1, "HK이노엔"), "houseofb": ("하우스오브비", 1, ""), "arocell": ("아로셀", 1, ""), "pyunkangyul": ("편강율", 1, ""), "heimish": ("헤이미시", 1, ""), "benton": ("벤튼", 1, ""), "ksecret": ("케이시크릿", 1, ""), "nacific": ("네시픽", 1, ""), "ariul": ("아리얼", 1, ""),
+      "wellderma": ("웰더마", 1, ""), "purederm": ("퓨어덤", 1, ""), "thankyoufarmer": ("땡큐파머", 1, ""), "lapcos": ("랩코스", 1, ""), "avajar": ("아바자르", 1, ""), "misoli": ("미솔리", 1, ""), "bano": ("바노", 1, ""), "anotherface": ("어나더페이스", 1, ""), "cosnori": ("코스노리", 1, ""), "isoi": ("아이소이", 1, ""),
+      "koelf": ("코엘프", 1, ""), "jayjun": ("제이준", 1, ""), "dermal": ("더말", 1, ""), "idewcare": ("아이듀케어", 1, ""), "thecremeshop": ("더크렘샵", 0, "LG생활건강"), "lorealparis": ("L'Oréal Paris", 0, "로레알"), "garnier": ("Garnier", 0, "로레알"), "elemis": ("ELEMIS", 0, "록시땅"), "neutrogena": ("Neutrogena", 0, "켄뷰"),
+      "gracestella": ("grace & stella", 0, ""), "terezhonor": ("TEREZ & HONOR", 0, ""), "peauamie": ("PEAUAMIE", 0, ""), "drmtlgy": ("DRMTLGY", 0, ""), "celor": ("CÉLOR", 0, ""), "enaskin": ("Enaskin Naturals", 0, ""), "llvyuo": ("Novoy(LLVYUO)", 0, "")}
 
 
 def kbph():
@@ -105,61 +152,119 @@ def kbph():
     d = json.loads(m[1])
     o = {}
     for k, v in list((d.get("meta") or {}).items()) + list(d["b"].items()):
-        o[nm(k)] = (v.get("ko") or k, 1, v.get("co") or "")
+        o[ALIAS.get(nm(k), nm(k))] = (v.get("ko") or k, 1, v.get("co") or "")
     o["biodance"] = ("바이오던스", 1, "")
     return o
 
 
-def brand_of(raw, title, KB):
+def bkey(raw, title=""):
+    """브랜드 칸 → 키. 라틴 글자가 있으면 그것만, 일본어뿐이면 JPB, 비었으면 제목 앞쪽에서"""
     k = nm(raw)
+    if len(k) < 2:
+        k = next((v for j, v in JPB.items() if j in norm(raw)), "")
     k = ALIAS.get(k, k)
-    if not k or k in ("generic", "china"):
+    if not k or k in ("generic", "generico", "generique", "china", "unbranded"):
         t = nm(title)
-        k = next((a for a in ("mightypatch", "herocosmetics", "medicube", "biodance", "topicals") if t.startswith(a) or a in t[:40]), "")
-        k = ALIAS.get(k, k)
-        if not k:
-            return "", "(브랜드 칸 없음)", 0, ""
+        k = next((a for a in ("medicube", "biodance", "topicals", "abib", "cosrx", "mediheal", "gracestella", "peterthomasroth", "maskiss") if t.startswith(a) or a in t[:40]), "") or next((v for j, v in JPB.items() if j in norm(title)[:40]), "")
+    return k
+
+
+def bname(k, raw, KB):
+    if not k:
+        return "(브랜드 칸 없음)", 0, ""
     if k in BR:
-        return (k,) + BR[k]
+        return BR[k]
     if k in KB:
-        return (k,) + KB[k]
-    return k, (raw or k).strip()[:28], 0, ""
+        return KB[k]
+    return (re.sub(r"\s+", " ", raw or k).strip()[:28], 0, "")
 
 
-def keepa(KB):
-    t = gzip.open(KF, "rt", encoding="utf-8").read()
-    L = t.split("\n")
-    h = L[0].split("|")
-    asof, m0, n = h[2], h[3], int(h[4])
-    end = L[-1].split("|")
+# ── 누가 만드나 ──────────────────────────────────────────────────────
+FAC = [  # 아마존 Manufacturer 칸에 적힌 공장 이름 → 회사 · 종목코드
+    ("진코스텍", I(r"jin\s*cos\s*tech")), ("이미인", I(r"\bim[i1]ne\b")), ("제닉", I(r"\bgenic\b")), ("코스맥스", I(r"\bcosmax\b")), ("한국콜마", I(r"\bkolm(ar|ask)|korea kolmar")), ("코스메카코리아", I(r"\bcosmecc?a\b")), ("엔코스", I(r"\b(ancors|encos)\b")),
+    ("아이큐어", I(r"\bicure\b")), ("씨엔에프", I(r"\bcnf\b")), ("씨앤텍", I(r"\bc ?& ?tech|\bcntech\b")), ("코바스", I(r"\bkovas\b")), ("제이티", I(r"^jt\b|\bjt co\b")), ("뷰티맥스", I(r"beauty ?max\b")), ("뷰티화장품", I(r"beauty cosmetic co")), ("피코스텍", I(r"picostech")), ("메가코스", I(r"\bmegacos\b")),
+    ("코스온", I(r"\bcoson\b")), ("엘에스화장품", I(r"\bls cosmetic")), ("미스킨", I(r"\bmiskin\b")), ("라파스", I(r"\braphas\b")), ("셀바이오휴먼텍", I(r"cell\s*bio\s*human")), ("본느", I(r"^bonne\b"))]
+CODE = {"제닉": "123330", "코스맥스": "192820", "한국콜마": "161890", "코스메카코리아": "241710", "아이큐어": "175250", "라파스": "214260", "셀바이오휴먼텍": "318160", "본느": "226340", "메가코스": "토니모리 자회사",
+        "퍼스트마켓": "수출자", "아이랩스코리아": "수출자", "한웅": "수출자", "제이앤디(JND)": "수출자", "마크앤팀스": "수출자", "에이팩벤처스코리아": "수출자", "허베이 허우더한팡": "중국", "광저우 마이커리야": "중국", "장저우 앨릴리": "중국", "광저우 스페이": "중국", "광저우 보판": "중국", "퉁링 제야": "중국",
+        "(한국산)": "공장 모름", "(중국산)": "공장 모름", "(프랑스산)": "공장 모름", "(한국 배합 표기)": "공장 모름"}
+CHN = I(r"\b(guangdong|guangzhou|shenzhen|foshan|hebei|zhuhai|yiwu|shantou|zhejiang|jinhua|jiangmen|zhangzhou|chengdu)\b.*(co\b|ltd|company|technology|bio|cosmetic)")
+SURE = {"확정": 0, "통관": 1, "유력": 2, "원산지": 3}
+HOW = {"amz": "아마존 제조사 칸", "oy": "국내 상품고시(올리브영)", "shop": "공식몰·면세점 고시", "bpom": "인도네시아 식약청 등록", "bl": "미국 수입 선하증권", "news": "기사·리포트", "web": "판매 페이지·포장 표기"}
+LK = {"oy": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=%s", "bpom": "https://cekbpom.pom.go.id/all-produk?query=%s", "seair": "https://www.seair.co.in/us-import/%s.aspx", "iy": "https://www.importyeti.com/%s"}
+
+
+def link(u):
+    if u.startswith("http"):
+        return u
+    k, _, v = u.partition(":")
+    if k == "amz":
+        d, _, a = v.partition("/")
+        return f"https://www.amazon.{d}/dp/{a}"
+    if k not in LK:
+        raise SystemExit("모르는 링크 줄임말: " + u)
+    return LK[k] % v
+
+
+def tables():
+    rd = lambda f: [l.rstrip("\n").split("\t") for l in open(os.path.join(D, f), encoding="utf-8")][1:]
+    L, seen = [], set()
+    for r in rd("lines.tsv"):
+        r += [""] * (6 - len(r))
+        if r[0] in seen:
+            raise SystemExit("lines.tsv id 겹침: " + r[0])
+        seen.add(r[0])
+        L.append({"id": r[0], "b": re.compile(r[1], re.I), "n": r[2], "k": r[3], "i": re.compile(r[4] or ".", re.I), "x": re.compile(r[5], re.I) if r[5] else None, "ev": []})
+    by = {l["id"]: l for l in L}
+    for r in rd("makers.tsv"):
+        r += [""] * (6 - len(r))
+        if r[0] not in by or r[2] not in SURE or r[3] not in HOW:
+            raise SystemExit("makers.tsv 줄을 못 읽음: " + "|".join(r))
+        by[r[0]]["ev"].append([r[1], SURE[r[2]], r[3], [link(u) for u in r[4].split()], r[5]])
+    return L
+
+
+def line_of(L, k, raw, titles, ty):
+    b = k + " " + norm(raw).lower()
+    for i, l in enumerate(L):
+        if (l["k"] and l["k"] != ty) or not (l["b"].search(k) or l["b"].search(norm(raw))):
+            continue
+        for t in titles:
+            t = norm(t)
+            if l["i"].search(t) and not (l["x"] and l["x"].search(t)):
+                return i
+    return -1
+
+
+def fac(man):
+    f = [n for n, p in FAC if p.search(man or "")]
+    if not f and CHN.search(man or ""):
+        f = [re.sub(r"[,.]? ?(co|ltd|limited|inc|corp|company)\b.*$", "", man, flags=re.I).strip(" ,.")[:34]]
+    return f
+
+
+# ── 아마존 ───────────────────────────────────────────────────────────
+COL = "a par q b man leaf itk fb ld px rv rt rk bs m mf t".split()
+d36 = lambda s: [int(x, 36) if x else 0 for x in s.split(",")]
+
+
+def dump(c):
+    f = os.path.join(D, f"keepa-{c}.txt.gz")
+    if not os.path.exists(f):
+        return None
+    L = gzip.open(f, "rt", encoding="utf-8").read().split("\n")
+    h, end = L[0].split("|"), L[-1].split("|")
     if end[0] != "END":
-        raise SystemExit("덤프 끝(END) 없음")
-    y, m = map(int, m0.split("-"))
-    months = [f"{y + (m - 1 + i) // 12}-{(m - 1 + i) % 12 + 1:02d}" for i in range(36)]
-    C = "a par q b man leaf itk fb ld px rv rt rk bs m mf t".split()
-    rows, ex = [], collections.defaultdict(lambda: [0, 0])
-    d36 = lambda s: [int(x, 36) if x else 0 for x in s.split(",")]
+        raise SystemExit(f"{c}: 덤프 끝(END) 없음")
+    y, m = map(int, h[3].split("-"))
+    R = []
     for l in L[1:-1]:
         p = l.split("|", 16)
         if len(p) != 17:
-            raise SystemExit("칸 수 어긋남: " + l[:80])
-        r = dict(zip(C, p))
-        r["mf"] = d36(r["mf"])
-        r["u"] = [CAP if f >= CAP else v for v, f in zip(d36(r["m"]), r["mf"])]
-        r["bs"] = [int(x or 0) for x in r["bs"].split(",")]
-        r["px"] = [int(x or 0) / 100 for x in r["px"].split(",")]
-        r["ty"] = classify(r["t"])
-        if r["ty"][0] == "-":
-            ex[r["ty"][1:]][0] += 1
-            ex[r["ty"][1:]][1] += r["bs"][0]
-            continue
-        r["bk"], r["bn"], r["kr"], r["co"] = brand_of(r["b"], r["t"], KB)
-        r["od"] = next((i for i, o in enumerate(ODM) if o[2].search(r["man"])), -1)
-        r["jt"] = 1 if r["od"] >= 0 and sum(1 for o in ODM if o[2].search(r["man"])) > 1 else 0
-        rows.append(r)
-    if len(rows) + sum(v[0] for v in ex.values()) != n:
-        raise SystemExit("줄 수 어긋남")
-    return asof, months, rows, ex
+            raise SystemExit(f"{c}: 칸 수 어긋남 " + l[:80])
+        R.append(dict(zip(COL, p)))
+    if len(R) != int(h[4]):
+        raise SystemExit(f"{c}: 줄 수 어긋남")
+    return h[2], [f"{y + (m - 1 + i) // 12}-{(m - 1 + i) % 12 + 1:02d}" for i in range(36)], R
 
 
 def px_at(px, j):
@@ -172,139 +277,155 @@ def px_at(px, j):
     return 0
 
 
+def fxt():
+    F = {r["ym"]: {k: float(r[k]) for k in ("USD", "GBP", "EUR", "JPY", "CAD")} for r in csv.DictReader(open(os.path.join(HERE, "data", "fx_month.csv")))}
+    for r in csv.DictReader(open(os.path.join(HERE, "data", "fx_tt.csv"))):
+        F.setdefault(r["ym"], {}).update({k: float(v) for k, v in r.items() if k not in ("ym", "days") and v})
+    for v in F.values():
+        if "USD" in v:
+            v["VND"] = v["USD"] * VND
+    return F
+
+
+def amazon(KB, L):
+    """나라별 덤프 → SKU(ASIN) 하나에 나라 칸 여러 개"""
+    S, asof, ex, n, M0, cnt = {}, {}, collections.defaultdict(lambda: [0, 0]), 0, None, {}
+    DP, TY = {c[0]: dump(c[0]) for c in CC}, {}
+    for c in CC:                 # ASIN 하나는 어느 나라에서나 같은 종류 — 제목이 가장 온전한 미국(없으면 영국 · 캐나다 …) 것으로 정한다
+        for r in DP[c[0]][2] if DP[c[0]] else []:
+            TY.setdefault(r["a"], classify(r["t"]))
+    for ci, (c, cn, cur, dom, _, thr) in enumerate(CC):
+        x = DP[c]
+        if not x:
+            continue
+        asof[c], M, R = x
+        M0 = M0 or M
+        if M != M0:
+            raise SystemExit(f"{c}: 36개월 구간이 미국과 다르다({M[0]} ≠ {M0[0]}) — 같은 달에 받은 덤프로 맞출 것")
+        cnt[c] = 0
+        for r in R:
+            ty = TY[r["a"]]
+            bs = [int(v or 0) for v in r["bs"].split(",")]
+            if ty[0] == "-":
+                ex[ty[1:]][0] += 1
+                ex[ty[1:]][1] += bs[0]
+                continue
+            cnt[c] += 1
+            n += 1
+            mf = d36(r["mf"])
+            u = [CAP if f >= CAP else v for v, f in zip(d36(r["m"]), mf)]
+            px = [int(v or 0) / (1 if cur == "JPY" else 100) for v in r["px"].split(",")]
+            s = S.setdefault(r["a"], {"a": r["a"], "b": r["b"], "t": {}, "ty": ty, "c": {}, "am": []})
+            s["b"] = s["b"] if len(nm(s["b"])) > 1 else r["b"]
+            s["t"][c] = re.sub(r"\s+", " ", r["t"]).strip()
+            s["c"][ci] = {"u": u, "mf": mf, "px": px, "r": [bs[0], bs[1], bs[6]], "rv": int(r["rv"] or 0), "rt": int(r["rt"] or 0), "fb": r["fb"]}
+            for f in fac(r["man"]):
+                if f not in [q[0] for q in s["am"]]:
+                    s["am"].append([f, ci])
+    for s in S.values():
+        ts = [s["t"][c[0]] for c in CC if c[0] in s["t"]]
+        s["ti"] = ts[0]
+        s["k"] = bkey(s["b"], ts[0])
+        s["ln"] = line_of(L, s["k"], s["b"], ts, s["ty"])
+    return S, asof, ex, n, M0, cnt
+
+
 # ── 틱톡샵 ───────────────────────────────────────────────────────────
+TF = lambda c: os.path.join(D, f"tt-{c}.json.gz")
+
+
 def tt_add(files):
-    o = json.load(gzip.open(TF, "rt", encoding="utf-8")) if os.path.exists(TF) else {"win": [], "it": {}}
+    W = {}
     for f in files:
         L = open(f, encoding="utf-8").read().split("\n")
         hd, end = L[0].split("|"), L[-1].split("|")
-        body = "\n".join(L[:-1])
-        if hd[0] != "PT" or end[0] != "END" or int(end[2]) != H(body):
+        if hd[0] != "PT" or end[0] != "END" or int(end[2]) != H("\n".join(L[:-1])):
             raise SystemExit(f"{f}: 덤프 검산 어긋남")
         wins = [w.split("~") for w in hd[3].split(",")]
-        for w in wins:
-            if w not in o["win"]:
-                o["win"].append(w)
         for l in L[1:-1]:
             i, shop, sid, cat, price, lt, tu, tg, d0, us, gs, title = l.split("|", 11)
-            x = o["it"].setdefault(i, {"d": {}})
+            c, _, k = i.rpartition(":")
+            c = (c or "us").lower()
+            o = W.get(c)
+            if o is None:
+                o = W[c] = json.load(gzip.open(TF(c), "rt", encoding="utf-8")) if os.path.exists(TF(c)) else {"win": [], "it": {}}
+            x = o["it"].setdefault(k, {"d": {}})
             x.update(t=title, s=shop, sid=sid, c=cat, p=float(price or 0), lt=lt, tu=int(tu or 0), tg=float(tg or 0))
             a = dt.date.fromisoformat(d0)
-            for k, (u, g) in enumerate(zip(us.split(","), gs.split(","))):
+            for j, (u, g) in enumerate(zip(us.split(","), gs.split(","))):
                 if u or g:
-                    x["d"][(a + dt.timedelta(k)).isoformat()] = [int(u or "0", 36), int(g or "0", 36)]
-    o["win"].sort()
-    with gzip.GzipFile(TF, "wb", 9, mtime=0) as g:
-        g.write(json.dumps(o, ensure_ascii=False, separators=(",", ":")).encode())
-    print("틱톡샵", len(o["it"]), "상품 · 구간", o["win"])
-
-
-def due():
-    """정기 회차가 부른다 — 마지막 회차가 14일 넘었으면 1 과 받을 것, 아니면 0"""
-    asof = gzip.open(KF, "rt", encoding="utf-8").readline().split("|")[2]
-    now = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)).date()
-    k = (now - dt.date.fromisoformat(asof)).days >= 14
-    wins = json.load(gzip.open(TF, "rt", encoding="utf-8"))["win"] if os.path.exists(TF) else []
-    last = max((w[1] for w in wins), default="")
-    t = not last or (now - dt.date.fromisoformat(last)).days >= 15
-    e = now - dt.timedelta(1)
-    w = [str(e - dt.timedelta(29)), str(e)]
-    print(int(k or t), f"· Keepa {asof}({'받기' if k else '안 받음'}) · 틱톡샵 ~{last or '없음'}({'받기 ' + json.dumps([w]) if t else '안 받음'})")
-
-
-def main():
-    a = sys.argv[1:]
-    if a[:1] == ["--due"]:
-        return due()
-    os.makedirs(D, exist_ok=True)
-    if a[:1] == ["--keepa"]:
-        t = open(a[1], encoding="utf-8").read()
-        if not t.startswith("PK|1|") or not t.split("\n")[-1].startswith("END|"):
-            raise SystemExit("Keepa 덤프가 온전하지 않다")
-        with gzip.GzipFile(KF, "wb", 9, mtime=0) as g:
-            g.write(t.encode())
-    if a[:1] == ["--tt"]:
-        tt_add(a[1:])
-    KB = kbph()
-    asof, M, R, ex = keepa(KB)
-    tk = [t[0] for t in TYPES]
-    # 싣는 SKU = 어느 달이든 500개 이상이거나 최근 두 해 합 1천 개 이상 · 나머지는 종류별 한 줄로 더한다
-    brands, bi, skus, rest = [], {}, [], {k: [[0] * 36, [0] * 36, 0] for k in tk}
-    for r in R:
-        r["v"] = [u * px_at(r["px"], j) for j, u in enumerate(r["u"])]
-    R.sort(key=lambda r: -(r["bs"][0] * 1e6 + sum(r["u"][-6:])))
-    for r in R:
-        if max(r["mf"]) < 500 and sum(r["u"][-24:]) < 1000:
-            q = rest[r["ty"]]
-            q[2] += 1
-            for j in range(36):
-                q[0][j] += r["u"][j]
-                q[1][j] += r["v"][j]
-            continue
-        if r["bk"] not in bi:
-            bi[r["bk"]] = len(brands)
-            brands.append([r["bn"], r["kr"], r["co"]])
-        t = re.sub(r"\s+", " ", r["t"]).strip()[:92]
-        skus.append([r["a"], bi[r["bk"]], tk.index(r["ty"]), r["od"], t, ",".join(str(v) if v else "" for v in r["u"]), [round(p, 2) for p in r["px"]], [r["bs"][0], r["bs"][1], r["bs"][6]], int(r["rv"] or 0), int(r["rt"] or 0), r["fb"], r["jt"]])
-    o = {"asOf": asof, "months": M, "types": TYPES, "odm": [[x[0], x[1]] for x in ODM], "brands": brands, "skus": skus,
-         "rest": {k: [[round(x) for x in v[0]], [round(x) for x in v[1]], v[2]] for k, v in rest.items()}, "n": len(R),
-         "ex": sorted(([k, v[0], v[1]] for k, v in ex.items()), key=lambda x: -x[2])}
-    if os.path.exists(TF):
-        o["tt"] = tt_build(KB)
-    S = [sum(r["u"][j] for r in R) for j in range(36)]
-    F = [sum(min(r["mf"][j], 10**9) for r in R) for j in range(36)]
-    for j in range(36):
-        if F[j] and S[j] / F[j] > 1.8:
-            print(f"[패치 경고] {M[j]} 추정 ÷ 배지 {S[j] / F[j]:.2f}")
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    s = json.dumps(o, ensure_ascii=False, separators=(",", ":"))
-    open(OUT, "w", encoding="utf-8").write(s)
-    print(f"{asof} · SKU {len(R)}(실음 {len(skus)}) · 브랜드 {len(brands)} · {len(s) / 1e3:.0f}KB · 월 추정 {[round(x / 1e3) for x in S[-14:]]}천 · 추정÷배지 {S[-2] / F[-2]:.2f}")
-
-
-def tt_build(KB):
-    o = json.load(gzip.open(TF, "rt", encoding="utf-8"))
-    return tt_block(o, KB)
+                    x["d"][(a + dt.timedelta(j)).isoformat()] = [int(u or "0", 36), int(g or "0", 36)]
+        for c, o in W.items():
+            for w in wins:
+                if w not in o["win"] and any(w[0] <= d <= w[1] for x in o["it"].values() for d in x["d"]):
+                    o["win"].append(w)
+    for c, o in W.items():
+        o["win"].sort()
+        with gzip.GzipFile(TF(c), "wb", 9, mtime=0) as g:
+            g.write(json.dumps(o, ensure_ascii=False, separators=(",", ":")).encode())
+        print("틱톡샵", c, len(o["it"]), "상품 · 구간", o["win"])
 
 
 CATX = re.compile(r"의류|티셔츠|후드|스웨|신발|장난감|완구|주방|패션|반려|자동차|가방|여성복|남성복|탑|바지|드레스|잠옷|양말|모자|주얼리|베개|침구|수면|아이 마스크|안마|마사지|의료|보호|영양|건강|속눈썹|메이크업|네일|기기")
-KW7 = [("eye", "patch"), ("hydrogel", "mask"), ("collagen", "mask"), ("pimple", "patch"), ("eye", "mask"), ("gel", "mask"), ("wrinkle", "patch")]
-# ↑ 지난 구간(2026-12-23 에 한꺼번에 받은 셋)은 이 검색어 7개로만 받았고 첫 구간만 17개였다 → 구간끼리는 제목이 이 조건에 드는 상품끼리만 견준다(지난 구간 상품 191개 중 187개가 통과)
-TMIN = 150          # 구간끼리 견줄 때 두 구간 모두 이만큼 팔린 상품만(지난 구간은 꼬리를 덜 받았다)
+KW7 = [("eye", "patch"), ("hydrogel", "mask"), ("collagen", "mask"), ("eye", "mask"), ("gel", "mask")]
+# ↑ 미국의 지난 구간(2026-12-23 에 한꺼번에 받은 셋)은 이 검색어로만 받았고 첫 구간만 17개였다 → 구간끼리는 제목이 이 조건에 드는 상품끼리만 견준다. 다른 나라는 세 구간을 같은 검색어로 받아서 이 조건을 안 건다
+TMIN = {"us": 150}       # 구간끼리 견줄 때 두 구간 모두 이만큼 팔린 상품만(지난 구간은 꼬리를 덜 받았다) · 다른 나라는 60
 
 
-def tt_brand(shop, title, KB):
-    """틱톡샵은 브랜드 칸이 없다 → 샵 이름·제목 앞쪽에서 아는 브랜드를 찾는다. 못 찾으면 샵 이름."""
+def tt_key(shop, title, names, amz):
+    """틱톡샵은 브랜드 칸이 없다 → 샵 이름·제목 앞쪽에서 아는 브랜드를 찾는다(amz = 아마존에서 본 브랜드 · 샵 이름이 그걸로 시작할 때만). 못 찾으면 빈칸(샵 이름을 브랜드로 쓴다)"""
     a, b = nm(shop), nm(title)[:70]
-    names = {**{k: v for k, v in KB.items()}, **BR}
-    for k in sorted((k for k in names if len(k) >= 4), key=len, reverse=True):
+    for k in names:
         if a.startswith(k) or b.startswith(k) or (len(k) >= 6 and (k in a or k in b)):
-            return names[k][0], names[k][1], names[k][2]
-    for k, v in ALIAS.items():
-        if len(k) >= 6 and (k.lower() in a or k.lower() in b[:30]) and v in names:
-            return names[v][0], names[v][1], names[v][2]
-    return shop.strip()[:28], 0, ""
+            return k
+    return next((v for j, v in ALIAS.items() if len(j) >= 6 and (j in a or j in b[:30])), "") or next((k for k in amz if a.startswith(k)), "")
 
 
-def tt_block(o, KB):
+def glitch(x):
+    """FastMoss 단가 튐 — 판매량은 평소인데 단가가 몇 배로 뛴 날(2026-10-10~30 메디큐브 아이패치 $79 vs 평소 $20.9). 그 상품 중앙 단가의 2.5배를 넘는 날은 판매량 × 중앙 단가로"""
+    p = sorted(v[1] / v[0] for v in x["d"].values() if v[0] > 0 and v[1] > 0)
+    if len(p) < 5:
+        return 0
+    md, cut = p[len(p) // 2], 0
+    for v in x["d"].values():
+        if v[0] > 0 and v[1] / v[0] > 2.5 * md:
+            cut += v[1] - v[0] * md
+            v[1] = round(v[0] * md)
+    return cut
+
+
+def tt_block(c, KB, L, F, S):
+    o = json.load(gzip.open(TF(c), "rt", encoding="utf-8"))
+    cur_ = TTC[c][1]
     tk = [t[0] for t in TYPES]
+    ab = {s["k"]: s["b"] for s in S.values() if len(s["k"]) >= 6}
+    names = sorted({k for k in list(KB) + list(BR) if len(k) >= 4} | {s["k"] for s in S.values() if s["ln"] >= 0 and len(s["k"]) >= 5}, key=len, reverse=True)
+    amz = sorted(ab, key=len, reverse=True)
     D1 = lambda s, k: (dt.date.fromisoformat(s) + dt.timedelta(k)).isoformat()
-    cov = {D1(a, k) for a, b in o["win"] for k in range((dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days + 1)}   # 받은 날 전부(구간은 겹쳐도 된다)
+    cov = {D1(a, k) for a, b in o["win"] for k in range((dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days + 1)}
     end = max(cov)
     w30 = lambda k: (lambda w: w if all(D1(w[0], i) in cov for i in range(30)) else None)([D1(end, -k - 29), D1(end, -k)])
-    cur, prev, ly = [D1(end, -29), end], w30(30), w30(365)
-    a0 = end                                      # 끝에서 빈틈없이 이어진 첫날
+    cur, prev, ly, tm = [D1(end, -29), end], w30(30), w30(365), TMIN.get(c, 60)
+    a0 = end
     while D1(a0, -1) in cov:
         a0 = D1(a0, -1)
     W = [cur, prev, ly]
-    nd = (dt.date.fromisoformat(cur[1]) - dt.date.fromisoformat(a0)).days + 1
-    step = 7 if nd >= 56 else 1
+    nd = (dt.date.fromisoformat(end) - dt.date.fromisoformat(a0)).days + 1
+    step = 7 if nd >= 28 else 1
     nb = nd // step
-    st = D1(cur[1], -(nb * step) + 1)
-    bk = [D1(st, i * step) for i in range(nb)]
-    items, ex, blank = [], collections.defaultdict(lambda: [0, 0]), 0
+    st = D1(end, -(nb * step) + 1)
+    items, ex, cut, gv = [], collections.defaultdict(lambda: [0, 0]), 0, 0
+    fx = lambda d: F.get(d[:7], F[max(F)]).get(cur_) or F[max(F)][cur_]
+    up = lambda x: (lambda u, g: g / u if u else 0)(sum(v[0] for v in x["d"].values()), sum(v[1] for v in x["d"].values()))
+    med = sorted(v for v in map(up, o["it"].values()) if v > 0)
+    med = med[len(med) // 2] if med else 0
     for i, x in o["it"].items():
-        q = lambda w: [sum(v[z] for d, v in x["d"].items() if w[0] <= d <= w[1]) for z in (0, 1)] if w else [0, 0]
+        gl = glitch(x)
+        if up(x) * fx(end) > 3e5:           # 자리 표시용 값(가르니에 영국 £999 · 733개) — 그 나라 상품 단가의 가운데값으로
+            for v in x["d"].values():
+                gl += v[1] - v[0] * med
+                v[1] = round(v[0] * med)
+        q = lambda w: [sum(v[z] * (fx(d) if z else 1) for d, v in x["d"].items() if w[0] <= d <= w[1]) for z in (0, 1)] if w else [0, 0]
         w3 = [q(w) for w in W]
         ty = classify(x["t"])
         if ty[0] != "-" and (CATX.search(x["c"]) or re.search(r"balaclava|gaiter|fleece|headphone|winter sports|scarf|goggle|helmet", x["t"], re.I)):
@@ -314,24 +435,158 @@ def tt_block(o, KB):
             ex[ty[1:]][1] += w3[0][0]
             continue
         low = x["t"].lower()
-        cmp_ = int(any(all(w in low for w in k) for k in KW7))
-        u, g = [0] * nb, [0] * nb                  # 이어진 구간의 주별 — 같은 조건(검색어 7개 · 그 30일에 TMIN 개↑)만
-        seen = set()
+        cmp_ = int(c != "us" or any(all(w in low for w in k) for k in KW7))
+        u, g, seen = [0] * nb, [0] * nb, set()
         for w in o["win"] if cmp_ else []:
-            if q(w)[0] < TMIN:
+            if q(w)[0] < tm:
                 continue
             for d, v in x["d"].items():
-                if w[0] <= d <= w[1] and st <= d <= cur[1] and d not in seen:
+                if w[0] <= d <= w[1] and st <= d <= end and d not in seen:
                     seen.add(d)
                     k = (dt.date.fromisoformat(d) - dt.date.fromisoformat(st)).days // step
                     u[k] += v[0]
-                    g[k] += v[1]
-        bn, kr, co = tt_brand(x["s"], x["t"], KB)
+                    g[k] += v[1] * fx(d)
+        k = tt_key(x["s"], x["t"], names, amz)
+        bn, kr, co = bname(k, ab.get(k, ""), KB) if k else (x["s"].strip()[:28], 0, "")
+        gv += w3[0][1]
+        cut += gl
         items.append([i, tk.index(ty), bn, kr, co, x["s"][:30], re.sub(r"\s+", " ", x["t"]).strip()[:92], x["p"], dt.datetime.fromtimestamp(int(x["lt"]), dt.timezone.utc).strftime("%Y-%m-%d") if x["lt"].isdigit() else x["lt"][:10], x["tu"],
-                      [w[0] for w in w3], [round(w[1]) for w in w3], ",".join(str(v) if v else "" for v in u), ",".join(str(round(v)) if v else "" for v in g), cmp_])
+                      [w[0] for w in w3], [round(w[1] / 1e4) for w in w3], ",".join(str(v) if v else "" for v in u), ",".join(str(round(v / 1e4)) if v else "" for v in g), cmp_, line_of(L, k, x["s"], [x["t"]], ty) if k else -1])
     items.sort(key=lambda r: -r[10][0])
-    print("틱톡샵 상품", len(items), "/", len(o["it"]), "· 30일", {TYPES[k][1]: sum(r[10][0] for r in items if r[1] == k) for k in range(len(TYPES))}, "· 뺌", {k: tuple(v) for k, v in ex.items()})
-    return {"end": cur[1], "win": W, "step": step, "bk": bk, "tmin": TMIN, "n": len(items), "it": items, "ex": sorted(([k, v[0], v[1]] for k, v in ex.items()), key=lambda r: -r[2])}
+    print(f"틱톡샵 {TTC[c][0]:<6} 상품 {len(items):>4} / {len(o['it'])} · 30일 {sum(r[10][0] for r in items):>9,}개 · {gv / 1e8:.1f}억원 · 작년 {sum(r[10][2] for r in items):,} · 단가 튐 {cut * fx(end) / 1e8:.2f}억원 고침 · 뺌 {sum(v[1] for v in ex.values()):,}")
+    return {"n": TTC[c][0], "cur": cur_, "end": end, "win": W, "step": step, "bk": [D1(st, i * step) for i in range(nb)], "tmin": tm, "cnt": len(items), "it": items, "ex": sorted(([k, v[0], v[1]] for k, v in ex.items()), key=lambda r: -r[2]), "cut": round(cut * fx(end) / 1e4)}
+
+
+# ── 묶기 ─────────────────────────────────────────────────────────────
+def due():
+    """정기 회차가 부른다 — 마지막 회차가 28일 넘었으면 1 과 받을 것, 아니면 0. 나라를 나눠 받으면 36개월 구간이 어긋나 build 가 멈춘다 → 아마존 8개국은 같은 달에 한꺼번에"""
+    now = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)).date()
+    ko = min((gzip.open(os.path.join(D, f"keepa-{c[0]}.txt.gz"), "rt", encoding="utf-8").readline().split("|")[2] if os.path.exists(os.path.join(D, f"keepa-{c[0]}.txt.gz")) else "2000-01-01") for c in CC)
+    k = (now - dt.date.fromisoformat(ko)).days >= 28
+    last = {c: max((w[1] for w in json.load(gzip.open(TF(c), "rt", encoding="utf-8"))["win"]), default="2000-01-01") for c in TTC if os.path.exists(TF(c))}
+    la, e = dt.date.fromisoformat(min(last.values(), default="2000-01-01")), now - dt.timedelta(1)
+    t, W, b = (now - la).days >= 27, [], e
+    while b > la and len(W) < 3:          # 마지막 받은 날 다음 ~ 어제를 30일씩(조금 겹쳐도 된다)
+        W.append([str(b - dt.timedelta(29)), str(b)])
+        b -= dt.timedelta(30)
+    W.append([str(e - dt.timedelta(394)), str(e - dt.timedelta(365))])       # 작년 같은 30일(YoY)
+    print(int(k or t), f"· 아마존 8개국 마지막 {ko}({'받기 __PK.many([1,2,3,6,4,8,9,5])' if k else '안 받음'}) · 틱톡샵 마지막 {la}("
+          + (f"받기 __PT.go([{','.join(repr(c.upper()) for c in last)}], {json.dumps(W)})" if t else "안 받음") + ")")
+
+
+def status(s, L):
+    """SKU 하나 → [(제조사, 확실성)] · 손으로 적은 줄 + 아마존 제조사 칸"""
+    m = {}
+    for e in L[s["ln"]]["ev"] if s["ln"] >= 0 else []:
+        m[e[0]] = min(m.get(e[0], 9), e[1])
+    for f, _ in s["am"]:
+        m[f] = 0
+    return m
+
+
+def build():
+    KB, L, F = kbph(), tables(), fxt()
+    S, asof, ex, n, M, cnt = amazon(KB, L)
+    lastfx = F[max(F)]
+    fx = {k: [round(F.get(m, lastfx)[k], 6) for m in M] for k in ("USD", "GBP", "EUR", "JPY", "CAD")}
+    val = lambda s: sum(x["u"][j] * px_at(x["px"], j) * fx[CC[ci][2]][j] / 1e8 for ci, x in s["c"].items() for j in range(23, 35))
+    for s in S.values():
+        s["v12"], s["m"] = val(s), status(s, L)
+    return KB, L, F, S, asof, ex, n, M, cnt, fx
+
+
+def main():
+    a = sys.argv[1:]
+    if a[:1] == ["--due"]:
+        return due()
+    os.makedirs(D, exist_ok=True)
+    if a[:1] == ["--keepa"]:
+        for f in a[1:]:
+            t = open(f, encoding="utf-8").read()
+            h = t.split("\n", 1)[0].split("|")
+            c = next((x[0] for x in CC if str(x[4]) == h[1]), None)
+            if h[0] != "PK" or not c or not t.split("\n")[-1].startswith("END|"):
+                raise SystemExit(f"{f}: Keepa 덤프가 온전하지 않다")
+            with gzip.GzipFile(os.path.join(D, f"keepa-{c}.txt.gz"), "wb", 9, mtime=0) as g:
+                g.write(t.encode())
+    if a[:1] == ["--tt"]:
+        tt_add(a[1:])
+    KB, L, F, S, asof, ex, n, M, cnt, fx = build()
+    tot = sum(s["v12"] for s in S.values())
+    if a[:1] == ["--todo"]:
+        g = collections.defaultdict(lambda: [0, 0, "", 9])
+        for s in S.values():
+            k = (bname(s["k"], s["b"], KB)[0], s["ty"])
+            b = min(s["m"].values(), default=9)
+            if b == 0:
+                continue
+            x = g[k]
+            x[0] += s["v12"]
+            x[1] += 1
+            x[2] = x[2] or s["ti"][:70]
+            x[3] = min(x[3], b)
+        for k, v in sorted(g.items(), key=lambda x: -x[1][0])[:80]:
+            print(f"{v[0]:7.1f}억 {['확정', '통관', '유력', '원산지만'][v[3]] if v[3] < 9 else '모름':5} {k[1]:4} {k[0]} · SKU {v[1]} · {v[2]}")
+        return
+    tk = [t[0] for t in TYPES]
+    mk, mi = [], {}
+
+    def M_(x):
+        if x not in mi:
+            mi[x] = len(mk)
+            mk.append([x, CODE.get(x, "비상장" if re.search("[가-힣]", x) else "중국")])
+        return mi[x]
+    lines = [[l["n"], [[M_(e[0]), e[1], e[2], e[3], e[4]] for e in l["ev"]]] for l in L]
+    brands, bi, skus = [], {}, []
+    rest = {c[0]: {k: [[0] * 36, [0] * 36, 0, [0, 0, 0]] for k in tk} for c in CC}
+    for s in sorted(S.values(), key=lambda s: -s["v12"]):
+        big = {ci: x for ci, x in s["c"].items() if s["m"] or max(x["mf"]) >= CC[ci][5] or sum(x["u"][-24:]) >= CC[ci][5] * 3}
+        for ci, x in s["c"].items():
+            if ci not in big:
+                q = rest[CC[ci][0]][s["ty"]]
+                q[2] += 1
+                for j in range(36):
+                    q[0][j] += x["u"][j]
+                    q[1][j] += x["u"][j] * px_at(x["px"], j)
+                for j in range(3):
+                    q[3][j] += x["r"][j]
+        if not big:
+            continue
+        if s["k"] not in bi or not s["k"]:
+            bi[s["k"]] = len(brands)
+            brands.append(list(bname(s["k"], s["b"], KB)))
+        rd = lambda p: [round(v) if v >= 1000 else round(v, 2) for v in p]
+        skus.append([s["a"], bi[s["k"]], tk.index(s["ty"]), s["ln"], s["ti"][:92], [[M_(f), ci] for f, ci in s["am"]],
+                     [[ci, ",".join(str(v) if v else "" for v in x["u"]), rd(x["px"]), x["r"], x["rv"], x["rt"], x["fb"]] for ci, x in sorted(big.items())]])
+    o = {"asOf": asof, "months": M, "types": TYPES, "c": [[c[0], c[1], c[2], c[3]] for c in CC], "fx": fx, "mk": mk, "how": HOW, "lines": lines, "brands": brands, "skus": skus,
+         "rest": {c: {k: [[round(x) for x in v[0]], [round(x) for x in v[1]], v[2], v[3]] for k, v in q.items()} for c, q in rest.items() if c in asof}, "n": n, "cnt": cnt,
+         "ex": sorted(([k, v[0], v[1]] for k, v in ex.items()), key=lambda x: -x[2])}
+    print(f"아마존 {len(S):,} ASIN({n:,}줄) · 실음 {len(skus):,} · 12개월 {tot:,.0f}억원 · 나라 {cnt}")
+    # 검산 — 추정 ÷ 배지 아랫값(1.8배 넘으면 원인을 볼 것)
+    for ci, c in enumerate(CC):
+        U = [sum(s["c"][ci]["u"][j] for s in S.values() if ci in s["c"]) for j in range(36)]
+        B = [sum(s["c"][ci]["mf"][j] for s in S.values() if ci in s["c"]) for j in range(36)]
+        bad = [M[j] for j in range(12, 36) if B[j] and U[j] / B[j] > 1.8]
+        if bad:
+            print(f"[겔마스크 경고] {c[1]} 추정 ÷ 배지 1.8배 넘는 달 {bad[-6:]}")
+    st = collections.Counter()
+    for s in S.values():
+        A = [m for m, v in s["m"].items() if v == 0]
+        b = min(s["m"].values(), default=9)
+        st["확정(한 곳)" if len(A) == 1 else "확정(여러 공장)" if A else {1: "통관", 2: "유력", 3: "원산지만", 9: "모름"}[b]] += s["v12"]
+    print("제조사 확인(12개월 판매액) " + " · ".join(f"{k} {v / tot * 100:.1f}%" for k, v in st.most_common()))
+    for s in S.values():          # 아마존 제조사 칸에 손 표에 없는 공장이 보이면 알린다 → makers.tsv 를 고칠 것
+        if s["ln"] >= 0 and L[s["ln"]]["ev"] and s["v12"] > 0.3:
+            new = [f for f, _ in s["am"] if f not in [e[0] for e in L[s["ln"]]["ev"]]]
+            if new:
+                print(f"[제조사 확인] {s['a']} {L[s['ln']]['n']} — 아마존 칸에 {new} (표엔 {sorted({e[0] for e in L[s['ln']]['ev']})})")
+    T = {c: tt_block(c, KB, L, F, S) for c in TTC if os.path.exists(TF(c))}
+    if T:
+        o["tt"] = T
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    s = json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+    open(OUT, "w", encoding="utf-8").write(s)
+    print(f"→ patchgel.json {len(s.encode()) / 1e3:,.0f}KB")
 
 
 if __name__ == "__main__":

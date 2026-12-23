@@ -1,0 +1,208 @@
+id	제조사	확실성(확정·통관·유력·원산지)	근거(amz·oy·shop·bpom·bl·news·web)	링크(빈칸으로 여러 개)	메모
+bd-set	제닉	확정	bpom	bpom:NA26240200168	콜라겐·씨켈프
+bd-set	엔코스	확정	bpom	bpom:NA26240200170 bpom:NA26250200005	콜라겐·비타
+bd-set	아이큐어	확정	oy	oy:A000000184348	콜라겐·세라놀·PDRN
+bd-bio	제닉	확정	amz	amz:co.uk/B0B2RM68G2	영국 아마존 제조사 칸 GENIC CO., LTD
+bd-bio	제닉	확정	bpom	bpom:NA26240200168	
+bd-bio	엔코스	확정	amz	amz:de/B0B2RM68G2	독·이·스 아마존 제조사 칸 ANCORS
+bd-bio	엔코스	확정	bpom	bpom:NA26240200170	
+bd-bio	엔코스	확정	oy	oy:A000000181343	
+bd-bio	아이큐어	확정	oy	oy:A000000181345 oy:A000000184348 oy:A000000221807 oy:A000001005254	국내 상품고시 — 콜라겐
+bd-bio	제닉	확정	news	https://www.shinhangroup.com/kr/archive/insight/extend/detail/33276	신한 리포트 — 제닉·엔코스·아이큐어 다중 생산
+bd-cera	엔코스	확정	bpom	bpom:NA26240200169	
+bd-cera	아이큐어	확정	oy	oy:A000000184348 oy:A000000181345	국내 상품고시 — 세라놀
+bd-cavm	아이큐어	확정	oy	oy:A000000259224	
+bd-cavm	제닉	확정	bpom	bpom:NA26260200215	
+bd-kelp	제닉	확정	amz	amz:co.uk/B0DR7P1TKL	영·프 아마존 제조사 칸
+bd-kelp	제닉	확정	oy	oy:A000000249348	
+bd-vita	엔코스	확정	amz	amz:co.uk/B0DPM1D9N2	
+bd-vita	엔코스	확정	bpom	bpom:NA26250200005	
+bd-vita	엔코스	확정	oy	oy:A000000181343	
+bd-ecav	코스맥스	확정	amz	amz:co.uk/B0GD6WQZVJ	
+bd-ecav	코스맥스	확정	bpom	bpom:NA26260200183	
+bd-ecav	코스맥스	확정	oy	oy:A000000254492 oy:A000000268419	
+bd-evit	씨엔에프	확정	amz	amz:co.jp/B0H2YWS72W	
+bd-evit	씨엔에프	확정	bpom	bpom:NA26260200358	
+bd-ecol	코스맥스	확정	amz	amz:co.uk/B0GD6R7CFJ	
+bd-ecol	코스맥스	확정	bpom	bpom:NA26260200182	
+bd-ecol	코스맥스	확정	oy	oy:A000000254492 oy:A000000268419	
+bd-any	제닉	확정	bpom	bpom:NA26240200168	콜라겐·씨켈프
+bd-any	엔코스	확정	bpom	bpom:NA26240200170 bpom:NA26250200005	콜라겐·비타
+bd-any	아이큐어	확정	oy	oy:A000000184348	콜라겐·세라놀·PDRN
+bd-any	제닉	확정	news	https://www.shinhangroup.com/kr/archive/insight/extend/detail/33276	신한 리포트 — 제닉·엔코스·아이큐어 다중 생산
+mc-nad	코스맥스	확정	shop	https://themedicube.co.kr/product/detail.html?product_no=2987	공식몰 화장품제조업자
+mc-koj	코스맥스	확정	shop	https://themedicube.co.kr/product/detail.html?product_no=1969	공식몰 화장품제조업자
+mc-koj	코스맥스	확정	oy	oy:A000000242956	
+mc-pdrn	코스맥스	확정	shop	https://themedicube.co.kr/product/detail.html?product_no=1740	공식몰 화장품제조업자
+mc-pdrn	코스맥스	확정	bpom	bpom:NA26250200462	
+mc-pdrn	코스맥스	확정	oy	oy:A000000209123 oy:A000000242956 oy:A000000252726	
+mc-ejel	코스맥스	유력	news	https://blog.naver.com/forsword/224498839388	국내 미판매 — 고시가 없다. 메디큐브 겔마스크·아이패치가 모두 코스맥스 생산
+mc-epdr	코스맥스	확정	shop	https://themedicube.co.kr/product/detail.html?product_no=2714	공식몰 화장품제조업자
+mc-epdr	코스맥스	확정	oy	oy:A000000265681	
+as-txa	엔코스	확정	oy	oy:A000001002278	
+cx-esn	코스맥스	확정	bpom	bpom:NA26210200132	
+cx-epd	이미인	확정	bpom	bpom:NA26260200173	
+cx-epe	이미인	확정	bpom	bpom:NA26250100068	
+cx-face	엔코스	확정	bpom	bpom:NA26250200026 bpom:NA26250200482 bpom:NA26250200514 bpom:NA26260200038	
+cx-face	엔코스	확정	oy	oy:A000000233221 oy:A000000225569	
+ab-epd	진코스텍	확정	amz	amz:com/B0F8TV2MNB	미·독·프·스 아마존 제조사 칸
+ab-epd	코스맥스	확정	oy	oy:A000000260107	국내 3종 묶음 고시
+ab-egl	코스맥스	확정	amz	amz:com/B0GMQKFBXY	제조사 칸에 COSMAX & Jincostech
+ab-egl	진코스텍	확정	amz	amz:com/B0GMQKFBXY	제조사 칸에 COSMAX & Jincostech
+ab-egl	코스맥스	확정	oy	oy:A000000260107	
+ab-eco	코스맥스	확정	amz	amz:com/B01CVXSPBO	제조사 칸에 COSMAX & Jincostech
+ab-eco	진코스텍	확정	amz	amz:com/B01CVXSPBO	제조사 칸에 COSMAX & Jincostech
+ab-eco	코스맥스	확정	bpom	bpom:NA26240100317	
+ab-eco	코스맥스	확정	oy	oy:A000000211482 oy:A000000260107	
+ab-gel	코스맥스	확정	bpom	bpom:NA26240200164 bpom:NA26240200165 bpom:NA26240200166	
+ab-gel	코스맥스	확정	oy	oy:A000000185175 oy:A000000184496	
+dr-eye	이미인	확정	amz	amz:com/B0CJJZYR9Y	
+dm-tx	코스메카코리아	확정	amz	amz:com/B0GL7N9FNL	
+dm-eye	진코스텍	확정	shop	https://m.shilladfs.com/estore/kr/ko/p/5823046	신라면세점 상품고시
+bj-eye	한국콜마	확정	amz	amz:com/B0FHH37MZJ	
+bj-eye	한국콜마	확정	bpom	bpom:NA26260200051	
+bj-eye	제이티	확정	bpom	bpom:NA26260200341	
+bj-eye	제이티	확정	oy	oy:A000000265019	
+mh-eye	진코스텍	확정	amz	amz:com/B0D4Q8SR9Z	
+mh-eye	진코스텍	확정	oy	oy:A000000233468 oy:A000000233470	
+mh-hyp	이미인	확정	oy	oy:A000000212351 oy:A000000212350	콜라겐·PDRN·마데카소사이드
+mh-nude	아이큐어	확정	bpom	bpom:NA26220200248 bpom:NA26220200249 bpom:NA26220200247	
+mh-nude	아이큐어	확정	oy	oy:A000000186552 oy:A000000169247	
+sb-melt	한국콜마	확정	amz	amz:com/B0DK8JTM7F	콜마스크(한국콜마 자회사)
+sb-melt	한국콜마	확정	bpom	bpom:NA26262000095	콜마스크
+sb-gold	코스맥스	확정	amz	amz:com/B0GC5TBVNP	
+sb-oth	이미인	확정	amz	amz:com/B0D53X3N9D	
+sb-oth	이미인	확정	bpom	bpom:NA26250200396 bpom:NA26250200359 bpom:NA26250200358	
+sb-oth	코스맥스	확정	bpom	bpom:NA26260200237 bpom:NA26260200236 bpom:NA26260200235	2026-07 재등록
+sb-deep	이미인	확정	amz	amz:com/B0D3PT1D26	
+sb-deep	코스맥스	확정	amz	amz:ca/B0CJFFR574	
+sb-deep	코스맥스	확정	bpom	bpom:NA26250200373	
+sb-deep	코스맥스	확정	oy	oy:A000000210971	
+an-eye	이미인	확정	amz	amz:com/B0GXJSNT3K	
+an-eye	이미인	확정	bpom	bpom:NA26260200396	
+an-cat	코스메카코리아	확정	bpom	bpom:NA26260200401	
+an-peach	메가코스	확정	bpom	bpom:NA26250200193 bpom:NA26250200194	
+an-heart	씨엔에프	확정	bpom	bpom:NA26250200299	38g × 4매
+an-heart	메가코스	확정	amz	amz:com/B0DHJFNC2H	아마존 제조사 칸 · 인니 등록은 씨엔에프
+an-vita	제닉	확정	bpom	bpom:NA26260200090 bpom:NA26260200034	비타 34g · 세라마이드 배리어 29g
+mz-gold	제닉	확정	amz	amz:com/B07KGMWBHM	제조사 칸에 COSON·GENIC
+mz-gold	코스온	확정	amz	amz:com/B07KGMWBHM	제조사 칸에 COSON·GENIC
+mz-eye	제닉	확정	amz	amz:fr/B0814HSZKZ	
+mz-eye	코스온	확정	amz	amz:com/B0C2V8LGR8	미국 아마존 제조사 칸 COSON
+da-eye	코스맥스	확정	bpom	bpom:NA26250100209 bpom:NA26250100302	
+da-vit	코스맥스	확정	amz	amz:com/B0HHMYJJHK	
+gd-eye	코스맥스	확정	bpom	bpom:NA26250200147 bpom:NA26260200395	
+gd-eye	코스맥스	확정	oy	oy:A000000229781	
+gd-gel	엔코스	확정	oy	oy:A000000234229 oy:A000000223797	
+nb-eye	씨엔에프	확정	oy	oy:A000001009603	
+nb-film	이미인	확정	bpom	bpom:NA26260200347	
+nb-film	이미인	확정	oy	oy:A000000228221 oy:A000000228222	
+vt-2st	뷰티맥스	확정	amz	amz:com/B0DHGTM4KW	2단계 겔마스크(1단계 앰플은 이엔씨)
+vt-2st	뷰티맥스	확정	bpom	bpom:NA26250200393 bpom:NA26250200452 bpom:NA26250200453 bpom:NA26250200400 bpom:NA26250200368	
+vt-face	뷰티맥스	확정	amz	amz:com/B0DHGWWCNM	
+vt-face	뷰티맥스	확정	bpom	bpom:NA26260200048	
+vt-face	뷰티맥스	확정	oy	oy:A000000216318 oy:A000000213091	
+vt-ecaf	이엔씨	확정	bpom	bpom:NA26260200343	
+vt-eye	진코스텍	확정	amz	amz:com/B0GQZ8VDNW	
+vt-eye	진코스텍	확정	bpom	bpom:NA26260200353	
+mx-all	진코스텍	확정	amz	amz:com/B0F3HYKX8T	
+to-eye	코바스	확정	oy	oy:A000000259737	
+to-gel	코스맥스	확정	bpom	bpom:NA26260200039	
+to-gel	코스맥스	확정	oy	oy:A000000210207 oy:A000000195479 oy:A000000192295	
+rl-1025	엔코스	확정	bpom	bpom:NA26240200015 bpom:NA26260200094	
+rl-vl	한국콜마	확정	amz	amz:com/B0F1G4NGVG	
+rl-vl	한국콜마	확정	bpom	bpom:NA26260200140 bpom:NA26260200151	
+rl-vl	한국콜마	확정	oy	oy:A000000227267 oy:A000000227268	
+rl-fi	코스맥스	확정	bpom	bpom:NA26260200121	
+rl-fi	코스맥스	확정	oy	oy:A000000211151 oy:A000000211149	
+rj-pore	코스메카코리아	확정	oy	oy:A000000243330	
+rj-bst	이미인	확정	oy	oy:A000000264455	부스터샷 겔마스크 고시
+cm-eye	한국콜마	확정	oy	oy:A000000259591	
+cm-ret	코스메카코리아	확정	bpom	bpom:NA26260200272	
+is-all	씨앤텍	확정	oy	oy:A000000258880 oy:A000000198852 oy:A000000252011 oy:A000000252016	
+is-all	씨앤텍	확정	bpom	bpom:NA26260200320 bpom:NA26260200321	
+ve-eye	제닉	확정	amz	amz:com/B0GZ9BBZ38	
+ve-eye	제닉	확정	oy	oy:A000001009609	
+bw-eye	이미인	확정	oy	oy:A000000207817	
+bw-oth	이미인	유력	oy	oy:A000000207817	같은 브랜드 아이패치·겔마스크가 이미인 생산
+hb-film	제닉	확정	oy	oy:A000000212566 oy:A000000239107 oy:A000000212579	
+ar-sup	코스메카코리아	확정	oy	oy:A000000253571 oy:A000000252256 oy:A000000253568	
+ar-cica	뷰티화장품	확정	bpom	bpom:NA26250100950	
+sn-eye	제이티	확정	oy	oy:A000000176920 oy:A000000188227 oy:A000000209139	
+sn-eye	제닉	확정	oy	oy:A000000254380	빅 패치 60매
+ps-tea	제닉	확정	amz	amz:com/B09BB7ZNW6	
+ps-tea	제닉	확정	bpom	bpom:NA26230200329	
+hm-eye	진코스텍	확정	bpom	bpom:NA26220200338 bpom:NA26190205621	
+bt-eye	미스킨	확정	amz	amz:com/B07T6574BH	
+bt-eye	미스킨	확정	bpom	bpom:NA26200200017	
+kl-eye	진코스텍	확정	bpom	bpom:NA26260200302	
+ks-eye	한국콜마	확정	bpom	bpom:NA26260100681	
+ks-gel	진코스텍	확정	bpom	bpom:NA26260200389	
+nc-gel	진코스텍	확정	bpom	bpom:NA26250200034 bpom:NA26250200004	
+al-hyal	제닉	확정	bpom	bpom:NA26260200222	
+al-gel	엔코스	확정	bpom	bpom:NA26250200239 bpom:NA26260200134 bpom:NA26260200135	
+lv-gel	피코스텍	확정	bpom	bpom:NA26250200327 bpom:NA26250200398	
+lv-gel	피코스텍	확정	oy	oy:A000000244392	
+lv-gel	이미인	확정	amz	amz:com/B09CGPLBTX	아마존 제조사 칸
+wd-gel	뷰티화장품	확정	oy	oy:A000000233497 oy:A000000229315 oy:A000000229316	
+dj-cryo	엔코스	확정	bpom	bpom:NA26250200581 bpom:NA26250200582 bpom:NA26250200583 bpom:NA26250200584	
+in-ret	이미인	확정	bpom	bpom:NA26260200394	
+in-gel	이미인	유력	bpom	bpom:NA26260200394	같은 라인 레티놀 겔마스크가 이미인
+pr-vit	엔코스	확정	oy	oy:A000000231294	
+pr-pdrn	이미인	확정	oy	oy:A000000244413 oy:A000000248965	
+dj-pdrn	코스맥스	확정	bpom	bpom:NA26260200275	36mL × 4매
+sk-wg	이미인	확정	bpom	bpom:NA26210200467	
+pl-gin	이미인	확정	bl	seair:product-ginseng-collagen-mask	수출자가 공장 본인 · IMINE → PEACH AND LILY INC · GLASS SKIN GINSENG COLLAGEN MASK 7CT · 2026-07·10
+io-ret	엔코스	확정	oy	oy:A000000234085	
+bh-all	코스맥스	확정	amz	amz:com/B0HJ1WSN5J	
+bh-all	코스맥스	확정	oy	oy:A000000210015 oy:A000000204388	
+pd-all	씨앤텍	확정	bpom	bpom:NA26210200363 bpom:NA26210200365 bpom:NA26210200367	
+sr-all	엘에스화장품	확정	bpom	bpom:NA26240200369 bpom:NA26250200228 bpom:NA26250200013	
+fs-col	(한국산)	원산지	web	https://lgbeauty.com/products/at-home-aesthetics-original-collagen-mask-set	LG생활건강 미국몰 Made in Korea
+pt-eye	(한국산)	원산지	web	https://www.yesstyle.com/en/petitfee-gold-hydrogel-eye-patch-60pcs-30pairs/info.html/pid.1052711096	
+ty-eye	엔코스	유력	bpom	bpom:NA26230200302	판다스드림 아이패치가 엔코스
+gs-all	허베이 허우더한팡	통관	bl	seair:product-under-eye-skincare-patches	수출자 HOUDE HANFANG → 수입자 BUMFUZZLE LLC(아마존의 grace & stella 판매자) · 24 PAIRS/BOX
+gs-all	(중국산)	원산지	web	amz:co.uk/B014E2D6BY	아마존 상세 원산지 중국
+mk-all	(중국산)	원산지	web	https://www.ebay.co.uk/itm/188814049026	판매 페이지 Country of Origin China
+th-all	제이티	확정	shop	https://terezandhonor.kr/product/detail.html?product_no=22 https://terezandhonor.kr/product/detail.html?product_no=33 https://terezandhonor.kr/product/detail.html?product_no=34	한국 공식몰 상품설명 — 카페인·콜라겐·비타민C 3종 모두 (주)제이티 · 책임판매 (주)케이피타운
+th-all	제이티	확정	web	https://digitalcontent.target.com/vault/1780012800/CLOUD_1e6934c3-252f-4d2a-92de-fc3415499d06.pdf	Target 에 올라온 비타민C 라벨 PDF
+qs-all	(한국 배합 표기)	원산지	shop	https://officialquasi.com	공식몰 'Formulated in Korea · 서울 연구소와 협업' — 공장 이름·만든 나라 표기 없음
+tp-eye	퍼스트마켓	통관	bl	seair:product-topicals	수출자 FIRSTMARKET · 2026-05
+tp-eye	퍼스트마켓	통관	bl	iy:company/topicals	
+sf-eye	아이랩스코리아	통관	bl	seair:product-jet-lag	수출자 ILABS KOREA · 2026-11
+sf-eye	아이랩스코리아	통관	bl	iy:company/summer-fridays	
+pr-water	퍼스트마켓	통관	bl	seair:product-hydra-gel-eye-mask	2026-07 WAT DRENCH HYDRA-GEL EYE 60
+pr-water	본느	통관	bl	iy:company/peter-thomas-roth	임포트예티 공급사 목록
+pr-gold	퍼스트마켓	통관	bl	seair:product-eye-gel-patches seair:product-gold-eye-patch	2026-11 24K GOLD HYDRA-GEL · 2026-05 FIRM X COLLAGEN
+pr-oth	퍼스트마켓	유력	bl	seair:product-gold-eye-patch	같은 하이드라겔 계열을 퍼스트마켓이 공급
+lu-eye	코바스	통관	bl	iy:company/lux-unfiltered	수출자 KOVAS(품명 'Skin Care Product')
+lu-eye	(한국산)	원산지	web	amz:com/B0DPRGGPQS	아마존 상세 Made in Korea
+po-eye	본느	통관	bl	iy:company/rare-beauty	수출자 BONNE → RARE BEAUTY BRANDS(패치올로지 본사)
+po-eye	본느	통관	bl	iy:supplier/bonne	
+po-face	본느	유력	bl	iy:company/rare-beauty	
+pa-eye	광저우 마이커리야	통관	bl	seair:product-hyaluronic-acid-eye-mask	수출자 GUANGZHOU MAIKELIYA · 2026-10·11
+px-all	한웅	통관	bl	seair:product-detoxifeye	수출자 HANWOONG · DETOXIFEYE·FORTIFEYE·NUTRIFEYE·DREAM-Y·BEAUTIFEYE
+px-all	한웅	통관	bl	iy:company/pixi	
+lo-face	(중국산)	원산지	web	https://www.ocado.com/products/l-oreal-paris-revitalift-filler-glass-skin-mask-4pk/685531011	오카도 원산지 표기
+bl-all	(중국산)	원산지	web	https://www.ebay.de/itm/226733679870	판매 페이지 원산지
+os-all	(중국산)	원산지	web	https://www.ebay.com/itm/237049404043	판매 페이지 원산지
+jl-all	제이앤디(JND)	통관	bl	seair:product-eye-gels	수출자 JND CORP · BRO MASK·EYE GELS · 2026-07
+nz-all	(중국산)	원산지	web	https://www.ebay.com/itm/237205542037	판매 페이지 원산지
+ai-all	(중국산)	원산지	web	https://www.ebay.com/itm/205161316023	상자 사진 Made in China
+gm-eye	(한국산)	원산지	web	https://theskincarelibrary.com/products/good-molecules-caffeine-energizing-hydrogel-eye-patches-single-60-patches	판매 페이지 Made in Korea
+lp-all	(한국산)	원산지	web	https://loopsbeauty.com/pages/about-loops-beauty	공식몰
+sp-all	장저우 앨릴리	통관	bl	seair:product-spalife	수출자 ZHANGZHOU ALILY BIOTECHNOLOGY → MY SPA LIFE · 2026-10
+sp-all	광저우 스페이	통관	bl	iy:company/my-spalife	2026-11 SHIFEI
+ye-eye	(한국산)	원산지	web	amz:co.uk/B0CFL71BR4	아마존 상세 Made in Korea
+aq-eye	(프랑스산)	원산지	web	https://www.amazon.fr/dp/B0DKY7KRBY	아마존 원산지 프랑스
+wb-eye	마크앤팀스	통관	bl	seair:product-baggage-claim	수출자 MARK AND TEAMS · 2026-10
+11-eye	뷰티화장품	확정	bpom	bpom:NA26240200279 bpom:NA26240200230 bpom:NA26240200231	
+eb-face	(한국산)	원산지	web	amz:com/B0F28WJZR3	아마존 상세 Made in Korea
+do-eye	(중국산)	원산지	web	https://poshmark.com/listing/DERMORA-Golden-Glow-Eye-Patches-15-Pairs-6b01d8155ad4bef521d4f45c	포장 문구 Made in China(중고 판매글)
+el-eye	제닉	확정	bpom	bpom:NA26260200277 bpom:NA26200200462 bpom:NA26260200283	하이드라겔 아이마스크·마스크
+sk-eye	(한국산)	원산지	web	https://skyniceland.com/pages/hydrocool-eye-gels	공식몰
+fo-eye	씨앤텍	확정	bpom	bpom:NA26260200265	
+br-eye	광저우 보판	확정	bpom	bpom:NA11260200145 bpom:NA11260200146 bpom:NA11260200131	
+mb-eye	에이팩벤처스코리아	통관	bl	seair:product-hydrating-eye-mask	수출자 APAC VENTURES KOREA · 2026-06
+ga-eye	퉁링 제야	확정	bpom	bpom:NA11200200108	
+lap	엔코스	확정	amz	amz:com/B0DTQ11K1B	

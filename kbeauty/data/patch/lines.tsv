@@ -1,0 +1,135 @@
+id	브랜드(정규식)	제품	종류(eye·face·빈칸=둘 다)	제목에 있어야(정규식)	제목에 없어야(정규식)
+bd-set	biodance|バイオダンス	마스크 디스커버리 세트	face	discovery|variety|gift set	
+bd-bio	biodance|バイオダンス	바이오 콜라겐 리얼 딥 마스크	face	bio.{0,3}[ck]oll?ag|バイオコラーゲン	
+bd-cera	biodance|バイオダンス	하이드로 세라놀 리얼 딥 마스크	face	cera.{0,2}nol|セラノール	
+bd-cavm	biodance|バイオダンス	캐비어 PDRN 리얼 딥 마스크	face	caviar|キャビア|pdrn	
+bd-kelp	biodance|バイオダンス	씨켈프 리얼 딥 마스크	face	kelp|ケルプ	
+bd-vita	biodance|バイオダンス	비타 나이아신아마이드 리얼 딥 마스크	face	vita|ビタ	
+bd-any	biodance|バイオダンス	리얼 딥 마스크(종류 여럿·고르기)	face	.	
+bd-ecav	biodance|バイオダンス	캐비어 PDRN 아이패치	eye	caviar|キャビア	
+bd-evit	biodance|バイオダンス	비타 나이아신아마이드 아이패치	eye	vita|ビタ	
+bd-ecol	biodance|バイオダンス	콜라겐 펩타이드 아이패치	eye	collagen|コラーゲン	
+mc-nad	medicube|メディキューブ	EGF NAD 퍼밍 겔마스크	face	\bnad\b|egf	
+mc-koj	medicube|メディキューブ	코직애씨드 터메릭 겔마스크	face	kojic|turmeric|コウジ|ターメリック	
+mc-pdrn	medicube|メディキューブ	PDRN 핑크 콜라겐 겔마스크	face	pdrn|pink|ピンク	
+mc-ejel	medicube|メディキューブ	젤리 아이마스크 · 코직 아이&페이스 패치	eye	jelly eye|kojic|turmeric	
+mc-epdr	medicube|メディキューブ	PDRN 핑크 카페인 콜라겐 아이패치	eye	.	
+as-txa	aprilskin	TXA 핑크 캡슐 겔마스크	face	txa|gel	
+cx-esn	cosrx|コスアールエックス|コースアールエックス	스네일 하이드로겔 아이패치	eye	snail|スネイル|かたつむり	
+cx-epd	cosrx|コスアールエックス|コースアールエックス	5 PDRN 콜라겐 아이패치	eye	pdrn	
+cx-epe	cosrx|コスアールエックス|コースアールエックス	펩타이드 콜라겐 아이패치	eye	.	
+cx-face	cosrx|コスアールエックス|コースアールエックス	하이드로겔 마스크 4종(스네일·펩타이드·알파알부틴·PDRN)	face	.	
+ab-epd	abib|アビブ	PDRN 레티날 아이패치	eye	pdrn	
+ab-egl	abib|アビブ	글루타치온 아이패치	eye	glutath?ione?|kojic|グルタチオン|glutati|glutathion	
+ab-eco	abib|アビブ	콜라겐 아이패치 부활초	eye	.	
+ab-gel	abib|アビブ	콜라겐 겔마스크(부활초·어성초·수분초)	face	gel mask|ゲル	
+dr-eye	drmtlgy	브라이트닝 아이마스크	eye	.	
+dm-tx	drmelaxin	TX 아스타잔틴 하이드로겔 마스크	face	.	
+dm-eye	drmelaxin	시멘리트 칼슘 볼륨 아이패치	eye	.	
+bj-eye	beautyofjoseon	리바이브 인삼 레티날 아이패치	eye	.	
+mh-eye	mediheal	콜라겐 앰플·캡슐 아이패치	eye	retinol|レチノール|vita|ビタ|pdrn|rose|ampoule|アンプル|capsule|カプセル	
+mh-hyp	mediheal	하이퍼 겔마스크	face	hyper|ハイパー	
+mh-nude	mediheal	누드겔 마스크	face	nude|ヌード|n\.?m\.?f	
+sb-melt	sungboon|ソンブン	딥 콜라겐 멜팅 아이패치	eye	melting	
+sb-gold	sungboon|ソンブン	실크 펩타이드 EGF 골드 마스크	face	silk|egf|gold	
+sb-oth	sungboon|ソンブン	딥 콜라겐 비타·수분·시카 마스크	face	niacin|hyalu|cica|tea ?tree	
+sb-deep	sungboon|ソンブン	딥 콜라겐 파워 부스팅 마스크	face	deep collagen	pdrn|vitamin glow
+an-eye	^anua|アヌア	레티놀 베리 아이패치	eye	retinol|レチノール	
+an-cat	^anua|アヌア	카테킨 크라이오 아이패치	eye	catechin|カテキン	
+an-peach	^anua|アヌア	복숭아·쌀 콜라겐 마스크	face	peach|rice|桃|ライス	
+an-heart	^anua|アヌア	어성초 70 콜라겐 마스크	face	heartleaf|ドクダミ	
+an-vita	^anua|アヌア	비타·세라마이드 콜라겐 마스크	face	vita|ceramide	
+mz-gold	mizon	24K 골드 스네일 아이패치	eye	gold|hyaluron	
+mz-eye	mizon	아이 겔 패치(콜라겐·진주 등)	eye	.	
+da-eye	dalba	화이트 트러플 더 리얼 아이패치	eye	.	
+da-vit	dalba	비타 캡슐 하이드로겔 마스크	face	vita|ビタ	
+gd-eye	goodal|グーダル	청귤 비타C 아이패치	eye	.	
+gd-gel	goodal|グーダル	겔마스크(청귤·어성초)	face	.	
+nb-eye	numbuzin|ナンバーズイン	9번 NAD 아이패치	eye	.	
+nb-film	numbuzin|ナンバーズイン	2번 로즈 PDRN 오버나잇 필름	face	.	
+vt-2st	^vt|vtcosmetics	리들샷 2스텝 하이드로겔 마스크	face	reedle|cicars|step	
+vt-face	^vt|vtcosmetics	PDRN 하이드로겔 마스크	face	.	
+vt-ecaf	^vt|vtcosmetics	카페인 아이패치	eye	caffeine	
+vt-eye	^vt|vtcosmetics	PDRN 아이패치	eye	pdrn	
+mx-all	mixsoon	콜라겐·콩·시카 하이드로겔		.	
+to-eye	torriden|トリデン	다이브인 수분볼륨 아이패치	eye	dive|ダイブ	
+to-gel	torriden|トリデン	셀메이징 콜라겐 겔마스크	face	.	
+rl-1025	roundlab|ラウンドラボ	1025 독도 워터겔 마스크	face	1025|독도|dokdo|birch	
+rl-vl	roundlab|ラウンドラボ	동백 딥 콜라겐 V 리프팅 겔마스크	face	\bv.?lift	
+rl-fi	roundlab|ラウンドラボ	동백 콜라겐 탄력 겔마스크	face	camellia|ツバキ|椿	
+rj-pore	rejuran|リジュラン	포어 타이트닝 겔마스크	face	pore|毛穴|ポア	
+rj-bst	rejuran|リジュラン	앰플 리프팅 겔마스크	face	lifting|booster|ampoule	
+cm-eye	celimax	트라넥삼산 아이패치	eye	.	
+cm-ret	celimax	레티날 겔마스크	face	retinal|vita	
+is-all	isoi|アイソイ	아이패치·겔마스크		.	
+ve-eye	verafect	부스트 그린티 아이패치	eye	.	
+bw-eye	bewants	피토콜라겐 아이패치	eye	collagen(?!.*pdrn)	glutath|pdrn
+bw-oth	bewants	글루타치온·PDRN 아이패치	eye	.	
+hb-film	houseofb	글루타치온·PDRN 페이스 필름	face	.	
+ar-sup	arocell	슈퍼 콜라겐 마스크	face	super collagen	
+ar-cica	arocell	시카 하이드로겔 마스크	face	cica	
+sn-eye	^snp|エスエンピ	골드 콜라겐·글루타치온 아이패치	eye	.	
+ps-tea	pyunkang	블랙티 타임리버스 아이패치	eye	.	
+hm-eye	heimish	하이드로겔 아이패치	eye	.	
+bt-eye	benton	스네일비 아이패치	eye	.	
+kl-eye	klairs	블루 카페인 아이패치	eye	.	
+ks-eye	ksecret	SEOUL1988 레티날 아이패치	eye	.	
+ks-gel	ksecret	SEOUL1988 하이드로겔 마스크	face	.	
+nc-gel	nacific	콜라겐 겔마스크	face	.	
+al-hyal	ariul	하이알 PDRN 하이드로겔 마스크	face	pdrn	
+al-gel	ariul	엑스퍼트 하이드로겔 마스크	face	.	
+lv-gel	luvum	시카·PDRN 겔마스크	face	.	
+wd-gel	wellderma	마이크로홀 하이드로겔 마스크	face	.	
+dj-cryo	drjart	크라이오 러버 마스크	face	cryo|rubber	
+in-ret	innisfree|イニスフリー	레티놀 시카 겔마스크	face	retinol|レチノール	セット|set
+in-gel	innisfree|イニスフリー	겔마스크(비타C·그린티·PDRN)	face	.	
+pr-vit	primera|プリメラ	비타티놀·비타민C 겔마스크	face	vita|ビタ	
+pr-pdrn	primera|プリメラ	PDRN 겔마스크	face	pdrn|niacin	
+dj-pdrn	^drrejuall|reju.?all	어드밴스드 PDRN 리쥬버네이팅 마스크	face	pdrn|rejuvenat	
+sk-wg	^skin1004	센텔라 워터겔 시트 마스크	face	water ?gel|ウォーターゲル	
+pl-gin	^peachlily|peach ?(&|and) ?lily	글래스스킨 인삼 콜라겐 마스크	face	ginseng	
+io-ret	iope|アイオペ	레티놀 딥 콜라겐 겔마스크	face	retinol	
+bh-all	biohealboh|バイオヒール	콜라겐 리모델링 아이패치·겔마스크		collagen|コラーゲン	
+mt-water	meditherapy	블루레이어 워터돔 마스크	face	.	
+pd-all	purederm	아이 겔 패치·콜라겐 마스크		.	
+sr-all	skinrepublic	하이드로겔 아이마스크·마스크		.	
+fs-col	thefaceshop	콜라겐 하이드로겔 마스크	face	.	
+gb-eye	genabelle	PDRN 360 아이마스크	eye	.	
+pt-eye	petitfee	하이드로겔 아이패치	eye	.	
+ty-eye	tonymoly	아이패치	eye	.	
+gs-all	gracestella	언더아이 마스크 24페어 등	eye	.	
+mk-all	maskiss	24K 골드 언더아이 패치	eye	.	
+th-all	terezhonor|terezandhonor	하이드로겔 아이마스크		.	
+tp-eye	topicals	페이디드 언더아이 마스크	eye	.	
+qs-all	quasi	바이오 콜라겐·PDRN 마스크	face	.	
+sf-eye	summerfridays	제트랙 아이패치	eye	.	
+pr-water	peterthomasroth	워터드렌치 하이드라겔 아이패치	eye	water drench	
+pr-gold	peterthomasroth	24K 골드·펌엑스 아이패치	eye	24k|gold|firm	cucumber
+pr-oth	peterthomasroth	그 밖 하이드라겔 아이패치	eye	.	
+lu-eye	luxunfiltered	아이스드 라떼 아이패치	eye	.	
+po-eye	patchology	플래시패치·로제 아이패치	eye	.	
+po-face	patchology	하이드로겔 마스크	face	.	
+pa-eye	peauamie|yeokoe	언더아이 패치	eye	.	
+px-all	^pixi	디톡시파이 등 아이패치		eye|patch	
+lo-face	lorealparis	글래스스킨 하이드로겔 마스크	face	glass skin	
+bl-all	bloomora	언더아이 패치		.	
+os-all	onespring	언더아이 패치		.	
+jl-all	jaxonlane	브로 마스크		.	
+nz-all	nazano	24K 골드 아이패치		.	
+ai-all	aileory	언더아이 패치		.	
+gm-eye	goodmolecules	카페인 하이드로겔 아이패치	eye	.	
+lp-all	^loops	하이드로겔 마스크		.	
+sp-all	spalife	언더아이 패치		.	
+ye-eye	yepoda	디퍼프 아이스프레소	eye	.	
+aq-eye	aloeparis	하이드로겔 아이패치	eye	.	
+wb-eye	wanderbeauty	배기지 클레임 아이패치	eye	.	
+11-eye	111skin	크라이오·블랙다이아몬드·로즈골드 아이마스크	eye	.	
+eb-face	ebanel	바이오 콜라겐 마스크	face	.	
+do-eye	dermora	골든글로우 아이패치	eye	.	
+el-eye	^elemis	하이드라겔 아이마스크	eye	hydra.?gel	
+sk-eye	skyniceland	하이드로쿨 아이패치	eye	.	
+fo-eye	^foreo	아이리스 하이드로겔 아이마스크	eye	.	
+br-eye	breylee	아이마스크	eye	.	
+mb-eye	mariobadescu	하이드로겔 언더아이 마스크	eye	.	
+ga-eye	^garnier	하이드라밤 아이 세럼 마스크	eye	.	
+lap	lapcos	하이드로겔 마스크		.	

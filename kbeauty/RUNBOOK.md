@@ -2,7 +2,7 @@
 
 왜 이렇게 생겼는지는 루트 `CLAUDE.md` 의 'K뷰티 채널 모델' 절. 여기는 크롬 도구가 붙은 세션(또는 사람)이 따라 하는 순서다.
 
-> **2026-12-23 패치·겔마스크 SKU 전체 = 2주마다** — 아래 **1-i**. `python3 kbeauty/patch.py --due` 가 1 이고 이번 회차 나라가 다 끝났을 때만(국면 회차가 먼저다).
+> **2026-12-23 겔마스크류 SKU 전체(8개국 · 만드는 곳) = 4주마다** — 아래 **1-i**. `python3 kbeauty/patch.py --due` 가 1 이고 이번 회차 나라가 다 끝났을 때만(국면 회차가 먼저다).
 
 > **2026-12-15 회차가 주 3번이다(사용자 "주중에도 계속 돌아가게 — 지역별 주중에 두 번씩")** — 주말 회차 = 토 18시 시작(브리핑 보냄) · **주중 회차 = 화 18시 · 목 18시 시작**(8개국 Keepa + 틱톡샵 FastMoss 148곳을 다시 받아 화면만 갱신).
 > 차례 판정은 그대로 `phase_brief.py --due`(이번 회차 시작 뒤 미국 원재료가 없으면 0) → `week_recv.py --todo`(빠진 나라) · 틱톡샵은 `phase_brief.py --fm-due` · 지금 회차는 `--round`(주말 0 · 주중 1).
@@ -380,7 +380,7 @@ Keepa·EchoTik 에 로그인하지 않는다(풀려 있으면 알림만). 사용
 틱톡샵도 12/06 손 회차 뒤로 멈췄다. 그래서 크롬 확장만 붙어 있으면 도는 클라우드 예약 작업을 고정 일정(일·월·화 11:17 KST)으로 하나 걸었다 — 로컬 회차(06:50)가 끝났을 시각.
 - 차례 판정이 같다: `phase_brief.py --due` 0 이면 통합 수집(일요일 몫이 통째로 빠진 것) · 1 이면 `week_recv.py --todo` 의 빠진 나라만 · 0 이면 Keepa 안 함.
   로컬 회차가 이미 받았으면 그 회차는 Keepa 를 건드리지 않는다(같은 한도를 두 번 쓰지 않는다).
-- **패치·겔마스크(2026-12-23~)** = Keepa·FastMoss 둘 다 할 일이 없는 회차라도 `python3 kbeauty/patch.py --due` 를 본다 — 1 이면 1-i(예약 문구의 "둘 다 할 일이 없으면 끝"보다 먼저다).
+- **겔마스크류(2026-12-23~)** = Keepa·FastMoss 둘 다 할 일이 없는 회차라도 `python3 kbeauty/patch.py --due` 를 본다 — 1 이면 1-i(예약 문구의 "둘 다 할 일이 없으면 끝"보다 먼저다).
 - FastMoss = 이번 주(그 주 일요일 이후) `data/phase/fm/` 덤프가 없으면 1-c-4.
 - 덤프 옮기기는 get_page_text(받기 서버 없음 · 1-g 5번 '받기 서버가 없으면' · 1-c-4 3번). 푸시는 세션이 저장소를 붙여 직접 한다.
 - 로그인(Keepa·FastMoss)이 풀려 있으면 로그인하지 말고 알림만.
@@ -393,14 +393,16 @@ Keepa·EchoTik 에 로그인하지 않는다(풀려 있으면 알림만). 사용
   keepa 탭에서 파일마다 길이·해시(`h=(h*31+charCode)%1000000007`)를 클론의 파일과 맞춘 뒤 `(0,eval)(__src['keepa.js'])` … 순서대로(keepa_week.js 마지막) · `window.__TASKS=JSON.parse(__src['keepa_tasks.json'])`.
   덤프는 `__KW.bundle()` 뒤 `__KW.show(i)` 로 나눠 띄워 get_page_text(1-g 5번) — 아니면 Blob 내려받기 → `device_stage_files`(데스크톱 앱이 연결돼 있을 때).
 
-## 1-i. 패치·겔마스크 SKU 전체 (2026-12-23 · 사용자 "패치류·겔마스크류 싹 정리해서 그 사업자들 SKU 전체의 동향을 추적")
+## 1-i. 겔마스크류 SKU 전체 — 아이패치 · 얼굴 겔마스크 · 만드는 곳 (2026-12-23 · 사용자 "sku 를 하나하나 다 체크해서 누가 만드는지 쌓아야" · "지역도 다 넓혀서")
 
 화면 = 화장품 트렌드 '국면' 칸 #cosPatch(`public/js/patchgel.js`) · 자료 = `public/data/patchgel.json`(`kbeauty/patch.py` 가 만든다 — index.html 블록이 아니다).
-**차례**: `python3 kbeauty/patch.py --due` → 첫 글자 1 이면 뒤에 적힌 것만 받는다(마지막에서 14일 뒤). 0 이면 한 줄로 끝. **`week_recv.py --todo` 에 남은 나라가 있으면 하지 않는다** — Keepa 한도 약 17%(4,400줄)를 쓴다(한도 25% 미만이면 다음 회차로).
-1. **아마존 미국(Keepa · 로그인된 브라우저 새 탭)** — `keepa.com/#!finder` 마켓 .com → `kbeauty/patch_keepa.js` 를 붙인다(1-h 의 팝업 postMessage 방법) → `__PK.run()` → `__PK.st()` 가 done(약 15분) →
-   `__PK.build({a,b1,b2})`(곡선 = 그 주 `data/phase/<날짜>.json` 의 fit) → 덤프 → `python3 kbeauty/patch.py --keepa <텍스트>`. 36개월을 통째로 다시 받아 파일을 갈아 끼운다.
-2. **틱톡샵 미국(FastMoss · 로그인된 브라우저)** — `fastmoss.com/ko/product-rank` 에 `kbeauty/fastmoss_patch.js` → `__PT.run([['시작','끝']], ['eye patch','hydrogel mask','collagen mask','pimple patch','eye mask','gel mask','wrinkle patch'])`
-   (구간 = `--due` 가 적어 준 30일 · 겹쳐도 된다 · `__PT.MIN=60`) → `__PT.st()` 가 done(약 20분 · 쪽당 7~11초 간격을 줄이지 말 것) → `__PT.text()` → `python3 kbeauty/patch.py --tt <텍스트>`(날짜로 이어 붙는다).
-   작년 같은 30일이 비면 화면의 YoY 칸이 저절로 빠진다 — 살리려면 작년 같은 구간도 같이 돌린다. **로봇 확인 창이 뜨면 받은 데까지만 쓴다**(우회 금지).
-3. 덤프 옮기기: gzip → base64 → `'BEGIN'+i+'>>'+조각(46,500자)+'<<FIN'+' x'.repeat(40000)` 를 article 에 띄우고 get_page_text(긴 꼬리 덕에 결과가 파일로 저장된다) → 이어 붙여 길이·해시 확인.
-4. `python3 kbeauty/push.py`(PATHS 에 patchgel.json 이 들어 있다 · 배포는 다음 배포가 싣는다). `[패치 경고]` 줄이 뜨면 올리기 전에 원인을 본다.
+**차례**: `python3 kbeauty/patch.py --due` → 첫 글자 1 이면 뒤에 적힌 명령대로 받는다(마지막에서 28일 뒤). 0 이면 한 줄로 끝. **`week_recv.py --todo` 에 남은 나라가 있으면 하지 않는다** — 8개국에 Keepa 한도 약 40%를 쓴다(한도 50% 미만이면 다음 회차로).
+1. **아마존 8개국(Keepa · 로그인된 브라우저 새 탭)** — `keepa.com/#!finder` 에 `kbeauty/patch_keepa.js` 를 붙인다(1-h 의 팝업 postMessage 방법) → `__PK.many([1,2,3,6,4,8,9,5])`(마켓을 스스로 바꾼다) → `__PK.st()` 가 done →
+   나라마다 `__PK.build(…)` 덤프 → `python3 kbeauty/patch.py --keepa <텍스트들>`(여러 개 한 번에). 36개월을 통째로 다시 받아 파일을 갈아 끼운다. **8개국을 같은 달에 다 받을 것** — 하나라도 옛 달이면 빌드가 멈춘다.
+2. **틱톡샵(FastMoss · 로그인된 브라우저)** — `fastmoss.com/ko/product-rank` 에 `kbeauty/fastmoss_patch.js` → `--due` 가 적어 준 `__PT.go([나라], [[시작,끝],…])`(`__PT.MIN=60; __PT.MAXP=12`) → `__PT.st()` 가 done(나라 하나 15~25분 · 쪽당 7~11초 간격을 줄이지 말 것).
+   ⚠ 나라를 바꾸면 페이지가 새로 열려 수집기가 죽는다 — 받은 것은 localStorage(`__pt_items2`)에 남으니 다시 붙이면 이어진다. 그래서 나라마다 [국가 칸에서 나라 고르기 → 8초 → 다시 붙이기 → `go([그 나라], …)`].
+   ⚠ localStorage 는 5MB 가 끝이다 — `__PT.sv` 가 save-fail 이면 그 뒤 나라는 새로 열 때 사라진다. 열 나라쯤마다 덤프해 두고 비울 것(2026-12-23 인도네시아 마지막 두 칸을 그렇게 잃어 다시 받았다).
+   덤프는 같은 사이트의 `robots.txt` 를 새 탭으로 열어 localStorage 에서 읽으면 수집기를 안 멈춘다 → `python3 kbeauty/patch.py --tt <텍스트>`(나라별 파일로 나뉘고 날짜로 이어 붙는다). **로봇 확인 창이 뜨면 받은 데까지만 쓴다**(우회 금지). 끝나면 국가를 미국으로 돌려놓는다.
+3. 덤프 옮기기: gzip → base64 → `'@@B@@'+조각(46,500자)+'@@E@@'` 를 article 에 띄우고 get_page_text 를 한 묶음에 세 번(결과가 파일로 저장된다) → 이어 붙여 길이·해시 확인.
+4. **만드는 곳** — `python3 kbeauty/patch.py --todo` 를 보고 새로 커진 제품(확정이 아닌 것 · 12개월 5억↑)의 제조사를 찾아 `data/patch/lines.tsv`·`makers.tsv` 에 적는다(찾는 순서·확실성 기준은 CLAUDE.md '겔마스크류' 절). 확인 못 하면 비워 둔다 — 짐작으로 채우지 말 것.
+5. `python3 kbeauty/push.py`(PATHS 에 patchgel.json 이 들어 있다 · 배포는 다음 배포가 싣는다). `[겔마스크 경고]`·`[제조사 확인]` 줄이 뜨면 올리기 전에 원인을 본다.
