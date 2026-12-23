@@ -1,0 +1,55 @@
+name: 해외 소비재 신고가 텔레그램
+
+# 2026-12-23 신설 · 사용자 "해외 소비재 신고가 나는 거 다 감시해서 봇으로".
+# request.json push → 수집·기록 / notes/*.json push → 텔레그램. 둘 다 Claude 예약 작업이 올린다.
+# schedule = 백업: 예약 작업이 이유를 못 올린 회차는 목록만이라도 보낸다. 같은 회차는 한 번만(state.json).
+on:
+  push:
+    branches: [main]
+    paths:
+      - "newhigh_global/request.json"
+      - "newhigh_global/notes/*.json"
+  schedule:
+    - cron: "23 0 * * 2-6"     # KST 09:23 화~토 (미국·유럽)
+    - cron: "23 11 * * 1-5"    # KST 20:23 월~금 (아시아)
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: newhigh-global
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q matplotlib koreanize-matplotlib
+      - name: 수집 또는 발송
+        env:
+          PYTHONIOENCODING: utf-8
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python newhigh_global/newhigh.py ${{ github.event_name == 'schedule' && '--backup' || '--push' }}
+      - name: 기록
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add newhigh_global
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -q -m "해외 소비재 신고가 기록 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST [CI Skip]"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep 7
+          done
+          echo "기록 push 실패"; exit 1

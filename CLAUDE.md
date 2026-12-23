@@ -3899,3 +3899,12 @@ isDiscounted: true · selectableDepths: ["daily","thrill"]
 - 상태 파일: `lockup/ipos.json`(회사별 결과 · 건너뛴 회사와 이유 `skip`) · `lockup/sent.json`(텔레그램 보낸 기록, 60일 뒤 지움). 둘 다 events.yml 커밋 줄의 `lockup` 으로 올라간다.
 - 알림: 해제 7일 안·3일 안 각 한 번, `telegram_send.py`(시크릿 TELEGRAM_BOT_TOKEN/CHAT_ID). `--no-alert` / `--dry-run` 이면 안 보냄.
 - 다시 채우기: `python fetch_lockup.py --backfill 20230701` (DART 요청 수백 건 — Actions 에서만, 키·요청 URL 을 로그에 남기지 말 것). 로컬 확인: `--offline`(DART 안 부르고 ipos.json 으로 블록만 다시 씀).
+
+## 해외 소비재 신고가 → 텔레그램 (2026-12-23 · 사용자 "해외 소비재 신고가 나는 거 다 감시해서 봇으로 보내줘" · `newhigh_global/`)
+
+- 하루 2번: 아시아(KST 17:38 · 월~금) · 미국·유럽(KST 06:38 · 화~토). 화면(`public/`)과 무관 — 배포 생략 표시로 커밋한다.
+- Claude 예약 작업 '해외 소비재 신고가 텔레그램'이 `request.json` 을 올리면 `newhigh_global.yml` 이 TradingView 스크리너로 24개 시장을 모아 `latest_<slot>.json`·`log.csv` 에 쌓고,
+  예약 작업이 종목마다 이유를 찾아 `notes/<session>.json` 을 올리면 같은 워크플로가 표 + 차트를 보낸다(클라우드 세션은 텔레그램·TradingView 에 못 붙는다).
+- 이유가 안 오면 백업 cron 이 목록만이라도 보낸다. 같은 회차는 한 번만(`state.json` · 지우지 말 것) — 목록만 간 회차에 이유가 늦게 오면 한 번 더 보낸다.
+- 기준(장중 고가 = 52주 최고 · 시총 3억 달러 이상 · 장외 제외)과 업종 분류·추가 종목은 `newhigh.py` 맨 위. `log.csv` 는 추가만.
+- 채팅방에 올리는 '해외 소비재 신고가 감시 (하루 7번)' 예약과는 별개다(그쪽은 흐름만 골라 올린다).
