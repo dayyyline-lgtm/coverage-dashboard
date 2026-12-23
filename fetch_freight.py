@@ -211,6 +211,10 @@ def main():
     old = json.loads(m.group(1)) if m else {}
     out = json.loads(json.dumps(old)) if old else {}
     bad = []
+    kw = [r[0] for r in (((old.get("man") or {}).get("kcci") or {}).get("w") or [])]
+    kage = (now.date() - datetime.date.fromisoformat(max(kw))).days if kw else 999      # 매주 월요일 값
+    if "--if-kcci-due" in sys.argv and kage < 7:      # 집 PC(KrCollect) — 새 주 값이 나올 때가 된 날에만
+        print(f"[FREIGHT] KCCI {max(kw)} 까지 있음 — 생략"); return
 
     # ① 경유가
     dz = old.get("diesel")
@@ -257,7 +261,8 @@ def main():
             weeks.setdefault(row[0], row)
             print(f"[FREIGHT] KCCI {row[:2]}")
         except Exception as e:
-            bad.append(f"KCCI {type(e).__name__}: {e}")
+            if kage > 16:      # 러너에선 이 페이지가 안 읽힌다(2026-12-23) — 집 PC 가 잇는다. 두 주 넘게 비면 알린다
+                bad.append(f"KCCI {type(e).__name__}: {e}")
             print(f"[FREIGHT] KCCI 실패 {e}")
     weeks.update({r[0]: r for r in out["man"]["kcci"]["w"]})
     out["man"]["kcci"]["w"] = [weeks[k] for k in sorted(weeks)]

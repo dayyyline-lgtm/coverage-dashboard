@@ -15,7 +15,7 @@
 python fetch_seoul.py            # 새 분기가 나올 때가 됐으면 받는다
 python fetch_seoul.py --force    # 바로 받기
 """
-import csv, datetime, io, json, re, sys, tempfile, urllib.parse, urllib.request, zipfile
+import csv, datetime, io, json, os, re, sys, tempfile, urllib.parse, urllib.request, zipfile
 
 from collector_health import note_health, ua
 
@@ -26,6 +26,7 @@ PAGE = "https://data.seoul.go.kr/dataList/OA-15572/S/1/datasetView.do"
 ZIPS = {"2021": "47", "2022": "48", "2023": "49", "2024": "50", "2025": "51"}      # 연도 파일 번호(화면 downloadFile)
 FIRST = "20211"
 LAG_DAYS = 65
+TRIED = ".cache/seoul_tried.txt"      # 허탕 친 날짜(저장소엔 안 올라간다)
 MIN_ROWS = 15000           # 분기마다 2.1만 행 안팎 — 이보다 적으면 덜 올라온 것이라 버린다
 
 
@@ -113,6 +114,10 @@ def main():
     miss = [q for q in quarters(FIRST, exp) if q not in have]
     if not miss and "--force" not in sys.argv:
         print(f"[서울 상권] {max(have)} 까지 있음 — 다음 분기 공개 전이라 생략"); note_health("서울 상권 추정매출", None); return
+    # 다음 분기를 기다리는 동안엔 하루 한 번만 받아 본다(집 PC 는 하루 네 번 돈다 · 파일이 59MB)
+    today = now.strftime("%Y-%m-%d")
+    if "--force" not in sys.argv and os.path.exists(TRIED) and open(TRIED, encoding="utf-8").read().strip() == today:
+        print(f"[서울 상권] {miss[-1]} 아직 없음 — 오늘은 이미 봤다"); return
     bad = []
     jobs = [("zip " + y, lambda y=y: from_zip(y)) for y in ZIPS if any(q[:4] == y for q in miss)]
     if "--force" in sys.argv or any(q[:4] not in ZIPS for q in miss):
@@ -126,6 +131,10 @@ def main():
         print(f"[서울 상권] {name} · " + " · ".join(f"{q} {n[q]:,}행 화장품 {agg[q].get('화장품', ['-'])[0]}억" if q in agg else f"{q} 행 부족 {n[q]:,} 버림" for q in sorted(n)))
     note_health("서울 상권 추정매출", "; ".join(bad) if bad else None)
     if json.dumps(have, sort_keys=True) == before:
+        if not bad:
+            os.makedirs(os.path.dirname(TRIED), exist_ok=True)
+            with open(TRIED, "w", encoding="utf-8") as f:
+                f.write(today)
         print("[서울 상권] 새 분기 없음"); return
     out = {"asOf": now.strftime("%Y-%m-%d %H:%M KST"),
            "cols": ["매출(억원)", "건수", "관광특구 매출(억원)", "여성 매출(억원)", "20대 매출(억원)"],

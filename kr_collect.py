@@ -25,7 +25,11 @@ KST = datetime.timezone(datetime.timedelta(hours=9))
 #   인자 없이 부르면 KOBIS 예매·일별만 받는다(좌석 --seats 는 boxseats.yml 몫).
 COLLECTORS = [("게임머니", "fetch_gamemoney.py"), ("올리브영", "fetch_beauty.py"),
               ("극장가(KOBIS)", "fetch_boxoffice.py"),
-              ("다이소몰", "fetch_daiso.py")]
+              ("다이소몰", "fetch_daiso.py"),
+              # 2026-12-23 — 통계청(kosis.kr)은 러너에서 접속이 끊기고, 서울 열린데이터 파일은 러너에서 5분 넘게 걸린다(이 PC 3초 · 25초).
+              #   셋 다 새 자료가 나올 때가 된 날에만 요청한다(평소엔 요청 0).
+              ("KOSIS 온라인쇼핑", "fetch_kosis.py"), ("서울 상권 추정매출", "fetch_seoul.py"),
+              ("유럽 운송비", "fetch_freight.py --if-kcci-due")]
 
 # 아마존 미국 세부 카테고리(2026-12-16 · 크롬 확장이 아마존을 막아 여기로 옮김) — 조각 수집이라 커밋 흐름이 따로다(subcat()).
 SUB = "amazon-beauty-tracker/subcat/"
@@ -171,7 +175,7 @@ def basic():
     for attempt in (1, 2, 3):
         git("reset", "--hard", "origin/main")            # 원격 최신 = 재주입의 바탕
         for name, script in COLLECTORS:
-            subprocess.run([sys.executable, "runstep.py", name, script],
+            subprocess.run([sys.executable, "runstep.py", name, *script.split()],
                            env={**os.environ, "PYTHONIOENCODING": "utf-8"})
         git("add", "public/index.html", "health.json")
         # Pages 빌드 한도(월 500)가 빠듯하다 — 봇이 곧 배포하는 시간대(평일 ~16시 · 주말 12~20시)엔 배포 생략 표시를
