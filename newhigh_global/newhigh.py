@@ -46,6 +46,8 @@ EXTRA = {
     "hongkong": ["HKEX:700", "HKEX:9999", "HKEX:3690", "HKEX:9626", "HKEX:3888", "HKEX:9992", "HKEX:2400"],
     "france": ["EURONEXT:UBI", "EURONEXT:EL"], "netherlands": ["EURONEXT:UMG"], "sweden": ["OMXSTO:EMBRAC_B"], "poland": ["GPW:CDR"], "switzerland": ["SIX:GALD"],
 }
+# 업종은 소비재로 잡히지만 아닌 것: 코단(방산 통신) · 테온(야간투시경) · 버거킹 모회사 교환용 지분
+DENY = {"ASX:CDA", "EURONEXT:THEON", "TSX:QSP.UN"}
 CATS = [("항공", "Airlines"), ("자동차", "Motor Vehicles|Automotive|Auto Parts"), ("호텔·카지노·여행", "Hotels|Casinos|Cruise|Travel"),
         ("외식", "Restaurants"), ("미디어·엔터·게임", "Broadcast|Cable|Movies|Media|Publishing|Software|Recreational"),
         ("화장품·생활용품", "Household/Personal|Medical|Pharma|Biotech"), ("음식료·담배", "Food: |Beverages|Tobacco|Food Distributors|Agricultural"),
@@ -152,7 +154,7 @@ def collect(slot, markets=None):
         done[m], seen = last, set()
         for r in rows:
             c, mc = r["fundamental_currency_code"], r["market_cap_basic"]
-            if r["id"] in seen or not mc or r["exchange"] == "OTC" or not r["time"] or day(r) != last:
+            if r["id"] in seen or r["id"] in DENY or not mc or r["exchange"] == "OTC" or not r["time"] or day(r) != last:
                 continue
             seen.add(r["id"])
             if c not in per:
@@ -205,7 +207,8 @@ def won(e):
 
 
 def tag(x):
-    return ("사상 최고" if x["ath"] else "52주") + (" · 처음" if x["nth"] == 1 else f" · {x['nth']}번째")
+    first = " · 처음" if x["date"] >= "2027-01-23" else ""      # 기록이 30일 쌓이기 전엔 '처음'이라고 못 한다
+    return ("사상 최고" if x["ath"] else "52주") + (first if x["nth"] == 1 else f" · {x['nth']}번째")
 
 
 def table(items, notes, cap):
@@ -221,6 +224,10 @@ def table(items, notes, cap):
         if b:
             h += f'<tr><td colspan="7" align="left" valign="top">{"<br>".join(b)}</td></tr>'
     return h + "</table>"
+
+
+def where(d):
+    return SLOT_KO[d["slot"]] + ("·미국" if d["slot"] == "asia" and "america" in d["markets"] else "")
 
 
 def md(s):
@@ -249,7 +256,7 @@ def build(d, notes):
     parts.append(cur)
     out = []
     for i, part in enumerate(parts):
-        h = f"<h2>{title} 해외 소비재 신고가 · {SLOT_KO[d['slot']]}" + (f" ({i + 1}/{len(parts)})" if len(parts) > 1 else "") + "</h2>"
+        h = f"<h2>{title} 해외 소비재 신고가 · {where(d)}" + (f" ({i + 1}/{len(parts)})" if len(parts) > 1 else "") + "</h2>"
         if i == 0:
             h += "<p>" + "<br>".join("• " + esc(s) for s in head) + "</p>"
         h += table(part, nt, "52주 신고가 종목 " + ("(중요도 순)" if rank else "(시총 순)"))
@@ -289,7 +296,7 @@ def chart(d, png):
         ax.barh([k for k, _ in c], [v for _, v in c], color="#b07d2b", height=.62)
         for i, (_, v) in enumerate(c):
             ax.text(v + .05, i, f"{v}", va="center", fontsize=10)
-        ax.set_title(f"해외 소비재 52주 신고가 · 업종별 종목 수 ({SLOT_KO[d['slot']]} {len(d['items'])}종목)", loc="left", fontsize=12, fontweight="bold")
+        ax.set_title(f"해외 소비재 52주 신고가 · 업종별 종목 수 ({where(d)} {len(d['items'])}종목)", loc="left", fontsize=12, fontweight="bold")
         ax.spines[["top", "right", "bottom"]].set_visible(False)
         ax.set_xticks([])
     ax.tick_params(length=0)

@@ -33,22 +33,6 @@
    "nth": 1
   },
   {
-   "date": "2026-12-22",
-   "slot": "asia",
-   "market": "canada",
-   "ticker": "TSX:QSP.UN",
-   "name": "Restaurant Brands International LP",
-   "cat": "외식",
-   "industry": "Restaurants",
-   "close": 113.28,
-   "chg": 0,
-   "high": 113.28,
-   "perf1m": 5.5,
-   "mcap_eok": 478442,
-   "ath": 1,
-   "nth": 1
-  },
-  {
    "date": "2026-12-23",
    "slot": "asia",
    "market": "australia",
@@ -62,22 +46,6 @@
    "perf1m": 9.8,
    "mcap_eok": 351269,
    "ath": 0,
-   "nth": 1
-  },
-  {
-   "date": "2026-12-23",
-   "slot": "asia",
-   "market": "australia",
-   "ticker": "ASX:CDA",
-   "name": "Codan Limited",
-   "cat": "가전·전자",
-   "industry": "Tools & Hardware",
-   "close": 71.76,
-   "chg": 2.57,
-   "high": 72.57,
-   "perf1m": 46.8,
-   "mcap_eok": 108702,
-   "ath": 1,
    "nth": 1
   },
   {

@@ -1,8 +1,6 @@
 date,slot,market,ticker,name,cat,industry,close,chg,high,perf1m,mcap_eok,ath
 2026-12-23,asia,japan,TSE:7267,"Honda Motor Co., Ltd.",자동차,Motor Vehicles,1935.5,0.1,1953,9.8,595533,0
-2026-12-22,asia,canada,TSX:QSP.UN,Restaurant Brands International LP,외식,Restaurants,113.28,0,113.28,5.5,478442,1
 2026-12-23,asia,australia,ASX:ALL,Aristocrat Leisure Limited,호텔·카지노·여행,Casinos/Gaming,70.29,1.12,70.385,9.8,351269,0
-2026-12-23,asia,australia,ASX:CDA,Codan Limited,가전·전자,Tools & Hardware,71.76,2.57,72.57,46.8,108702,1
 2026-12-23,asia,japan,TSE:9401,TBS HOLDINGS INC.,미디어·엔터·게임,Broadcasting,6600,-0.95,6697,4.6,84140,1
 2026-12-23,asia,australia,ASX:TWE,Treasury Wine Estates Limited,음식료·담배,Beverages: Alcoholic,6.75,0.75,6.79,9.8,46878,0
 2026-12-22,asia,america,NASDAQ:SONO,"Sonos, Inc.",가전·전자,Electronics/Appliances,20.57,-1.48,21,22.4,32898,0
