@@ -9,6 +9,16 @@
   "america": "2026-12-22",
   "canada": "2026-12-22"
  },
- "sent": {},
- "req": "2026-12-23-asia-first"
+ "sent": {
+  "2026-12-23-asia": "notes"
+ },
+ "req": "2026-12-23-asia-first",
+ "lastSend": {
+  "session": "2026-12-23-asia",
+  "at": "2026-12-23 18:00",
+  "messages": "1/1",
+  "chart": true,
+  "mode": "rich",
+  "items": 19
+ }
 }
