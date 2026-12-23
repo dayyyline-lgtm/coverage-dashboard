@@ -1,0 +1,14 @@
+name: 해외 신고가 탐침(시험 브랜치)
+on:
+  push:
+    branches: [newhigh-global]
+    paths: ["newhigh_global/probe.py"]
+permissions:
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 newhigh_global/probe.py
