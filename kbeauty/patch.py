@@ -75,6 +75,10 @@ def classify(t):
         return "-" + X[4][0]
     if ty in ("eye", "local") and X[4][1].search(t) and not re.search(r"patch|mask|pad|strip|tape|gels\b|sheet", t, re.I):
         return "-" + X[4][0]
+    if ty == "face" and re.search(r"wrapping", t, re.I) and not re.search(r"\dea\b|\d ?sheets?|\bpcs\b|hydro.?gel|serum face mask", t, re.I):
+        return "-" + X[3][0]          # '콜라겐 (나이트·오버나이트) 랩핑 마스크' = 튜브에 든 바르고 떼는 마스크
+    if ty == "lip" and re.search(r"balm|sleeping|butter", t, re.I) and not re.search(r"patch|hydro.?gel|sheet|pairs|crystal|pads", t, re.I):
+        return "-" + X[4][0]
     if ty == "lip":
         return "local"
     return ty or "-미분류"
@@ -264,6 +268,8 @@ def tt_build(KB):
 
 
 CATX = re.compile(r"의류|티셔츠|후드|스웨|신발|장난감|완구|주방|패션|반려|자동차|가방|여성복|남성복|탑|바지|드레스|잠옷|양말|모자|주얼리|베개|침구|수면|아이 마스크|안마|마사지|의료|보호|영양|건강|속눈썹|메이크업|네일|기기")
+KW7 = [("eye", "patch"), ("hydrogel", "mask"), ("collagen", "mask"), ("pimple", "patch"), ("eye", "mask"), ("gel", "mask"), ("wrinkle", "patch")]
+# ↑ 지난 구간(2026-12-23 에 한꺼번에 받은 셋)은 이 검색어 7개로만 받았고 첫 구간만 17개였다 → 구간끼리는 제목이 이 조건에 드는 상품끼리만 견준다(지난 구간 상품 191개 중 187개가 통과)
 TMIN = 150          # 구간끼리 견줄 때 두 구간 모두 이만큼 팔린 상품만(지난 구간은 꼬리를 덜 받았다)
 
 
@@ -301,23 +307,28 @@ def tt_block(o, KB):
         q = lambda w: [sum(v[z] for d, v in x["d"].items() if w[0] <= d <= w[1]) for z in (0, 1)] if w else [0, 0]
         w3 = [q(w) for w in W]
         ty = classify(x["t"])
-        if ty[0] != "-" and CATX.search(x["c"]):
+        if ty[0] != "-" and (CATX.search(x["c"]) or re.search(r"balaclava|gaiter|fleece|headphone|winter sports|scarf|goggle|helmet", x["t"], re.I)):
             ty = "-카테고리가 다른 것(수면안대·베개 등)"
         if ty[0] == "-":
             ex[ty[1:]][0] += 1
             ex[ty[1:]][1] += w3[0][0]
             continue
-        u = [0] * nb
-        for d, v in x["d"].items():
-            if st <= d <= cur[1]:
-                u[(dt.date.fromisoformat(d) - dt.date.fromisoformat(st)).days // step] += v[0]
-        g = [0] * nb
-        for d, v in x["d"].items():
-            if st <= d <= cur[1]:
-                g[(dt.date.fromisoformat(d) - dt.date.fromisoformat(st)).days // step] += v[1]
+        low = x["t"].lower()
+        cmp_ = int(any(all(w in low for w in k) for k in KW7))
+        u, g = [0] * nb, [0] * nb                  # 이어진 구간의 주별 — 같은 조건(검색어 7개 · 그 30일에 TMIN 개↑)만
+        seen = set()
+        for w in o["win"] if cmp_ else []:
+            if q(w)[0] < TMIN:
+                continue
+            for d, v in x["d"].items():
+                if w[0] <= d <= w[1] and st <= d <= cur[1] and d not in seen:
+                    seen.add(d)
+                    k = (dt.date.fromisoformat(d) - dt.date.fromisoformat(st)).days // step
+                    u[k] += v[0]
+                    g[k] += v[1]
         bn, kr, co = tt_brand(x["s"], x["t"], KB)
-        items.append([i, tk.index(ty), bn, kr, co, x["s"][:30], re.sub(r"\s+", " ", x["t"]).strip()[:92], x["p"], x["lt"][:10], x["tu"],
-                      [w[0] for w in w3], [round(w[1]) for w in w3], ",".join(str(v) if v else "" for v in u), ",".join(str(round(v)) if v else "" for v in g)])
+        items.append([i, tk.index(ty), bn, kr, co, x["s"][:30], re.sub(r"\s+", " ", x["t"]).strip()[:92], x["p"], dt.datetime.fromtimestamp(int(x["lt"]), dt.timezone.utc).strftime("%Y-%m-%d") if x["lt"].isdigit() else x["lt"][:10], x["tu"],
+                      [w[0] for w in w3], [round(w[1]) for w in w3], ",".join(str(v) if v else "" for v in u), ",".join(str(round(v)) if v else "" for v in g), cmp_])
     items.sort(key=lambda r: -r[10][0])
     print("틱톡샵 상품", len(items), "/", len(o["it"]), "· 30일", {TYPES[k][1]: sum(r[10][0] for r in items if r[1] == k) for k in range(len(TYPES))}, "· 뺌", {k: tuple(v) for k, v in ex.items()})
     return {"end": cur[1], "win": W, "step": step, "bk": bk, "tmin": TMIN, "n": len(items), "it": items, "ex": sorted(([k, v[0], v[1]] for k, v in ex.items()), key=lambda r: -r[2])}
