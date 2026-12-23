@@ -12,6 +12,7 @@
   filed.tsv             회사가 정기보고서에 적은 하이드로겔 생산실적(제닉·진코스텍·아이큐어)과 분기 매출(rev — 그 셋 + 코스맥스 그룹 하이드로겔 공장인 코스맥스비티아이) · 분기마다 손으로
   oy_makers.tsv         올리브영 상품정보제공고시 '화장품제조업자'(2026-12-23 270개 · makers.tsv 의 근거 원본)
   bpom_makers.tsv       인도네시아 식약청(BPOM) 등록 제조공장(2026-12-23 927건 · 근거 원본)
+  anvisa_makers.tsv     브라질 위생감시국(ANVISA) 신고 제조공장(2026-12-24 110건 · 근거 원본)
 쓰는 법
   python3 kbeauty/patch.py                       다시 만들기
   python3 kbeauty/patch.py --keepa <텍스트> [...]  Keepa 덤프 갈아 끼우고 다시(머리줄의 나라 번호로 파일을 고른다)
@@ -22,7 +23,7 @@
 
 판매량 = 그달 배지('지난 달 N+ 구매') 구간 안을 판매 순위로 보정한 값(국면 지도와 같은 식) · 10만+ 배지는 위가 막혀 10만으로 센다(하한 · CLAUDE.md Keepa 원칙 4).
 생산량 = 판매량 × 한 상자에 든 장·쌍(얼굴 겔마스크 = 장 · 아이패치 = 쌍 · 60매 = 30쌍) — 장과 쌍은 더하지 않는다. 우리가 보는 판매분만이라 공장 전체 생산량이 아니다(공시와 맞대 본 비율을 화면에 적는다).
-제조사 = 네 단계로 적는다. 확정(제조사 이름이 적힌 자료) · 공급사(미국 수입 선하증권의 수출자, 또는 신고서의 제조사 주소가 사무실인 회사 — 물건을 대 준 회사이고 공장은 다를 수 있다) · 유력 · 원산지만.
+제조사 = 네 단계로 적는다. 확정(제조사 이름이 적힌 자료) · 공급사(미국 수입 선하증권의 수출자 가운데 공장 허가가 없는 회사, 또는 신고서의 제조사 주소가 사무실인 회사 — 물건을 대 준 회사이고 공장은 다를 수 있다. 수출자가 공장 본인이면 확정) · 유력 · 원산지만.
 """
 import collections, csv, datetime as dt, gzip, json, os, re, sys, unicodedata
 
@@ -206,12 +207,12 @@ FAC = [  # 아마존 Manufacturer 칸에 적힌 공장 이름 → 회사 · 종�
     ("코스온", I(r"\bcoson\b")), ("엘에스화장품", I(r"\bls cosmetic")), ("미스킨", I(r"\bmiskin\b")), ("라파스", I(r"\braphas\b")), ("셀바이오휴먼텍", I(r"cell\s*bio\s*human")), ("본느", I(r"^bonne\b")),
     ("허베이 허우더한팡", I(r"hou ?de han ?fang")), ("광저우 웨이신 바이오", I(r"guangzhou wei ?xin bio"))]
 CODE = {"제닉": "123330", "코스맥스비티아이": "044820", "진코스텍": "250030", "한국화장품제조": "003350", "코스맥스차이나": "코스맥스 중국법인", "TCI(대만)": "대만 8436", "시세이도": "일본", "June Jacobs Labs": "미국", "코스맥스": "192820", "한국콜마": "161890", "코스메카코리아": "241710", "아이큐어": "175250", "라파스": "214260", "셀바이오휴먼텍": "318160", "본느": "226340", "메가코스": "토니모리 자회사",
-        "퍼스트마켓(코코스타)": "비상장", "아이랩스코리아": "수출자", "한웅": "비상장", "제이앤디(JND)": "수출자", "마크앤팀스": "수출자", "에이팩벤처스코리아": "수출자", "허베이 허우더한팡": "중국", "광저우 마이커리야": "중국", "장저우 앨릴리": "중국", "광저우 스페이": "중국", "광저우 보판": "중국", "광저우 웨이신 바이오": "중국", "광둥 베스트 바이오": "중국", "광저우 싸이메이캉": "중국", "뷰티온라인 바이오(광둥)": "중국", "광둥 조이안 바이오": "중국", "광둥 즈옌 바이오": "중국", "광저우 구위안": "중국", "프레스코 인터내셔널": "스페인", "뉴트리케어 코스메틱": "비상장", "원즈(ONES)": "비상장", "광저우 오차드": "중국", "광저우 위메이": "중국", "광저우 광이 바이오": "중국", "광둥 충성 제약": "중국", "광저우 마오예": "중국", "제이코스(태국)": "태국", "퓨어앤텍": "비상장", "이씨스코스메틱": "비상장", "한솔바이오텍": "비상장", "코스리거": "코스리거글로벌 자회사", "싱푸 바이오(광둥)": "중국", "산터우 잉러우": "중국", "광저우 아이롄": "중국", "샹양 테크놀로지": "인도네시아", "에센스 칸티카 인도네시아": "인도네시아", "코스맥스아이큐어": "코스맥스 계열", "코스메덱스 바이오": "미국", "중산 푸린": "중국", "중산 센웰바이오": "중국", "에이치앤비(HNB)": "비상장", "레인보우(인천)": "비상장", "퉁링 제야": "중국",
+        "퍼스트마켓(코코스타)": "비상장", "아이랩스코리아": "비상장", "애드윈코리아": "비상장", "한웅": "비상장", "제이앤디(JND)": "수출자", "마크앤팀스": "수출자", "에이팩벤처스코리아": "수출자", "허베이 허우더한팡": "중국", "광저우 마이커리야": "중국", "장저우 앨릴리": "중국", "광저우 스페이": "중국", "광저우 보판": "중국", "광저우 웨이신 바이오": "중국", "광둥 베스트 바이오": "중국", "광저우 싸이메이캉": "중국", "뷰티온라인 바이오(광둥)": "중국", "광둥 조이안 바이오": "중국", "광둥 즈옌 바이오": "중국", "광저우 구위안": "중국", "프레스코 인터내셔널": "스페인", "뉴트리케어 코스메틱": "비상장", "원즈(ONES)": "비상장", "광저우 오차드": "중국", "광저우 위메이": "중국", "광저우 광이 바이오": "중국", "광둥 충성 제약": "중국", "광저우 마오예": "중국", "제이코스(태국)": "태국", "퓨어앤텍": "비상장", "이씨스코스메틱": "비상장", "한솔바이오텍": "비상장", "코스리거": "코스리거글로벌 자회사", "싱푸 바이오(광둥)": "중국", "산터우 잉러우": "중국", "광저우 아이롄": "중국", "샹양 테크놀로지": "인도네시아", "에센스 칸티카 인도네시아": "인도네시아", "코스맥스아이큐어": "코스맥스 계열", "코스메덱스 바이오": "미국", "중산 푸린": "중국", "중산 센웰바이오": "중국", "에이치앤비(HNB)": "비상장", "레인보우(인천)": "비상장", "퉁링 제야": "중국", "광저우 쉬존": "중국", "중산 메이도": "중국", "선전 첸쯔메이": "중국", "광저우 더로이": "중국",
         "(한국산)": "공장 모름", "(중국산)": "공장 모름", "(프랑스산)": "공장 모름", "(한국 배합 표기)": "공장 모름"}
 CHN = I(r"\b(guangdong|guangzhou|shenzhen|foshan|hebei|zhuhai|yiwu|shantou|zhejiang|jinhua|jiangmen|zhangzhou|chengdu)\b.*(co\b|ltd|company|technology|bio|cosmetic)")
 SURE = {"확정": 0, "공급사": 1, "유력": 2, "원산지": 3}
-HOW = {"amz": "아마존 제조사 칸", "oy": "국내 상품고시(올리브영)", "shop": "공식몰·면세점 고시", "bpom": "인도네시아 식약청 등록", "npra": "말레이시아 규제청(NPRA) 신고 제조사", "thfda": "태국 식약청 신고 제조사(상세 페이지에 이름·주소)", "sfda": "사우디 식약청 신고 제조사", "sds": "안전보건자료(미국 유통사 타깃이 공개한 SDS)의 제조사", "bl": "미국 수입 선하증권", "news": "기사·리포트", "web": "판매 페이지·포장 표기"}
-LK = {"oy": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=%s", "bpom": "https://cekbpom.pom.go.id/all-produk?query=%s", "npra": "https://quest3plus.bpfk.gov.my/pmo2/detail.php?type=product&id=%s", "thfda": "https://cosmetica.fda.moph.go.th/CMT_SEARCH_FRONT_NEW/DetailNotify?regnos=%s&checkpage=2", "sfda": "https://www.sfda.gov.sa/en/details_data?nid=17579&id=%s", "seair": "https://www.seair.co.in/us-import/%s.aspx", "iy": "https://www.importyeti.com/%s"}
+HOW = {"amz": "아마존 제조사 칸", "oy": "국내 상품고시(올리브영)", "shop": "공식몰·면세점 고시", "bpom": "인도네시아 식약청 등록", "npra": "말레이시아 규제청(NPRA) 신고 제조사", "thfda": "태국 식약청 신고 제조사(상세 페이지에 이름·주소)", "sfda": "사우디 식약청 신고 제조사", "anvisa": "브라질 위생감시국(ANVISA) 신고 제조사", "sds": "안전보건자료(미국 유통사 타깃이 공개한 SDS)의 제조사", "bl": "미국 수입 선하증권", "inci": "성분표 대조(제조사를 아는 제품과 배합이 같은가)", "mfds": "식약처 화장품 업체 등록(제조업이 있으면 공장)", "nmpa": "중국 약감국 화장품 생산허가", "news": "기사·리포트", "web": "판매 페이지·포장 표기"}
+LK = {"oy": "https://www.oliveyoung.co.kr/store/goods/getGoodsDetail.do?goodsNo=%s", "bpom": "https://cekbpom.pom.go.id/all-produk?query=%s", "npra": "https://quest3plus.bpfk.gov.my/pmo2/detail.php?type=product&id=%s", "thfda": "https://cosmetica.fda.moph.go.th/CMT_SEARCH_FRONT_NEW/DetailNotify?regnos=%s&checkpage=2", "sfda": "https://www.sfda.gov.sa/en/details_data?nid=17579&id=%s", "anvisa": "https://consultas.anvisa.gov.br/#/cosmeticos/regularizados/25351%s/", "seair": "https://www.seair.co.in/us-import/%s.aspx", "iy": "https://www.importyeti.com/%s"}
 
 
 def link(u):
@@ -252,6 +253,7 @@ def tables():
     return L
 
 
+GONE = {"코스온"}      # 문 닫은 회사 — 제조사 칸에 남아 있어도 안 따진다(2023년 10월 상장폐지)
 WHY = ["지역", "시기", "구성", "동시"]      # 한 제품에 제조사가 여럿인 까닭 — 나라마다 다름 · 바뀜 · 묶음 상품 · 같은 때 나눠 만듦
 
 
@@ -394,7 +396,7 @@ def amazon(KB, L):
             s = S.setdefault(r["a"], {"a": r["a"], "b": r["b"], "t": {}, "ty": ty, "c": {}, "am": []})
             s["b"] = s["b"] if len(nm(s["b"])) > 1 else r["b"]
             s["t"][c] = re.sub(r"\s+", " ", r["t"]).strip()
-            s["c"][ci] = {"u": u, "mf": mf, "px": px, "r": [bs[0], bs[1], bs[6]], "rv": int(r["rv"] or 0), "rt": int(r["rt"] or 0), "fb": r["fb"]}
+            s["c"][ci] = {"u": u, "mf": mf, "px": px, "r": [bs[0], bs[1], bs[6]], "rv": int(r["rv"] or 0), "rt": int(r["rt"] or 0), "fb": r["fb"], "fm": fac(r["man"])}
             for f in fac(r["man"]):
                 if f not in [q[0] for q in s["am"]]:
                     s["am"].append([f, ci])
@@ -690,6 +692,12 @@ def main():
             new = [f for f, _ in s["am"] if f not in [e[0] for e in L[s["ln"]]["ev"]]]
             if new:
                 print(f"[제조사 확인] {s['a']} {L[s['ln']]['n']} — 아마존 칸에 {new} (표엔 {sorted({e[0] for e in L[s['ln']]['ev']})})")
+    for s in S.values():          # 그 나라 제조사 칸에 적힌 공장이 지금 몫에 없으면 알린다 → splits.tsv 를 그 나라로 나눌 것(2026-12-24 바이오던스 독·이·스 = 엔코스, 아비브 미국 밖 = 코스맥스를 이걸로 찾았다)
+        for ci, x in s["c"].items():
+            v = sum(x["u"][j] * px_at(x["px"], j) * fx[CC[ci][2]][j] / 1e8 for j in range(23, 35)) if x["fm"] else 0
+            miss = [f for f in x["fm"] if f not in GONE and f not in [m for m, _ in share(s, L, CC[ci][0], M[34])[0]]] if v > 1 else []
+            if miss:
+                print(f"[제조사 칸 어긋남] {CC[ci][1]} {s['a']} {s['ti'][:44]} · {v:.0f}억 — 칸엔 {miss} · 우리 몫은 {[m for m, _ in share(s, L, CC[ci][0], M[34])[0]]}")
     T = {c: tt_block(c, KB, L, F, S, AZ) for c in TTC if os.path.exists(TF(c))}
     if T:
         o["tt"] = T

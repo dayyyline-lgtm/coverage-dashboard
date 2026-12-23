@@ -1,4 +1,4 @@
-id	제조사	확실성(확정·통관·유력·원산지)	근거(amz·oy·shop·bpom·npra·sfda·bl·news·web)	링크(빈칸으로 여러 개)	메모
+id	제조사	확실성(확정·공급사·유력·원산지)	근거(amz·oy·shop·bpom·npra·thfda·sfda·anvisa·sds·bl·inci·mfds·nmpa·news·web)	링크(빈칸으로 여러 개)	메모
 bd-set	제닉	확정	bpom	bpom:NA26240200168	콜라겐·씨켈프
 bd-set	엔코스	확정	bpom	bpom:NA26240200170 bpom:NA26250200005	콜라겐·비타
 bd-set	아이큐어	확정	oy	oy:A000000184348	콜라겐·세라놀·PDRN
@@ -153,8 +153,8 @@ dj-pdrn	코스맥스	확정	bpom	bpom:NA26260200275	36mL × 4매
 sk-wg	이미인	확정	bpom	bpom:NA26210200467	
 pl-gin	이미인	확정	bl	seair:product-ginseng-collagen-mask	수출자가 공장 본인 · IMINE → PEACH AND LILY INC · GLASS SKIN GINSENG COLLAGEN MASK 7CT · 2026-07·10
 io-ret	엔코스	확정	oy	oy:A000000234085	
-bh-all	코스맥스	확정	amz	amz:com/B0HJ1WSN5J	
-bh-all	코스맥스	확정	oy	oy:A000000210015 oy:A000000204388	
+bh-eye	코스맥스	확정	amz	amz:com/B0HJ1WSN5J	
+bh-eye	코스맥스	확정	oy	oy:A000000210015	
 pd-all	씨앤텍	확정	bpom	bpom:NA26210200363 bpom:NA26210200365 bpom:NA26210200367	
 sr-all	엘에스화장품	확정	bpom	bpom:NA26240200369 bpom:NA26250200228 bpom:NA26250200013	
 fs-col	(한국산)	원산지	web	https://lgbeauty.com/products/at-home-aesthetics-original-collagen-mask-set	LG생활건강 미국몰 Made in Korea
@@ -168,13 +168,13 @@ th-all	제이티	확정	web	https://digitalcontent.target.com/vault/1780012800/C
 qs-all	(한국 배합 표기)	원산지	shop	https://officialquasi.com	공식몰 'Formulated in Korea · 서울 연구소와 협업' — 공장 이름·만든 나라 표기 없음
 tp-eye	퍼스트마켓(코코스타)	공급사	bl	seair:product-topicals	수출자 FIRSTMARKET · 2026-05
 tp-eye	퍼스트마켓(코코스타)	공급사	bl	iy:company/topicals	
-sf-eye	아이랩스코리아	공급사	bl	seair:product-jet-lag	수출자 ILABS KOREA · 2026-11
-sf-eye	아이랩스코리아	공급사	bl	iy:company/summer-fridays	
+sf-eye	아이랩스코리아	확정	bl	seair:product-mask/i-summer-fridays-llc	수출자 ILABS KOREA 가 공장 본인(식약처 제조업 등록) · 2026년 7~11월 선적에 JET LAG EYE MASK 이름이 그대로 적혀 있다
+sf-eye	아이랩스코리아	확정	bl	iy:company/summer-fridays	
 pr-water	퍼스트마켓(코코스타)	공급사	bl	seair:product-hydra-gel-eye-mask	2026-07 WAT DRENCH HYDRA-GEL EYE 60
 pr-water	본느	공급사	bl	iy:company/peter-thomas-roth	임포트예티 공급사 목록
 pr-gold	퍼스트마켓(코코스타)	공급사	bl	seair:product-eye-gel-patches seair:product-gold-eye-patch	2026-11 24K GOLD HYDRA-GEL
 pr-firm	퍼스트마켓(코코스타)	공급사	bl	seair:product-gold-eye-patch	2026-05 FIRM X COLLAGEN
-lu-eye	코바스	공급사	bl	iy:company/lux-unfiltered	수출자 KOVAS(품명 'Skin Care Product')
+lu-eye	코바스	확정	bl	iy:company/lux-unfiltered	수출자 KOVAS 가 패치 공장 본인(식약처 제조업 등록 · 파주) — 선하증권 품명은 'Skin Care Product' 로만 적혀 있다
 lu-eye	(한국산)	원산지	web	amz:com/B0DPRGGPQS	아마존 상세 Made in Korea
 po-eye	본느	공급사	bl	iy:company/rare-beauty	수출자 BONNE → RARE BEAUTY BRANDS(패치올로지 본사)
 po-eye	본느	공급사	bl	iy:supplier/bonne	
@@ -190,8 +190,8 @@ nz-all	(중국산)	원산지	web	https://www.ebay.com/itm/237205542037	판매 �
 ai-all	(중국산)	원산지	web	https://www.ebay.com/itm/205161316023	상자 사진 Made in China
 gm-eye	(한국산)	원산지	web	https://theskincarelibrary.com/products/good-molecules-caffeine-energizing-hydrogel-eye-patches-single-60-patches	판매 페이지 Made in Korea
 lp-all	(한국산)	원산지	web	https://loopsbeauty.com/pages/about-loops-beauty	공식몰
-sp-all	장저우 앨릴리	공급사	bl	seair:product-spalife	수출자 ZHANGZHOU ALILY BIOTECHNOLOGY → MY SPA LIFE · 2026-10
-sp-all	광저우 스페이	공급사	bl	iy:company/my-spalife	2026-11 SHIFEI
+sp-all	장저우 앨릴리	확정	bl	seair:product-eye-mask seair:product-hydrogel-mask seair:product-under-eye-mask	수출자가 공장 본인 · 2026년 10~11월 퍼피 아이즈·리몬첼로·히알루론산&알로에
+sp-all	광저우 스페이	확정	bl	seair:product-under-eye-mask seair:product-gold-eye-mask iy:company/my-spalife	수출자가 공장 본인 · 2026년 9~11월 하트 오브 골드·라이크 유 베리 머치
 ye-eye	(한국산)	원산지	web	amz:co.uk/B0CFL71BR4	아마존 상세 Made in Korea
 aq-eye	(프랑스산)	원산지	web	https://www.amazon.fr/dp/B0DKY7KRBY	아마존 원산지 프랑스
 wb-eye	마크앤팀스	공급사	bl	seair:product-baggage-claim	수출자 MARK AND TEAMS · 2026-10
@@ -283,7 +283,7 @@ in-gel	이미인	확정	npra	npra:NOT261204281K
 in-gel	씨엔에프	확정	npra	npra:NOT250505619K npra:NOT260400679K	
 dj-pdrn	코스맥스	확정	npra	npra:NOT260202691K	
 sk-wg	이미인	확정	npra	npra:NOT250705049K	
-bh-all	코스맥스	확정	npra	npra:NOT260105829K	
+bh-eye	코스맥스	확정	npra	npra:NOT260105829K	
 pd-all	씨앤텍	확정	npra	npra:NOT240801713K npra:NOT240800395K	
 fs-col	엔코스	확정	npra	npra:NOT250301581K npra:NOT250301578K npra:NOT250708908K	
 gb-eye	코스메카코리아	확정	npra	npra:NOT260600239K	
@@ -353,7 +353,7 @@ la-face	광저우 보판	확정	thfda	thfda:7426900007991 thfda:7426800020668	�
 la-face	광저우 마오예	확정	thfda	thfda:7426900006183	태국 신고 2026-02 · 퍼밍 콜라겐
 to-gel	한솔바이오텍	확정	thfda	thfda:1026600040145	태국 신고 2023-12 — 2024년부터는 코스맥스
 gs-all	허베이 허우더한팡	확정	bl	https://www.importgenius.com/suppliers/hebei-houde-hanfang-medical-devices https://freshdi.com/supplier/Hebei-Houde-Hanfang-Medical-Devices-Co-Ltd-	수출자가 공장 본인 — 허베이 정딩의 패치 공장(콜라겐 아이마스크 하루 5만 쌍 설비) · 미국 고객에 Grace and Stella Co. · 중국 무역상(취안저우) 선적도 보여 다른 공장 몫이 있을 수 있다
-cl-eye	허베이 허우더한팡	공급사	bl	https://www.importgenius.com/suppliers/hebei-houde-hanfang-medical-devices	미국 고객 목록에 CELOR LLP · 품명은 안 나온다
+cl-eye	허베이 허우더한팡	확정	bl	seair:product-eye/i-nexxus-capital-fund-i-series-2-llc https://www.importgenius.com/suppliers/hebei-houde-hanfang-medical-devices	2026-01-01 선적 EYE PATCH 243상자 · 수출자가 공장 본인 · 수입자 NEXXUS CAPITAL FUND I SERIES 2 = CELOR
 pt-q10	제이티	확정	thfda	thfda:1026100008906	태국 신고 2018-02
 pt-eye	제이티	유력	thfda	thfda:1026100008906 thfda:1026100008903	같은 브랜드 CoQ10 아이패치 · 블랙펄&골드 겔마스크의 2018년 신고 제조사
 px-nut	중산 푸린	확정	thfda	thfda:1026900000401	태국 신고 2026-01
@@ -423,7 +423,69 @@ lp-sun	코스맥스아이큐어	확정	sds	https://digitalcontent.target.com/vau
 lp-var	코스맥스아이큐어	확정	sds	https://digitalcontent.target.com/vault/1772668800/CLOUD_b0c65598-9b39-4efa-b79c-042bbf8f172a.pdf	선라이즈 서비스 · 더블 테이크 · 위클리 리셋 · 2020-02 작성
 lp-night	퓨어앤텍	확정	sds	https://digitalcontent.target.com/vault/1775606400/CLOUD_f8c6773a-992a-4684-bd98-6da7436ae1a4.pdf	나이트 시프트 · 2026-04 작성
 pr-gold	뷰티화장품	확정	sds	https://digitalcontent.target.com/vault/1780876800/CLOUD_c215a232-e600-4b55-b9c7-744c7114d735.pdf	2023-08 작성
-pr-water	뷰티화장품	유력	sds	https://digitalcontent.target.com/vault/1780876800/CLOUD_c215a232-e600-4b55-b9c7-744c7114d735.pdf	같은 하이드라겔 계열(24K 골드 · 펌엑스 · 이븐스무더)을 뷰티화장품이 만든다
 pr-cuc	뷰티화장품	유력	sds	https://digitalcontent.target.com/vault/1780876800/CLOUD_c215a232-e600-4b55-b9c7-744c7114d735.pdf	같은 하이드라겔 계열(24K 골드 · 펌엑스 · 이븐스무더)을 뷰티화장품이 만든다
 pp-eye	코스메덱스 바이오	공급사	sds	https://digitalcontent.target.com/vault/1774483200/CLOUD_530fb01f-463b-4446-8b0a-f3d428bd9f51.pdf	자료를 낸 회사(미국 델라웨어 COSMEDX BIO LLC) — 공장은 안 적혀 있다 · 2024-11
 al-pep	엔코스	확정	amz	amz:co.jp/B0F2MZ22C4	일본 아마존 제조사 칸
+ye-eye	코스맥스	확정	bl	seair:product-eye/i-yepoda	2026-02-25 선적 THE DEPUFF EYES PRESSO US MARKET · 수출자 COSMAX
+sf-eye	아이랩스코리아	확정	sfda	sfda:CN-2024-123225	사우디 신고서 제조사 칸 iLabs Korea Co Ltd · 6쌍
+sf-eye	아이랩스코리아	확정	mfds	https://nedrug.mfds.go.kr/pbp/CCBBA01	화장품제조업 등록 2019-05-29 · 인천
+lu-eye	코바스	확정	mfds	https://nedrug.mfds.go.kr/pbp/CCBBA01	화장품제조업 등록 2012-06-01 · 경기 파주
+cl-eye	광둥 즈옌 바이오	확정	bl	seair:product-eye/i-nexxus-capital-fund-i-series-2-llc seair:product-gold-eye-mask	2026-03-02 첫 선적(1,337상자) 뒤로 9월까지 이곳만 · 20·40·60쌍 골드 아이마스크
+cl-eye	광둥 즈옌 바이오	확정	nmpa	https://www.nmpa.gov.cn/datasearch/home-index.html	화장품 생산허가 粤妆20240323
+cl-eye	허베이 허우더한팡	확정	nmpa	https://www.nmpa.gov.cn/datasearch/home-index.html	화장품 생산허가 冀妆20160007
+gs-all	허베이 허우더한팡	확정	nmpa	https://www.nmpa.gov.cn/datasearch/home-index.html	화장품 생산허가 冀妆20160007
+pa-eye	광저우 마이커리야	공급사	nmpa	https://www.nmpa.gov.cn/datasearch/home-index.html	화장품 생산허가 목록에 없다 — 무역회사라 공장은 따로
+mk-all	광둥 즈옌 바이오	유력	inci	https://incidecoder.com/products/maskiss-24k-gold-eye-mask https://incidecoder.com/products/blaq-hyaluronic-acid-eye-mask	겔 뼈대 7가지(잔탄검·아이리시모스 가루·글루코만난·알긴·염화칼륨·구연산·구연산칼륨)가 즈옌이 만든 BLAQ·제너레이션 스킨 아이패치와 모두 같다 · 견줘 본 성분표 172개(중국 공장 것은 19개) 가운데 구연산칼륨이 든 것은 그 둘과 마스키스·더모라뿐 — 배합으로 본 추정
+do-eye	광둥 즈옌 바이오	유력	inci	https://incidecoder.com/products/dermora-24k-gold-eye-mask https://incidecoder.com/products/blaq-hyaluronic-acid-eye-mask	마스키스와 배합이 거의 같고, 겔 뼈대 7가지가 즈옌이 만든 BLAQ 아이패치와 모두 같다 — 배합으로 본 추정
+sp-dog	장저우 앨릴리	확정	bl	seair:product-eye-mask	2026-11-29 선적 PUPPY EYES BRIGHTENING UNDEREYE MASK · 수출자가 공장 본인
+sp-dog	장저우 앨릴리	확정	nmpa	https://www.nmpa.gov.cn/datasearch/home-index.html	화장품 생산허가 闽妆20220007
+sp-all	장저우 앨릴리	확정	nmpa	https://www.nmpa.gov.cn/datasearch/home-index.html	화장품 생산허가 闽妆20220007
+sp-all	광저우 스페이	확정	nmpa	https://www.nmpa.gov.cn/datasearch/home-index.html	화장품 생산허가 粤妆20230229
+lp-dew	엔코스	확정	bl	seair:product-eye/e-ancors-co-limited	2026-09-28·10-04·10-29 선적 HYDRATING EYE MASK → LOOPS BEAUTY · 수출자 ANCORS 가 공장 본인
+pq-face	코바스	확정	bl	seair:product-mask/i-cosmety-llc	2026-08-23 선적 PLANTIFIQUE PINK COLOR CHANGE HYDROGEL MASK 4S · 수출자 KOVAS 가 공장 본인 · 수입자 COSMETY LLC
+lt-eye	아이랩스코리아	확정	bl	seair:product-eye/e-ilabs-korea-co-limited	2026-11-12 선적 COPPER EYE MASKS → LIVE TINTED · 수출자가 공장 본인
+bq-eye	광둥 즈옌 바이오	확정	bl	https://importkey.com/i/wombat-road-pty-ltd	2025년 4월 선적 BLAQ KAKADU PLUMPERS EYE MASK · 수출자가 공장 본인 · 수입자 WOMBAT ROAD
+im-face	애드윈코리아	공급사	bl	seair:product-mask/e-adwin-korea-corp	2026-01-14·04-19 선적 I MASK HYDRATING RECOVERY MASK → IMAGE SKINCARE
+im-face	애드윈코리아	공급사	mfds	https://nedrug.mfds.go.kr/pbp/CCBBA01	화장품책임판매업만 있고 제조업 등록은 없다 — 공장은 따로
+tb-eye	(한국산)	원산지	bl	seair:product-cosmetic-patches	2026-11-10 선적 CHEBULA MULTI-CORRECTIVE EYE PATCHES · 한국 출발 · 수출자 이름은 가려져 있다
+sv-eye	에이팩벤처스코리아	공급사	bl	seair:product-peptide-eye-prep	2026-05-09 선적 STRIVECTIN PEPTIDE PLUMP EYE MASK 6PK · 한국 출발 · 식약처 제조업 등록이 없어 공장은 따로
+ac-eye	이미인	확정	anvisa	anvisa:140352202695	ARENCIA RETINAL BOOSTING EYE MASK
+md-eye	광저우 쉬존	확정	anvisa	anvisa:193014202575 anvisa:195432202505 anvisa:157478202607	이 브랜드가 브라질에 신고한 눈·얼굴 겔마스크 5종 모두 GUANGZHOU XUJOHN
+es-glz	광저우 쉬존	확정	anvisa	anvisa:163244202691	ESSENCE MILKY GLAZED HYDRO GEL EYE PATCHES
+es-hyd	중산 메이도	확정	sfda	sfda:CN-2026-101039	essence HYDRO GEL eye patches · Zhongshan Meido Cosmetics Industry
+tm-eye	(중국산)	원산지	web	https://www.ebay.de/itm/920153246251	판매 페이지 원산지
+ch-eye	(중국산)	원산지	web		이베이 독일 판매 페이지 원산지(2026-12-24 확인)
+bk-all	(중국산)	원산지	web	https://www.ebay.de/itm/298680520975	판매 페이지 원산지
+go-eye	(한국산)	원산지	web	https://www.ebay.de/itm/366875540864	판매 페이지 원산지
+st-eye	(한국산)	원산지	web	https://www.ebay.de/itm/318217718583	판매 페이지 원산지
+nv-eye	(한국산)	원산지	web	https://www.ebay.de/itm/366849240557	판매 페이지 원산지
+bh-face	한국콜마	확정	npra	npra:NOT250801997K	COLLAGEN REMODELING SERUM GEL MASK · 말레이시아 2025-08
+bh-face	한국콜마	확정	anvisa	anvisa:391868202434	Collagen Remodeling Serum Gel Mask · 브라질 2024
+bh-face	코스맥스	확정	oy	oy:A000000204388	국내 상품고시 — 세럼 겔 마스크
+bh-eye	코스맥스	확정	anvisa	anvisa:444956202446	Collagen Remodeling Eye Patch
+tp-eye	퍼스트마켓(코코스타)	공급사	mfds	https://nedrug.mfds.go.kr/pbp/CCBBA01	화장품책임판매업(2013-02-01)만 있고 제조업 등록은 없다 — 공장은 따로
+pr-water	퍼스트마켓(코코스타)	공급사	mfds	https://nedrug.mfds.go.kr/pbp/CCBBA01	화장품책임판매업만 있고 제조업 등록은 없다 — 공장은 따로
+pr-cuc	퍼스트마켓(코코스타)	공급사	mfds	https://nedrug.mfds.go.kr/pbp/CCBBA01	화장품책임판매업만 있고 제조업 등록은 없다 — 공장은 따로
+wb-eye	마크앤팀스	공급사	mfds	https://nedrug.mfds.go.kr/pbp/CCBBA01	화장품제조업 등록이 없다 — 공장은 따로
+po-eye	본느	공급사	mfds	https://nedrug.mfds.go.kr/pbp/CCBBA01	화장품제조업 등록이 없다 — 공장은 따로
+mb-eye	에이팩벤처스코리아	공급사	mfds	https://nedrug.mfds.go.kr/pbp/CCBBA01	화장품제조업 등록이 없다 — 공장은 따로
+sk-eye	원즈(ONES)	공급사	mfds	https://nedrug.mfds.go.kr/pbp/CCBBA01	화장품제조업 등록이 없다 — 공장은 따로
+bst-eye	뉴트리케어 코스메틱	공급사	mfds	https://nedrug.mfds.go.kr/pbp/CCBBA01	화장품책임판매업만 있고 제조업 등록은 없다 — 공장은 따로
+tp-eye	퍼스트마켓(코코스타)	공급사	inci	https://incidecoder.com/products/topicals-faded-under-eye-masks https://incidecoder.com/products/wishful-eye-lift-contour-double-peptide-hydrogel-masks	겔 바탕 12가지가 위시풀(옥시젠디벨롭먼트)과 모두 같고 레어뷰티(코바스)와는 11가지가 같다 — 둘 중 어디인지는 못 가른다
+qs-all	(한국 배합 표기)	원산지	inci	https://incidecoder.com/products/quasi-bio-collagen-mask https://incidecoder.com/products/biodance-bio-collagen-real-deep-mask	1세대 성분 33가지 중 32가지가 바이오던스 바이오 콜라겐 마스크와 같다(그 배합은 제닉·엔코스·아이큐어가 만든다) · 2.0 은 배합이 전혀 다르다 — 성분표만 따라 적었을 수도 있어 공장은 정하지 않았다
+la-eye	선전 첸쯔메이	확정	anvisa	anvisa:140062202641 anvisa:027655202613 anvisa:027653202624	브라질 신고 2026 — 레티놀·알로에·히알루론산
+la-eye	광저우 더로이	확정	anvisa	anvisa:145853202668	브라질 신고 2026 — 비타민C
+bd-bio	제닉	확정	anvisa	anvisa:109300202641 anvisa:177874202642 anvisa:408696202445	브라질 신고 2024~2026 · 3건
+mc-nad	코스맥스	확정	anvisa	anvisa:154549202610	
+mc-pdrn	코스맥스	확정	anvisa	anvisa:030333202651	
+cx-epd	이미인	확정	anvisa	anvisa:141723202656	
+cx-face	엔코스	확정	anvisa	anvisa:141579202658	
+ab-eco	코스맥스	확정	anvisa	anvisa:158397202616 anvisa:141824202627	브라질 신고 2026 · 2건
+ab-epd	진코스텍	확정	anvisa	anvisa:158560202641	
+mz-gold	제닉	확정	anvisa	anvisa:048340201981	브라질 신고 2019
+nb-eye	씨엔에프	확정	anvisa	anvisa:140806202628 anvisa:174236202670 anvisa:206425202619	브라질 신고 2026 · 3건
+ab-all	뷰티화장품	확정	anvisa	anvisa:205871202614 anvisa:205877202683	
+cm-eye	한국콜마	확정	anvisa	anvisa:205668202630 anvisa:134692202687	
+hm-eye	진코스텍	확정	anvisa	anvisa:069365201918	브라질 신고 2019
+ks-eye	한국콜마	확정	anvisa	anvisa:213722202611 anvisa:209186202659	
+ks-gel	진코스텍	확정	anvisa	anvisa:217026202683	

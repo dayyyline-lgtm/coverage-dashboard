@@ -96,7 +96,8 @@ dj-pdrn	^drrejuall|reju.?all	어드밴스드 PDRN 리쥬버네이팅 마스크	f
 sk-wg	^skin1004	센텔라 워터겔 시트 마스크	face	water ?gel|ウォーターゲル	
 pl-gin	^peachlily|peach ?(&|and) ?lily	글래스스킨 인삼 콜라겐 마스크	face	ginseng	
 io-ret	iope|アイオペ	레티놀 딥 콜라겐 겔마스크	face	retinol	
-bh-all	biohealboh|バイオヒール	콜라겐 리모델링 아이패치·겔마스크		collagen|コラーゲン	
+bh-face	biohealboh|バイオヒール	콜라겐 리모델링 세럼 겔마스크	face	collagen|コラーゲン	
+bh-eye	biohealboh|バイオヒール	콜라겐 리모델링 아이패치	eye	collagen|コラーゲン	
 mt-water	meditherapy	블루레이어 워터돔 마스크	face	.	
 pd-all	purederm	아이 겔 패치·콜라겐 마스크		.	
 sr-all	skinrepublic	하이드로겔 아이마스크·마스크		.	
@@ -135,7 +136,9 @@ lp-clean	^loops	클린 슬레이트 마스크	face	clean slate
 lp-dream	^loops	드림 슬립 마스크	face	dream sleep	
 lp-sun	^loops	선라이즈 서비스·더블 테이크·위클리 리셋 마스크	face	sunrise|double take|weekly reset	
 lp-night	^loops	나이트 시프트 마스크	face	night shift	
-lp-all	^loops	듀 클라우드·하이퍼 스무드 등(아이마스크 포함)		.	
+lp-dew	^loops	듀 클라우드·하이드레이팅 아이마스크	eye	dew cloud|hydrating hydrogel	
+lp-all	^loops	하이퍼 스무드·듀 클라우드(얼굴)·위클리 리셋(눈) 등		.	
+sp-dog	spalife	퍼피 아이즈(코기) 언더아이 패치	eye	puppy eyes	
 sp-all	spalife	언더아이 패치		.	
 ye-eye	yepoda	디퍼프 아이스프레소	eye	.	
 aq-eye	aloeparis	하이드로겔 아이패치	eye	.	
@@ -157,6 +160,7 @@ ci-eye	cindynal	아이마스크	eye	.
 dd-eye	dermatica	동결건조·퍼밍 아이마스크	eye	.	
 c24-eye	centellian ?24	360 샷 PDRN 아이패치	eye	.	
 ln-eye	laneige|ラネージュ	바운시 앤 펌 하이드로겔 아이패치	eye	.	
+ac-eye	arencia	레티날 부스팅 아이패치	eye	.	
 ac-face	arencia	레드 콜라겐 젤로 마스크	face	.	
 dml-all	^dermal$	오버나잇 멜팅 하이드로겔 마스크	face	.	
 cfc-face	cellfusionc|cell fusion c	글래스스킨 콜라겐 마스크	face	.	
@@ -197,3 +201,18 @@ jj-eye	jayjun	티 아이 겔 패치	eye	.
 vg-eye	vibrantglamour	8X 펩타이드 동결건조 아이마스크	eye	peptid	
 dk-eye	dikiki	7 펩타이드 아이마스크	eye	.	
 pp-eye	papatui	에이지리스 액션 아이패치	eye	.	
+es-glz	^essence(cosmetics)?$	밀키 글레이즈드 하이드로겔 아이패치	eye	glazed	
+es-hyd	^essence(cosmetics)?$	하이드로겔 아이패치(아이스·아이스프레소)	eye	hydro ?gel	queen of|care bears|harley|hydrogel eye
+pq-face	^plantifique	PDRN 콜라겐 하이드로겔 마스크	face	.	
+lt-eye	^livetinted	코퍼 펩타이드 아이마스크	eye	.	
+bq-eye	^blaq$	차콜 하이드로겔 아이패치	eye	.	
+im-face	^imageskincare	I MASK 하이드로겔 시트 마스크	face	.	
+tb-eye	^truebotanicals	케불라 아이패치	eye	.	
+sv-eye	^strivectin	펩타이드 플럼프 아이마스크	eye	peptide plump	
+md-eye	mond.?sub	하이드로겔 아이패치	eye	.	
+tm-eye	^taimand	24K 골드 아이패치	eye	.	
+ch-eye	^chmi$	24K 골드 아이패치	eye	.	
+bk-all	^bukamkom	콜라겐 마스크·24K 골드 아이패치		.	
+go-eye	^gonim	언더아이 패치	eye	.	
+st-eye	^stylia	콜라겐·24K 골드 아이패치	eye	.	
+nv-eye	^novalift	언더아이 패치	eye	.	
