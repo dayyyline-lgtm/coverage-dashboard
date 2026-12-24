@@ -21,9 +21,9 @@
 > 로컬 예약 `kbph-weekly` 가 빠뜨린 회차는 클라우드 예약 작업 **'K뷰티 Keepa·FastMoss 주간 (일·월·화 11:17)'**이 이어받는다 — 아래 1-h.
 
 > **2026-12-24 keepa_week.js v11 · 잠깐 뜬 남의 배지** — `__KW.build()` 가 세 계산 전에 배지 이력을 고친다(`배지 고침 us n/N · …`) · 덤프에 `@@FIX@@` 구획이 붙고 `week_recv.py` 가 `[배지 고침]`·`[배지 의심]` 줄을 찍는다(쌓는 곳 `data/badge_fix.csv`). 붙이는 순서·명령은 그대로 — `kw v11 ready` 가 떠야 한다.
-> 보고에 그 줄들을 그대로 붙인다. `[배지 의심]`(아직 안 꺼져서 안 고친 것)은 Keepa 상품 페이지로 후기 수·순위를 보고 진짜인지 한 줄 적는다 — **값은 손으로 지우지 않는다**(9할은 진짜 신제품이었다). '너무 많아 안 고침' 이 뜨면 규칙이나 Keepa 이력 형식이 바뀐 것이니 멈추고 알린다. 왜 생겼는지는 루트 CLAUDE.md 'Keepa 추정 원칙' 세 번째 구멍.
+> 보고에 그 줄들을 그대로 붙인다. `[배지 의심]`(아직 안 꺼져서 안 고친 것)은 Keepa 상품 페이지로 후기 수·순위를 보고 진짜인지 한 줄 적는다 — **값은 손으로 지우지 않는다**(겔마스크에서 확인한 11개 중 9개가 진짜 판매였다). '고침 실패' 가 뜨면 그 나라는 원래 이력 그대로 들어온 것이라 회차는 그대로 이어 가고 보고에만 적는다. '너무 많아 안 고침' 이 뜨면 규칙이나 Keepa 이력 형식이 바뀐 것이니 멈추고 알린다. 왜 생겼는지는 루트 CLAUDE.md 'Keepa 추정 원칙' 세 번째 구멍.
 
-> **2026-12-20 keepa_week.js v10 · 미용기기 몫** — slim 이 `itemTypeKeyword`·`categoryTree` 끝 두 칸을 남기고 국면 덤프에 브랜드마다 기기 몫(`dv` · 유럽·일본·캐나다 줄 일곱·여덟째 칸)이 붙는다(`phase_keepa.js` `KDEV` · 루트 CLAUDE.md `KBPH.b[k].dv`). 붙이는 순서·명령은 그대로 — `kw v10 ready` 가 떠야 한다.
+> **2026-12-20 keepa_week.js v10 · 미용기기 몫** — slim 이 `itemTypeKeyword`·`categoryTree` 끝 두 칸을 남기고 국면 덤프에 브랜드마다 기기 몫(`dv` · 유럽·일본·캐나다 줄 일곱·여덟째 칸)이 붙는다(`phase_keepa.js` `KDEV` · 루트 CLAUDE.md `KBPH.b[k].dv`). 붙이는 순서·명령은 그대로(뜨는 버전은 위 메모 — 지금 v11).
 
 > **2026-12-17 keepa_week.js v9 — 나라가 회차 도중 미국으로 바뀌던 고장** — Finder 는 머리 줄 나라 버튼이 아니라 **localStorage 'domain'** 으로 질의한다. 12/17 클라우드 회차에서 이탈리아 첫 묶음 중간에 그 값이 1(미국)로 바뀌어(누가 바꿨는지는 못 잡음 — 같은 브라우저의 다른 keepa 탭 의심) 버튼은 .it 인데 미국 결과가 와서 묶음마다 -1 · 40분 헛돌았다.
 > v9 는 질의마다 localStorage 를 맞추고, 다른 나라 결과·쪽 채우는 중 바뀜을 잡으면 되돌려 그 질의를 다시 한다(`__KW.status()` 끝에 '나라 되돌림 N번' · `__KW.dlog`). 같은 날 손으로 1 로 바꿔 시험 → 바로 되돌리고 이어 받음.
@@ -337,7 +337,7 @@ KBCH 가 10/20 뒤로 멈췄다 → 국면과 같은 예약 작업 `kbph-weekly`
 **언제** — 일요일 1회(`kbph-weekly` · 06:50). 빠지면 월·화가 이어받는다. 차례 = `python kbeauty/phase_brief.py --due` 가 0. KBCH 모드는 `python kbeauty/ingest.py --due` 가 찍는 `모드 full|recent`.
 
 1. 1-e 의 1~4번(멈출 조건 · 받기 서버 · 크롬 새 탭 keepa.com · 한도 확인 · 보내기 함수). **시작 전 한도 %를 적는다**(새 탭 `#widget__bucket_quota`) — 20% 밑이면 시작하지 않고 '한도 N% — 내일로'.
-2. 차례로 붙여 넣는다(javascript_tool · 주석은 지워도 된다): `kbeauty/keepa.js` → `kbeauty/phase_keepa.js` → `kbeauty/phase_keepa_eu.js` → `kbeauty/keepa_week.js`(→ `kw v4 ready` · 브랜드 50개씩 나눠 검색 — Finder 브랜드 필터는 앞 50개만 먹는다 · 2026-11-09 · v4 = 쪽마다 90초까지 기다린다 · 2026-11-15).
+2. 차례로 붙여 넣는다(javascript_tool · 주석은 지워도 된다): `kbeauty/keepa.js` → `kbeauty/phase_keepa.js` → `kbeauty/phase_keepa_eu.js` → `kbeauty/keepa_week.js`(→ `kw v11 ready` — 버전은 맨 위 메모가 기준 · 브랜드 50개씩 나눠 검색 — Finder 브랜드 필터는 앞 50개만 먹는다 · 2026-11-09 · v4 = 쪽마다 90초까지 기다린다 · 2026-11-15).
 3. `__KW.start(<kbeauty/keepa_tasks.json 내용>, {quota: <1번의 %>})`(월·화 이어받기면 `doms:[--todo 의 번호]` 도) → 40초마다 `__KW.status()` 가 `done` 까지
    (나라마다 `A n B n 합 n` 로그 · '건너뜀'·'불완전'·'멈춤' 이 뜨면 그 나라는 월·화가 받는다). 끝나면 새 탭에서 한도 %를 다시 적는다.
 4. `__KW.build('<KBCH 모드>')` → `KBCH done · 230/230 … | US A n NB n fit … | uk brands … | …` 를 확인 → `__KW.bundle()`(len · h).
