@@ -519,7 +519,7 @@ def main():
         if not tg.send_rich(html, plain[:4000]):
             print("전송 실패"); return 1
         keep = {k: prev.get(k) for k in ("week", "up", "dn")} if prev else {}
-        json.dump({"week": week, "sent": now.strftime("%Y-%m-%d %H:%M KST"), "up": [r["n"] for r in R["up"]], "dn": [r["n"] for r in R["dn"]], "prev": keep},
+        json.dump({"week": week, "sent": now.strftime("%Y-%m-%d %H:%M KST"), "mode": tg.RICH_MODE, "up": [r["n"] for r in R["up"]], "dn": [r["n"] for r in R["dn"]], "prev": keep},
                   open(STATE, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return 0
 

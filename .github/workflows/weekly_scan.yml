@@ -86,9 +86,8 @@ jobs:
     if: needs.scan.outputs.sent == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    concurrency:
-      group: repo-write
-      cancel-in-progress: false
+    # repo-write 에 안 넣는다 — 그 줄에서는 기다리는 회차가 하나만 남고 나머지는 취소돼(2026-12-24 freight 가 그렇게 취소됐다) 발송기록을 잃는다.
+    # 상태 파일 하나만 쓰므로 index.html 과 부딪힐 일이 없다.
     steps:
       - uses: actions/checkout@v4
         with:
@@ -103,7 +102,7 @@ jobs:
           git add weekly_scan_state.json
           if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
           git commit -q -m "주간 전체 점검 발송기록 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST [CI Skip]"
-          for i in 1 2 3 4; do
+          for i in 1 2 3 4 5 6; do
             git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
             sleep 7
           done
