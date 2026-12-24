@@ -68,7 +68,10 @@
             const cur = $('[class*=ProductTableFooter_pageButton][aria-current="page"]'), nx = cur && $$('[class*=ProductTableFooter_pageButton]').find(e => e.textContent.trim() === String(pg + 1)) ;
             if (!nx) throw Error('no-next @' + key + ' p' + pg); nx.click(); pg++; c = await resp(kw, a, b, pg); if (!c) throw Error('no-resp @' + key + ' p' + pg); }
           P.done[key] = {pg, tot, last: r.last}; P.log.push(key + ' ' + pg + '쪽/' + tot + '개 끝 ' + r.last); save(); } } }
-    })().then(() => { P.state = 'done'; }).catch(e => { P.err = String(e && e.message || e); P.state = 'done'; save(); }); return 'started'; };
+    })().then(() => { P.nre = 0; P.state = 'done'; }).catch(async e => { P.err = String(e && e.message || e); save();
+      // 화면이 응답을 놓친 것(no-resp · no-next)만 1분 쉬고 그 칸부터 다시(8번까지) — 확인 창·한도(code …)면 그대로 멈춘다
+      if (/^no-(resp|next)/.test(P.err) && !P.stop && (P.nre = (P.nre || 0) + 1) <= 8) { P.log.push('다시 ' + P.nre + ': ' + P.err); P.state = 'wait'; await sl(60000); if (!P.stop) { P.run(wins, kwIn, regs); return; } }
+      P.state = 'done'; }); return 'started'; };
   P.st = () => (P.state + ' ' + Math.round((Date.now() - (P.t0 || Date.now())) / 1000) + 's · 상품 ' + Object.keys(P.items).length + ' · 끝낸 칸 ' + Object.keys(P.done).length + ' · ' + (P.cur || '') + (P.err ? ' ERR ' + P.err : '') + ' · ' + P.log.slice(-6).join(' / ')).replace(/[=&?;]/g, '~');
   /* 덤프 — PT|1|날짜|구간들|n · 상품 줄 = id|샵|샵id|카테고리|가격|출시|총판매|총판매액|첫날|일별 판매량(36진)|일별 판매액($·36진)|제목 · END|n|해시(patch.py --tt 가 검산) */
   P.text = () => { const c = s => String(s == null ? '' : s).replace(/[|\n\r~]/g, ' ').trim(), b = v => v ? Math.round(v).toString(36) : '', out = [];
