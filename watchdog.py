@@ -284,6 +284,21 @@ def manual_stale(C, now):
     return bad
 
 
+def prelim_due(now):
+    """수출 잠정치(빅파이낸스 · 크롬 예약 작업)가 회차 날인데 아직 안 들어왔나 — 기간 이름 또는 None (2026-12-24)
+       수집하는 PC 엔 텔레그램 토큰이 없고, PC·크롬이 꺼져 있으면 그쪽에선 알릴 수도 없다 → 여기(GitHub)서 본다.
+       1·2일 = 지난달 완월 · 11~13일 = 1~10일 · 21~23일 = 1~20일. 첫 회차(11:13)가 끝났을 13시부터."""
+    if now.hour < 13:
+        return None
+    try:
+        import prelim_epic
+        msg, call = prelim_epic.plan(now.date())
+    except Exception as e:
+        print("[watchdog] 잠정치 확인 못 함:", e)
+        return None
+    return msg[3:].split(" · ")[0] if call else None
+
+
 def parse_ts(s):
     # 수집기마다 "2026-08-05 16:29" 과 "2026-08-04 06:25 KST" 가 섞여 있다.
     s = (s or "").replace("KST", "").strip()
@@ -430,6 +445,11 @@ def main():
     for src, v in blk.items():
         issues["block:" + src] = (f"🚫 <b>{src}</b> 수집이 실패하고 있습니다 — "
                                   f"{(v.get('msg') or '')[:120]}")
+    per = prelim_due(now)
+    if per:
+        issues["prelim:수출 잠정치"] = (f"🚢 <b>수출 잠정치 {per}</b>가 아직 안 들어왔습니다 — PC·크롬이 켜져 있고 "
+                                   f"빅파이낸스에 로그인돼 있는지 봐 주세요(발표가 늦는 날일 수도 있습니다). "
+                                   f"11시·16시 회차가 다시 받습니다")
     gap = letter_gap(now)
     if gap:
         age, last = gap
@@ -456,7 +476,7 @@ def main():
         keep[k] = {"first": first.strftime("%Y-%m-%d %H:%M")}
 
         held = (now - first).total_seconds() / 3600
-        if held < PERSIST_H:
+        if held < PERSIST_H and not k.startswith("prelim:"):   # 잠정치는 회차가 사흘뿐이라 그날 바로 알린다
             # 아직 일시적일 수 있다. 기록만 하고 조용히 지켜본다.
             watching.append(f"{k.split(':', 1)[1]}({held:.0f}h)")
             continue
@@ -475,7 +495,8 @@ def main():
 
     # 복구 알림은 '알린 적 있는 것'만 — 조용히 지켜보다 스스로 풀린 건
     # 사용자가 애초에 몰랐으므로 복구를 알릴 이유도 없다.
-    fixed = [k for k in st if k not in issues and (st[k] or {}).get("t")]
+    #   잠정치는 회차 날이 지나면 못 받았어도 목록에서 빠지므로 '복구'라고 하지 않는다.
+    fixed = [k for k in st if k not in issues and (st[k] or {}).get("t") and not k.startswith("prelim:")]
     if fixed:
         names = ", ".join(k.split(":", 1)[1] for k in fixed)
         lines.append(f"✅ <b>복구됨</b> — {names} 수집이 다시 돌고 있습니다")
