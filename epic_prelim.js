@@ -15,6 +15,7 @@
     "마스크팩":[6957],"기타 조제화장품":[8683],"궐련":[8684],"빙과":[8685],"만두":[8686],"마스크팩 전체":[8687],
     "매니큐어류":[8688],"샴푸":[8689],"린스":[8690],"향수·화장수":[8691],"헤어 총계":[8692]};
   const CC=["","US","JP","CN","GB","FR","DE","NL","PL","IT","ES","SE","BE"];
+  const CA=[8679,6957,8683,8687,1622,1372,8680,8681,8682,3146,8688];   // 캐나다도 받는 그룹 — 케이크 + 겔마스크 카드(아마존 8개국)
   // 지역 품목 — fetch_trade.REGION_ITEMS 와 같은 정의(시군구 × HS 6자리 · 시군구 이름 일부로 고른다)
   const C5=["330410","330420","330430","330491","330499"];
   const R=[["리쥬란(강릉 기타화장품)",["330499"],["강원 강릉"]],["창상피복재(안성)",["300510","300590"],["경기 안성"]],
@@ -51,7 +52,7 @@
       const e1=day?dd(ym):mEnd(ym), e0=mEnd(out.prev), eL=day?dd(lyYm(ym)):null;
       const ids=[...new Set(Object.values(G).flat())], cache={};
       for(const id of ids){ cache[id]={};
-        for(const c of CC.concat(id===8679?["CA"]:[])){
+        for(const c of CC.concat(CA.includes(id)?["CA"]:[])){
           try{ const r=await j(`/api/launch-data/trade/custom/groups/${id}/dollar/chart?countryCode=${c}`);
             const a=Array.isArray(r.chartData)?r.chartData:(Array.isArray(r)?r:[]);
             const at=d=>{ const p=a.find(x=>String(x[0])===d); return p?p[1]:null; };
@@ -61,7 +62,7 @@
         }
       }
       for(const [lab,gs] of Object.entries(G)){ const o={};
-        for(const c of CC.concat(lab==="케이크"?["CA"]:[])){ const k=c||"T";
+        for(const c of CC.concat(gs.every(x=>CA.includes(x))?["CA"]:[])){ const k=c||"T";
           const rows=gs.map(id=>cache[id][k]); if(rows.some(x=>!x)) continue;
           const s=i=>rows.every(x=>x[i]==null)?null:rows.reduce((t,x)=>t+(x[i]||0),0);
           o[k]=day?[s(0),s(1),s(2)]:[s(0),s(1)];

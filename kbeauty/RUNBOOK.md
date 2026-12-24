@@ -417,6 +417,7 @@ Keepa·EchoTik 에 로그인하지 않는다(풀려 있으면 알림만). 사용
 ## 1-j. 겔마스크 카드 수출 — 나라별·중량 (2026-12-24 · 사용자 "겔마스크류랑 같이 수출입 데이터도 병렬적으로")
 
 지역 합계와 전국 나라별 새 달은 저절로 이어진다(TRADE 확정 · TRADE_PRELIM 완월 잠정). 손이 가는 건 **지역 × 나라와 중량**뿐 — 1-i 회차(4주마다) 때 관세청 확정치(15일 전후)가 새로 나왔으면 같이 받는다.
-1. K-stat(로그인된 브라우저) `stat.kita.net/stat/kts/prod/ProdItemImpExpList.screen` 에 `kbeauty/gelx_kstat.js` 를 붙이고 `__GX.run("YYYYMM")`(마지막 확정 달) → `__GX.st()` done(34줄 · 약 3분) → `__GX.show()` → get_page_text.
-2. `python3 kbeauty/gelx.py --merge <텍스트>` — CRC 와 관세청 확정치 대조(±1%)를 통과해야 쓴다. 부분월 전국 누계를 넣으려면 `--pre`(Epic 그룹 8687 = 330790 · 6957 = 3307904000 의 10·20일 점, 천달러 `올해,작년`).
+1. K-stat(로그인된 브라우저) `stat.kita.net/stat/kts/prod/ProdItemImpExpList.screen` 에 `kbeauty/gelx_kstat.js` 를 붙이고 `__GX.run("YYYYMM")`(마지막 확정 달) → `__GX.st()` done(69줄 · 약 6분 · `run("YYYYMM",/정규식/)` 이면 그 줄만) → `__GX.show()` → get_page_text.
+2. `python3 kbeauty/gelx.py --merge <텍스트>` — CRC 와 관세청 확정치 대조(±1%)를 통과해야 쓴다. 잠정치(1~10일·1~20일·월말)는 여기서 안 받는다 — 화면이 `TRADE_PRELIM` 을 바로 읽으니 에픽 회차(`epic_prelim.js` → `prelim_epic.py`)만 돌리면 된다.
+   덤프가 1천 자에서 잘리면: 본문을 4.8만 자로 늘려 get_page_text 를 한 묶음에 네 번 → 결과가 파일로 저장된다(2026-12-24 확인).
 3. `python3 kbeauty/push.py`. ⚠ **시군구 × HS 10단위는 K-stat 이 제공을 끊었다** — 서버가 답을 주더라도 쓰지 않는다.
