@@ -10200,6 +10200,7 @@ window.addEventListener("resize",()=>{
     ["화장품",   ["화장품 전체","기초","색조 합계","기타 화장품류","향수·화장수","매니큐어류"]],
     ["색조 상세", ["색조 합계","색조-립","색조-아이","색조-파우더"]],
     ["마스크팩", ["마스크팩 전체","마스크팩","기타 조제화장품"]],
+    ["세안제",   ["세안제"]],
     ["헤어",     ["헤어 총계","샴푸","린스"]],
     ["음식료",   ["라면","만두","케이크","빙과","가공유","소스","궐련"]],
     ["미용기기·의료", ["홈뷰티 기기","미용 의료기기","창상피복재"]],
@@ -10277,6 +10278,8 @@ window.addEventListener("resize",()=>{
     "하이브":     {items:["음반"], mkt:["JP","US"], note:"음반 — 엔터사 전체 합계(하이브 몫만 가를 지역이 없다 — 용산 음반 수출은 회사 앨범 매출과 안 맞았다)"},
     "JYP Ent.":  {items:["음반"], mkt:["JP","US"], note:"음반 — 엔터사 전체 합계(JYP 몫만 가를 지역이 없다)"},
     "리센스메디컬": {items:["미용 의료기기"], mkt:[], note:"미용 의료기기 — 레이저·RF·HIFU 등 업계 합계(회사 몫은 안 갈린다)"},
+    // 코스리거글로벌(2026-12-24) — 비플레인 녹두폼은 한국콜마 세종공장 제조라 세종 세안제로 본다(모먼츠 본사 성동은 안 맞는다 — js/coslexp.js 머리 주석)
+    "코스리거글로벌": {items:["세안제"], mkt:["CN","VN","JP","US"], note:"비플레인 녹두폼 — 세종(제조사 한국콜마 공장) 세안제는 물량 후보이고 다른 브랜드도 섞인다 · 국가별은 업계 합계"},
   };
   /* 종목의 지역 프록시(제조지·본사 시군구) — fetch_trade.REGION_META 가 item.stock 으로 붙여 준다.
      CO_TRADE 에 손으로 안 적어도 새 지역 품목이 저절로 그 종목에 붙고, 종목을 고르면 지역이 맨 앞에 온다. */
@@ -11106,11 +11109,12 @@ function renderStockTab(name){
     const rt=typeof RETAIL_MAP!=="undefined"&&RETAIL_MAP[name]&&typeof RETAIL!=="undefined";
     const adr=typeof ADR_MAP!=="undefined"&&ADR_MAP[name]&&typeof ADR!=="undefined";   // 호텔 ADR 추적(2026-10-29) — 호텔신라·GS피앤엘·서부T&D
     const sl=name==="삼립"&&typeof renderSamlip==="function"&&typeof SAMLIP!=="undefined";   // 삼립 해외(코스트코) 추적(2026-11-17 · js/samlip.js)
+    const csx=name==="코스리거글로벌"&&typeof renderCoslExp==="function";   // 수출 지역 추적(2026-12-24 · js/coslexp.js)
     const frt=typeof FREIGHT_MAP!=="undefined"&&FREIGHT_MAP[name]&&typeof FREIGHT!=="undefined";   // 유럽 운송비(2026-11-24 · FREIGHT) — 유럽 매출 종목
     const dfr=typeof DEPTFRN!=="undefined"&&DEPTFRN.co&&DEPTFRN.co[name];
     const dsr=typeof DEPTSHR!=="undefined"&&DEPTSHR.months&&typeof DF_CO!=="undefined"&&DF_CO.includes(name);   // 백화점 업계 외국인 매출 비중 추정(2026-12-11 · DEPTSHR) — 백화점 3사   // 백화점 외국인 노출도(2026-11-25 · DEPTFRN) — 백화점 3사
     const tour=typeof renderTourism==="function"&&typeof TOUR_STOCKS!=="undefined"&&TOUR_STOCKS.has(name)&&typeof TOURISM!=="undefined";   // 방한 외래관광객 같은 달 3개년(2026-12-11 · js/tourism.js) — 호텔·카지노·면세 8종목
-    body.innerHTML=(ism?`<div id="spIsm"></div>`:"")+(rt?`<div id="spRetail" style="margin-top:14px"></div>`:"")+(adr?`<div id="spAdr" style="margin-top:14px"></div>`:"")+(tour?`<div id="spTour" style="margin-top:14px"></div>`:"")+(sl?`<div id="spSamlip" style="margin-top:14px"></div>`:"")+(dfr?`<div id="spDept" style="margin-top:14px"></div>`:"")+(dsr?`<div id="spDeptShr" style="margin-top:14px"></div>`:"")+(frt?`<div id="spFreight" style="margin-top:14px"></div>`:"")+(mid?`<div id="spModel"></div>`:"")+(kb?`<div id="spKb"></div>`:"")+`
+    body.innerHTML=(ism?`<div id="spIsm"></div>`:"")+(rt?`<div id="spRetail" style="margin-top:14px"></div>`:"")+(adr?`<div id="spAdr" style="margin-top:14px"></div>`:"")+(tour?`<div id="spTour" style="margin-top:14px"></div>`:"")+(sl?`<div id="spSamlip" style="margin-top:14px"></div>`:"")+(csx?`<div id="spCosl" style="margin-top:14px"></div>`:"")+(dfr?`<div id="spDept" style="margin-top:14px"></div>`:"")+(dsr?`<div id="spDeptShr" style="margin-top:14px"></div>`:"")+(frt?`<div id="spFreight" style="margin-top:14px"></div>`:"")+(mid?`<div id="spModel"></div>`:"")+(kb?`<div id="spKb"></div>`:"")+`
       <div class="sub-h">${mid||ism?"참고: ":""}네이버 컨센 — 연간 <span class="th-sub" style="display:inline">억 원 · A 실적 · E 컨센(2027E 는 엑셀 컨센)</span></div>
       <div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">구분</th>${A.map(a=>`<th class="ye">${a.y}</th>`).join("")}</tr></thead><tbody>
         <tr><td class="l">매출액</td>${A.map(a=>`<td>${eok(a.rev)}</td>`).join("")}</tr>
@@ -11138,6 +11142,7 @@ function renderStockTab(name){
     if(adr){ try{ renderAdr(name, document.getElementById("spAdr")); }catch(err){ console.error("호텔 ADR", err); } }
     if(tour){ try{ renderTourism(name, document.getElementById("spTour")); }catch(err){ console.error("방한 외래관광객", err); } }
     if(sl){ try{ renderSamlip(document.getElementById("spSamlip")); }catch(err){ console.error("삼립 해외 추적", err); } }
+    if(csx){ try{ renderCoslExp(document.getElementById("spCosl")); }catch(err){ console.error("수출 지역 추적", err); } }
     if(dfr){ try{ renderDeptFrn(name, document.getElementById("spDept")); }catch(err){ console.error("백화점 외국인 노출도", err); } }
     if(dsr){ try{ renderDeptShr(document.getElementById("spDeptShr")); }catch(err){ console.error("백화점 외국인 매출 비중", err); } }
     if(frt){ try{ renderFreight(name, document.getElementById("spFreight")); }catch(err){ console.error("유럽 운송비", err); } }
