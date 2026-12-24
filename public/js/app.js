@@ -10404,7 +10404,7 @@ window.addEventListener("resize",()=>{
 
   function draw(){
     const it=TRADE.items[itemIdx], c=it.byCountry[cIdx];
-    const {labels,vals,prelim=[],pday=[],qn=null,ly=[]}=agg(), yoy=yoyOf(vals);
+    const {labels,vals,keys=[],prelim=[],pday=[],qn=null,ly=[]}=agg(), yoy=yoyOf(vals);
     // 부분월(1~10일·1~20일)은 전년 '월 전체'와 견주면 무조건 감소로 보인다 — 작년 같은 기간(_ly)이 있으면 그것과 견주고, 없으면 비운다.
     // 덜 찬 분기도 비운다.
     pday.forEach((d,i)=>{ if(d) yoy[i]=(ly[i]&&vals[i]!=null)?(vals[i]/ly[i]-1)*100:null; });
@@ -10426,7 +10426,15 @@ window.addEventListener("resize",()=>{
     const box=document.getElementById("tradeChart");
     const W=box.clientWidth||1000, H=380, pad={l:62,r:56,t:18,b:34};
     const shown=vals.map(v=>v==null?0:v/1e6);             // 달러 -> 백만달러
-    const maxV=Math.max(...shown,1)*1.15;
+    /* 부분월(1~10일·1~20일) 잠정 막대 = 실제 누계까지 채움 + 남은 기간 일할 예측을 점선으로 쌓음
+       (2026-12-24 사용자 "실제 나온 거까지는 색칠하고 남은 기간만큼 일할로 증분 예측해서 점선으로").
+       예측 증분 = 실제 누계 × (그 달 말일 − 경과 일수) ÷ 경과 일수. 예: 12월 1~20일 → ×11/20, 1~10일 → ×21/10.
+       완월 잠정(_d 없음)과 분기 막대는 기존대로 빗금 전체. YoY 는 실제 누계 대 작년 같은 기간 그대로. */
+    const fc=shown.map((v,i)=>{ const d=pday[i]; if(!d||!v||period!=="m") return 0;
+      const ym=String(keys[i]||""), dim=new Date(+ym.slice(0,4),+ym.slice(4,6),0).getDate();
+      return dim>d ? v*(dim-d)/d : 0; });
+    const fcDays=i=>{ const ym=String(keys[i]||""); return new Date(+ym.slice(0,4),+ym.slice(4,6),0).getDate()-(pday[i]||0); };
+    const maxV=Math.max(...shown.map((v,i)=>v+fc[i]),1)*1.15;
     const ys=v=>H-pad.b-(v/maxV)*(H-pad.t-pad.b);
     const xs=i=>pad.l+(i+0.5)/labels.length*(W-pad.l-pad.r);
     const bw=(W-pad.l-pad.r)/labels.length*0.62;
@@ -10438,7 +10446,7 @@ window.addEventListener("resize",()=>{
     const gc=getComputedStyle(document.documentElement).getPropertyValue('--line');
     const mut=getComputedStyle(document.documentElement).getPropertyValue('--muted');
     let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" font-family="inherit">`;
-    // 잠정치 막대 = 빗금(--warn) + 점선 테두리 — 확정 막대(꽉 찬 색)와 한눈에 갈리게(2026-12-01 사용자 "잠정치니까 점선으로")
+    // 잠정치 막대 = 빗금(--warn) + 점선 테두리(완월·분기) / 부분월은 실제 채움 + 예측 빗금 쌓기(2026-12-24)
     s+=`<defs><pattern id="tradeHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--warn)" opacity=".16"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--warn)" stroke-width="2.2" opacity=".75"/></pattern></defs>`;
     for(let g=0;g<=4;g++){
       const y=pad.t+(H-pad.t-pad.b)*g/4, v=maxV*(1-g/4), r=yMax-(yMax-yMin)*g/4;
@@ -10447,11 +10455,18 @@ window.addEventListener("resize",()=>{
       s+=`<text x="${W-pad.r+8}" y="${y+4}" font-size="10.5" fill="${mut}">${fmt(r,0)}%</text>`;
     }
     labels.forEach((L,i)=>{
-      const h=H-pad.b-ys(shown[i]);
-      s+= prelim[i]
-        ? `<rect x="${(xs(i)-bw/2).toFixed(1)}" y="${ys(shown[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="2" fill="url(#tradeHatch)" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="4 3"></rect>`
-          +(h>0?`<text x="${xs(i).toFixed(1)}" y="${(ys(shown[i])-4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--warn)">${qn&&qn[i]<3?`${qn[i]}개월`:(pday[i]?`1~${pday[i]}일`:"잠정")}</text>`:"")
-        : `<rect x="${(xs(i)-bw/2).toFixed(1)}" y="${ys(shown[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="2" fill="var(--warn)" opacity=".75"></rect>`;
+      const h=H-pad.b-ys(shown[i]), x0=(xs(i)-bw/2).toFixed(1);
+      if(prelim[i]&&fc[i]>0){
+        // 실제 누계 = 확정 막대와 같은 채움, 예측 증분 = 그 위에 빗금·점선
+        s+=`<rect x="${x0}" y="${ys(shown[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="2" fill="var(--warn)" opacity=".75"></rect>`
+          +`<rect x="${x0}" y="${ys(shown[i]+fc[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,ys(shown[i])-ys(shown[i]+fc[i])).toFixed(1)}" rx="2" fill="url(#tradeHatch)" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="4 3"></rect>`
+          +`<text x="${xs(i).toFixed(1)}" y="${(ys(shown[i]+fc[i])-4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--warn)">1~${pday[i]}일+예측</text>`;
+      } else {
+        s+= prelim[i]
+          ? `<rect x="${x0}" y="${ys(shown[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="2" fill="url(#tradeHatch)" stroke="var(--warn)" stroke-width="1.4" stroke-dasharray="4 3"></rect>`
+            +(h>0?`<text x="${xs(i).toFixed(1)}" y="${(ys(shown[i])-4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--warn)">${qn&&qn[i]<3?`${qn[i]}개월`:(pday[i]?`1~${pday[i]}일`:"잠정")}</text>`:"")
+          : `<rect x="${x0}" y="${ys(shown[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,h).toFixed(1)}" rx="2" fill="var(--warn)" opacity=".75"></rect>`;
+      }
       s+=`<text x="${xs(i).toFixed(1)}" y="${H-pad.b+16}" text-anchor="middle" font-size="10" fill="${mut}">${L}</text>`;
     });
     // YoY 선 — 잠정 달로 이어지는 구간만 점선(실측 선과 한 선에 섞지 않는다)
@@ -10477,22 +10492,26 @@ window.addEventListener("resize",()=>{
     box.innerHTML=s;
     // ── 십자선 + 즉시 툴팁(공용 attachChartTip): 커서를 대면 그 달의 수출액·YoY ──
     attachChartTip(box,{W,H,pad,n:labels.length,xOf:xs, xLab:i=>labels[i], yLab:Y=>fmt0(invLin(ys,Y)),
-      pts:i=>[shown[i]!=null?{y:ys(shown[i]),c:"var(--warn)"}:null, (yoy[i]!=null&&yoy[i]<=yMax&&yoy[i]>=yMin)?{y:yy(yoy[i]),c:yoy[i]>=0?"var(--up)":"var(--down)"}:null],
+      pts:i=>[shown[i]!=null?{y:ys(shown[i]+fc[i]),c:"var(--warn)"}:null, (yoy[i]!=null&&yoy[i]<=yMax&&yoy[i]>=yMin)?{y:yy(yoy[i]),c:yoy[i]>=0?"var(--up)":"var(--down)"}:null],
       html:i=>{ const v=shown[i], y=yoy[i];
         return `<div class="tt-h">${labels[i]}${prelim[i]?`<span style="color:var(--warn);font-weight:700;font-size:10.5px">${qn?(qn[i]<3?`${qn[i]}개월만 · 진행 중`:"잠정 달 포함"):`잠정${pday[i]?` ${+labels[i].slice(3)}/1~${pday[i]}일`:''}`}</span>`:''}</div>`
-          +`<div class="tt-r"><span class="k">수출액</span><span class="v">${v==null?'—':fmt(v,1)+'<span style="color:var(--muted);font-weight:600;font-size:11px"> 백만$</span>'}</span></div>`
+          +(fc[i]>0
+            ? `<div class="tt-r"><span class="k">실제 1~${pday[i]}일</span><span class="v">${fmt(v,1)}<span style="color:var(--muted);font-weight:600;font-size:11px"> 백만$</span></span></div>`
+              +`<div class="tt-r"><span class="k">예측 증분(남은 ${fcDays(i)}일 일할)</span><span class="v">+${fmt(fc[i],1)}<span style="color:var(--muted);font-weight:600;font-size:11px"> 백만$</span></span></div>`
+              +`<div class="tt-r"><span class="k">월말 예상 합계</span><span class="v">≈${fmt(v+fc[i],1)}<span style="color:var(--muted);font-weight:600;font-size:11px"> 백만$</span></span></div>`
+            : `<div class="tt-r"><span class="k">수출액</span><span class="v">${v==null?'—':fmt(v,1)+'<span style="color:var(--muted);font-weight:600;font-size:11px"> 백만$</span>'}</span></div>`)
           +`<div class="tt-r"><span class="k">${pday[i]?`YoY(1~${pday[i]}일)`:'YoY'}</span><span class="v ${y==null?'':cls(y)}">${y==null?'—':sign(y,1)+'%'}</span></div>`; }});
     document.getElementById("tradeLegend").innerHTML=
       `<div class="li"><span class="dot" style="background:var(--warn)"></span>수출액 (백만달러)</div>`+
       `<div class="li"><span class="dot" style="background:var(--up)"></span>YoY (%)</div>`+
-      (prelim.some(Boolean)?`<div class="li"><span class="dot" style="background:repeating-linear-gradient(45deg,var(--warn) 0 2px,transparent 2px 4px);outline:1px dashed var(--warn)"></span>빗금·점선 = ${qn?"잠정 달이 섞였거나 석 달이 덜 찬 분기(YoY 생략)":"잠정치(관세청 잠정 · 확정치가 나오면 저절로 바뀜)"}${pday.some(Boolean)?(()=>{ const k=pday.map((d,i)=>d?i:-1).filter(i=>i>=0).pop(); return ` · 마지막 달은 1~${pday[k]}일 누계(YoY ${ly[k]?'= 작년 같은 기간 대비':'생략'})`; })():''}</div>`:"")+
+      (prelim.some(Boolean)?`<div class="li"><span class="dot" style="background:repeating-linear-gradient(45deg,var(--warn) 0 2px,transparent 2px 4px);outline:1px dashed var(--warn)"></span>빗금·점선 = ${qn?"잠정 달이 섞였거나 석 달이 덜 찬 분기(YoY 생략)":"잠정치(관세청 잠정 · 확정치가 나오면 저절로 바뀜)"}${pday.some(Boolean)?(()=>{ const k=pday.map((d,i)=>d?i:-1).filter(i=>i>=0).pop(); return ` · 마지막 달은 1~${pday[k]}일 실제 누계(채움) + 남은 ${fcDays(k)}일 일할 예측(빗금) · YoY ${ly[k]?'= 작년 같은 기간 대비':'생략'}`; })():''}</div>`:"")+
       `<div class="li" style="margin-left:auto"><small>${it.note}</small></div>`;
     // 테이블
     makeTable(document.getElementById("tradeTable"),[
       {key:"L",label:period==="m"?"월":"분기",l:true,render:r=>r.L},
       {key:"v",label:it.flow==="imp"?"수입액(백만달러)":"수출액(백만달러)",render:r=>r.v==null?"—":fmt(r.v,1)},
       {key:"y",label:"YoY",render:r=>r.y==null?"—":`<span class="${cls(r.y)}">${sign(r.y,1)}%</span>`},
-    ], labels.map((L,i)=>({L:pday[i]?`${L} (1~${pday[i]}일)`:L,v:shown[i]||null,y:yoy[i]})), {key:"L",dir:-1});
+    ], labels.map((L,i)=>({L:pday[i]?`${L} (1~${pday[i]}일${fc[i]>0?` · 월말 예상 ≈${fmt(shown[i]+fc[i],1)}`:""})`:L,v:shown[i]||null,y:yoy[i]})), {key:"L",dir:-1});
     const eu9=(TRADE.items[itemIdx].byCountry.find(c=>c.code==="EU9")||{});
     const regionItem=TRADE.items[itemIdx].region;
     const rgPt=(()=>{ const it=TRADE.items[itemIdx]; if(!it.region) return ""; if(it.flow==="imp") return " 수입은 잠정치가 따로 나오지 않아 확정치(15일경)만 쓴다. ";
