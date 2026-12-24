@@ -44,3 +44,18 @@ date,slot,market,ticker,name,cat,industry,close,chg,high,perf1m,mcap_eok,ath
 2026-12-23,west,poland,GPW:1AT,ATAL S.A.,주택·가구,Homebuilding,65.3,0,65.8,9.4,9105,0
 2026-12-23,west,america,NYSE:BNED,"Barnes & Noble Education, Inc",유통,Specialty Stores,17,1.31,17.125,36.2,7800,0
 2026-12-23,west,norway,OSL:BOHUS,Bohus ASA,유통,Specialty Stores,43.6,0.23,44.2,11.4,5826,1
+2026-12-24,asia,japan,TSE:7267,"Honda Motor Co., Ltd.",자동차,Motor Vehicles,1874.5,-3.15,1966,7.9,621522,1
+2026-12-24,asia,australia,ASX:ALL,Aristocrat Leisure Limited,호텔·카지노·여행,Casinos/Gaming,70.15,-0.2,70.45,7.1,356794,0
+2026-12-24,asia,australia,ASX:TWE,Treasury Wine Estates Limited,음식료·담배,Beverages: Alcoholic,6.75,0,6.8,9.2,47206,0
+2026-12-24,asia,hongkong,HKEX:2232,Crystal International Group Limited,의류·신발,Apparel/Footwear,8.645,2.67,8.695,8.9,41518,0
+2026-12-24,asia,china,SZSE:002086,"Shandong Oriental Ocean Sci-Tech Co., Ltd Class A",음식료·담배,Food: Meat/Fish/Dairy,7.61,9.97,7.61,72.6,24668,0
+2026-12-24,asia,china,SZSE:000026,"FIYTA Precision Technology Co., Ltd. Class A",유통,Specialty Stores,31,10.01,31,43.7,21415,1
+2026-12-24,asia,china,SZSE:000888,"Emei Shan Tourism Co., Ltd. Class A",기타 소비재,Other Consumer Services,18.46,1.37,19,76.1,18207,1
+2026-12-24,asia,japan,TSE:8237,"Matsuya Co., Ltd.",유통,Department Stores,3500,0.14,3545,38.7,14701,0
+2026-12-24,asia,japan,TSE:4958,"T. Hasegawa Co., Ltd.",음식료·담배,Food: Specialty/Candy,3665,0.55,3670,7.3,12371,1
+2026-12-24,asia,australia,ASX:SGR,Star Entertainment Group Limited,호텔·카지노·여행,Casinos/Gaming,0.21,2.44,0.21,27.3,12036,0
+2026-12-24,asia,japan,TSE:3765,"Gungho Online Entertainment, Inc.",미디어·엔터·게임,Packaged Software,2850,1.46,2861,8.9,12016,0
+2026-12-24,asia,hongkong,HKEX:51,Harbour Centre Development Limited,호텔·카지노·여행,Hotels/Resorts/Cruise lines,8.84,1.03,8.84,22.8,10514,0
+2026-12-24,asia,china,SZSE:002687,"Zhejiang Giuseppe Garment Co., Ltd. Class A",의류·신발,Apparel/Footwear,7.43,3.63,7.59,25.9,6986,0
+2026-12-24,asia,china,SSE:603307,"Yangzhou Jinquan Travelling Goods Co., Ltd Class A",주택·가구,Home Furnishings,36,4.56,36.88,50,6146,0
+2026-12-24,asia,hongkong,HKEX:2199,Regina Miracle International (Holdings) Limited,의류·신발,Apparel/Footwear,2.99,4.36,2.99,26.7,6130,0
