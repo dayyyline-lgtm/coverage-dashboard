@@ -140,11 +140,53 @@ def sharefix(d):
     return {"x": sum(tot.values()), "n": len(tot)} if tot else None
 
 
+# 손으로 확인한 '잠깐 뜬 남의 배지' — 저장된 원재료엔 상품 줄이 없어(브랜드 합만) 그 상품 몫을 여기 적어 뺀다. 덤프에 bf 가 있으면(keepa_week.js v11 이 이력에서 이미 고친 회차) 안 쓴다.
+#   medicube Jelly Gel Mask NAD EGF(B0GYX9GFWH · 미국): 판매를 막 시작한 새 옵션이 2026-07-21~08-04 두 주만 '10만+' 를 달았다가 사라지고 08-18 '6,000+' 로 나왔다.
+#     그때 후기 13~26개 · 뷰티 50~170위(진짜 10만+ 가 된 12월엔 4~5위 · 후기 1천 개) · 같은 부모 형제 둘의 배지 합이 6월 프라임데이 몫까지 9만+ → 아마존이 식구 합계를 잠깐 보여 준 것.
+#     30일 합계라 진짜 10만 개였다면 2주 만에 사라질 수 없다(2026-12-24 Keepa 상품 페이지·우리 트래커 순위로 확인).
+#   u·nw = 빼는 판매량(100,000 → 다음 달 값 10,460 · 겔마스크 카드 patch.py launch() 와 같은 규칙) · uf = 배지 아랫값(100,000 → 8,000) · v = 달러(그달 가격 $19.35) · w = 3달·1달 창에서 그 두 주에 걸린 칸마다(100,000 → 6,000)
+BADGE_FIX = [
+    {"b": "medicube", "asin": "B0GYX9GFWH", "ym": "2026-07", "u": 89540, "uf": 92000, "v": 1732599, "nw": 89540, "from": "2026-07-21", "to": "2026-08-04", "w": 94000},
+]
+RW_OFF = [0, 30, 60, 90, 120, 150, 365, 395, 425]   # phase_keepa.js 의 RWO 와 같게
+
+
+def badgefix(d):
+    """BADGE_FIX 를 저장된 원재료에 적용한다(2026-12-24 · 사용자 "합리적인지 고민하고 고쳐봐"). audit·legacy_fix·sharefix 다음, 창(rw) 수준 맞추기 전에."""
+    if d.get("bf"):
+        return None
+    M = d["months"]; done = []
+    for x in BADGE_FIX:
+        b = d["b"].get(x["b"])
+        if not b or x["ym"] not in M:
+            continue
+        j = M.index(x["ym"])
+        if b["u"][j] <= x["u"]:
+            continue
+        for f in ("u", "uf", "v", "nw"):
+            if f in b:
+                b[f][j] = max(b[f][j] - x[f], 0)
+        lo, hi = dt.date.fromisoformat(x["from"]), dt.date.fromisoformat(x["to"]); cells = 0
+        if d.get("r30t"):
+            t0 = dt.date.fromisoformat(d["r30t"])
+            hit = lambda days: lo <= t0 - dt.timedelta(days=days) < hi
+            if b.get("r30"):
+                b["r30"] = [y - x["w"] if hit(o) else y for y, o in zip(b["r30"], (0, 30, 365, 395))]
+            for a, row in enumerate(b.get("rw") or []):
+                for i, o in enumerate(RW_OFF):
+                    if hit(a * d.get("rws", 14) + o):
+                        row[i] -= x["w"]; cells += 1
+        done.append(x)
+        print(f"[KBPH 보정] 잠깐 뜬 남의 배지 — {x['b']} {x['asin']} {x['ym']} 판매량 −{x['u']:,} · 판매액 −${x['v'] / 1e6:.2f}M · 3달·1달 창 {cells}칸")
+    return {"n": len(done), "u": sum(x["u"] for x in done)} if done else None
+
+
 def build(path):
     d = json.loads(path.read_text(encoding="utf-8"))
     warn = audit(path, d)
     fix = legacy_fix(d)
     sfix = sharefix(d)
+    bfix = badgefix(d)
     n = len(d["months"])
     for k, b in d["b"].items():
         for f in ("u", "n1k", "nw"):
@@ -166,6 +208,8 @@ def build(path):
         out["fix"] = fix   # 옛 세트 곡선을 뺀 회차(legacy_fix · 2026-11-24)
     if sfix:
         out["sfix"] = sfix   # 형제 순위를 물려받은 옵션 몫을 뺀 회차(sharefix · 2026-12-03)
+    if bfix or d.get("bf"):
+        out["bfix"] = bfix or {"v": d["bf"]}   # 잠깐 뜬 남의 배지를 뺀 회차(손으로 적은 표 badgefix · 수집기 v11) — 2026-12-24
     if warn:
         out["warn"] = warn[:20]   # 화면·브리핑이 '추정 경고'로 쓸 수 있게(지금은 콘솔만 · 2026-11-24)
     if d.get("r30t"):

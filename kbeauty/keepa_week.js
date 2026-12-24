@@ -12,6 +12,8 @@
      3) __KW.build('full'|'recent') → KBCH(__KBK.L) · 국면 미국(KBPH dump) · 유럽·일본·캐나다(KBPHEU.save) 를 한 번에 짓는다
      4) __KW.bundle() → 길이·검산값 · __KW.show(i) 로 나눠 띄워 get_page_text(줄바꿈은 '~') → 파일 → python3 kbeauty/week_recv.py <파일>
         (이 PC 받기 서버가 있으면 __send('kw_'+날짜, __KW.text) 로 한 번에)
+   v11 (2026-12-24 · 사용자 "합리적인지 고민하고 고쳐봐"): 짓기 전에 배지 이력에서 '잠깐 뜬 남의 배지'를 고친다(W.clean · 아래 설명) → bundle 에 @@FIX@@ 구획
+       (week_recv.py 가 [배지 고침]·[배지 의심] 으로 찍고 data/badge_fix.csv 에 쌓는다). 세 계산(KBCH · 국면 미국 · 국면 유럽·일본·캐나다)이 같은 고친 이력을 읽는다.
    v10 (2026-12-20 · 사용자 "미용기기도 같이 — 다같이해봐"): slim 이 itemTypeKeyword · categoryTree 끝 두 칸을 남긴다 → 국면 덤프에 브랜드마다 기기 몫(dv · 유럽 줄 일곱·여덟째 칸).
    v9 (2026-12-17 · 클라우드 회차 이탈리아 묶음 1 A 3·4쪽부터 전부 미국 결과 → 묶음마다 -1 · 사용자 "왜 실패야 해결해 봐"):
      - 원인(같은 날 시험으로 확인): Finder 는 머리 줄 나라 버튼이 아니라 localStorage 'domain' 으로 질의한다.
@@ -39,7 +41,7 @@
 */
 (function () {
   'use strict';
-  const W = window.__KW = {v: 10, state: 'idle', log: [], rows: {}, err: '', parts: {}};
+  const W = window.__KW = {v: 11, state: 'idle', log: [], rows: {}, err: '', parts: {}};
   // Finder 브랜드 필터는 앞 50개 표기만 먹는다(2026-11-09 실측 — 79개를 넣으니 주소·결과에 앞 50개만 남아 아누아·조선미녀·스킨1004·토리든·토니모리 등
   // 19개 브랜드가 통째로 빠졌다). 그래서 50개씩 나눠 묶음마다 A·B 를 부르고 상품을 합친다(같은 상품은 asin 으로 한 번).
   const MAXB = 50;
@@ -171,7 +173,7 @@
   };
 
   W.start = (tasks, opt) => {
-    W.tasks = tasks; W.opt = opt || {}; W.rows = {}; W.log = []; W.err = ''; W.state = 'run'; W.t0 = Date.now(); W.parts = {}; W.text = '';
+    W.tasks = tasks; W.opt = opt || {}; W.rows = {}; W.log = []; W.err = ''; W.state = 'run'; W.t0 = Date.now(); W.parts = {}; W.text = ''; W.fix = null; window.__kwBF = 0;
     W.bad = {}; W.use = {}; W.spent = 0; const exp = Object.assign({}, EXP, W.opt.exp || {});
     const budget = W.opt.quota > 0 ? W.opt.quota * PER_PCT * 0.95 : Infinity;   // 5% 여유
     const B = new Set(); tasks.forEach(t => t.b.forEach(x => B.add(x))); US.concat(EU, JP).forEach(x => B.add(x));
@@ -227,9 +229,82 @@
   };
   W.status = () => W.state + ' · ' + Math.round(((W.t1 || Date.now()) - (W.t0 || Date.now())) / 1000) + 's · ' + (W.cur || '') + ' · ' + W.log.join(' / ') + (W.err ? ' · ERR ' + W.err : '') + (W.dflip ? ' · 나라 되돌림 ' + W.dflip + '번' : '');
 
+  // ── 잠깐 뜬 남의 배지 고치기 (v11 · 2026-12-24) ─────────────────────────────────────────────
+  //   배지('지난달 N개 구매')는 30일 합계다. 진짜로 팔린 수라면 한번 뛴 값이 3주 안에 4분의 1 밑으로 꺼질 수가 없다 — 뛴 날의 판매가 30일 동안 합계에 남기 때문이다.
+  //   그런 짧은 계단은 새 옵션이나 새로 묶인 옵션에 아마존이 잠깐 식구(같은 부모) 합계·형제 값을 보여 준 것이다.
+  //   실제 예 — 메디큐브 NAD EGF 겔마스크(B0GYX9GFWH): 후기 13~26개 · 뷰티 50~170위인데 2026-07-21~08-04 '10만+' → 사라짐 → 08-18 '6,000+'(진짜 10만+ 는 12월 · 그때 순위 4~5위).
+  //     그 두 주 때문에 메디큐브 미국 2026-07 이 국면 지도 5% · 회사 채널 모델 7% 부풀어 있었다.
+  //   ① 30일 합 규칙: 앞 값을 아는 채로(이력 맨 첫 점이면 ②의 형제 증거가 있을 때만) 4배 넘게 뛰었다가, 뛴 날부터 18일 안에 다시 4분의 1 밑의 '아는 값'으로 → 그 계단을 뒤 값으로(18일 = 30일에서 Keepa 가 늦게 본 날을 넉넉히 뺀 것 · 실제 사례는 1~15일).
+  //   ② 식구 배지 규칙: 뛴 값이 18일 안에 사라지고(배지 없음) 다시 나온 값이 4분의 1 밑이거나 21일 넘게 안 나옴
+  //      + 그때 이미 30일 넘게 팔리던 형제가 있고, 값이 형제 하나와 같거나 형제 합의 0.9배 이상 → 뒤 값(없으면 앞 값·0)으로.
+  //   아직 안 꺼진 계단은 손대지 않는다 — 겔마스크 8개국에서 '형제와 같거나 형제 합만 한 첫 배지' 11개 중 9개는 그 뒤로도 유지된 진짜 판매였다(지우면 신제품 초기 신호를 놓친다).
+  //      10배 넘게 뛰어 5만 이상이거나 형제 값을 그대로 단 1만 이상만 '의심'으로 적는다. 다음 회차가 36개월을 다시 받으니 꺼지면 그때 저절로 고쳐진다.
+  //   시험: 우리 트래커의 날짜별 배지(5개국 · 2026-08~12 · 1천 이상 1,174개 상품)에 ①을 대면 진짜 급증(빅딜데이·블프로 30일 뛴 것)은 하나도 안 걸렸다.
+  const BD = 1440, SHORT = 18 * BD, KNOW = () => Math.floor(Date.now() / 60000) - 21564000;
+  const lvl = (h, t) => { let v = 0; for (let i = 0; i + 1 < h.length && h[i] <= t; i += 2) v = h[i + 1] > 0 ? h[i + 1] : 0; return v; };
+  // h = [분, 값, 분, 값 …](제자리에서 고친다) · sibs = 같은 부모 다른 상품들의 원래 이력 → [{t0, t1, v, rep, b, why, sb}] (why: 30 · fam · ?)
+  W.fixHist = (h, sibs, now) => {
+    const out = [], n = h.length >> 1, T = i => h[2 * i], V = i => h[2 * i + 1] > 0 ? h[2 * i + 1] : 0;
+    // 형제 값: t 때 이미 30일 넘게 팔리던 형제의 그때 배지들
+    const est = t => sibs.filter(s => lvl(s, t - 30 * BD) > 0).map(s => lvl(s, t)).filter(x => x > 0).sort((x, y) => y - x);
+    const same = (v, a) => a.length > 0 && a.includes(v), fam = (v, a) => a.length > 0 && (a.includes(v) || v >= 0.9 * a.reduce((x, y) => x + y, 0));
+    for (let i = 0; i < n; i++) {
+      const v = V(i); if (v < 1000) continue;
+      let b = 0;   // 뛰기 전 값 — 바로 앞이 빈칸이면 60일 안의 마지막 값
+      for (let k = i - 1; k >= 0; k--) if (V(k) > 0) { if (k === i - 1 || T(i) - T(k + 1) <= 60 * BD) b = V(k); break; }
+      if (b > v / 4) continue;
+      let j = i + 1, gap = -1, af = -1;
+      for (; j < n; j++) { const w = V(j); if (w >= v / 2) gap = -1; else if (w > 0) { af = j; break; } else if (gap < 0) gap = j; }
+      const end = gap >= 0 ? T(gap) : af >= 0 ? T(af) : now, last = (gap >= 0 ? gap : af >= 0 ? af : n) - 1;
+      if (end - T(i) > SHORT) continue;
+      if (gap < 0 && af < 0) {   // 아직 안 꺼졌다 — 적기만
+        const a = est(T(i)); if ((v >= 50000 && b <= v / 10) || (v >= 10000 && same(v, a))) out.push({t0: T(i), t1: now, v, rep: v, b, why: '?', sb: a.slice(0, 4)});
+        continue;
+      }
+      let why = '', rep = 0; const kin = () => v >= 2000 && [T(i), (T(i) + end) / 2, end - 1].some(t => fam(v, est(t)));
+      // 이력의 맨 첫 점(i = 0)은 그 앞을 모른다 — Keepa 가 그때부터 본 것일 수 있어 30일 합 규칙만으로는 못 가린다 → 형제 증거가 있어야
+      if (af >= 0 && V(af) <= v / 4 && T(af) - T(i) <= SHORT) { if (i > 0) why = '30'; else if (kin()) why = 'fam'; rep = V(af); }
+      else if (gap >= 0) {
+        const back = af >= 0 && T(af) - T(gap) <= 90 * BD;
+        if ((back ? V(af) <= v / 4 : now - T(gap) >= 21 * BD) && kin()) { why = 'fam'; rep = back ? V(af) : b; }
+      }
+      if (!why) continue;
+      out.push({t0: T(i), t1: end, v, rep, b, why, sb: est(T(i)).slice(0, 4)});
+      for (let k = i; k <= last; k++) if (V(k) >= v / 2) h[2 * k + 1] = rep;
+      i = last;
+    }
+    return out;
+  };
+  // 나라마다 한 번 — 고친 상품이 1천 이상 상품의 15% 를 넘으면(규칙이나 Keepa 이력 형식이 이상한 것) 그 나라는 손대지 않고 적기만 한다.
+  W.clean = () => {
+    W.fix = W.fix || {}; const now = KNOW(), msg = [];
+    for (const d in W.rows) {
+      if (W.fix[d]) continue;   // build 를 두 번 불러도 한 번만
+      const es = Object.values(W.rows[d]), P = {}, orig = {}, L = []; let big = 0;
+      es.forEach(e => { const o = e.o; orig[o.asin] = (o.monthlySoldHistory || []).slice(); (P[o.parentAsin || o.asin] = P[o.parentAsin || o.asin] || []).push(o.asin); });
+      const done = [];
+      es.forEach(e => { const o = e.o, h0 = orig[o.asin]; if (!h0.some((x, i) => i % 2 && x >= 1000)) return; big++;
+        const h = h0.slice(), r = W.fixHist(h, P[o.parentAsin || o.asin].filter(a => a !== o.asin).map(a => orig[a]), now);
+        if (r.some(x => x.why !== '?')) done.push([o, h]);
+        r.forEach(x => L.push(Object.assign({a: o.asin, p: o.parentAsin || '', br: String(o.brand || ''), t: String(o.title || '')}, x))); });
+      const over = done.length > Math.max(10, 0.15 * big);
+      if (!over) done.forEach(([o, h]) => { o.monthlySoldHistory = h; });
+      W.fix[d] = {n: done.length, big, over: over ? 1 : 0, L};
+      msg.push(MK[d] + ' ' + done.length + '/' + big + (over ? ' 너무 많아 안 고침' : ''));
+    }
+    window.__kwBF = W.fix[1] && !W.fix[1].over ? W.v : 0;   // 국면 미국 덤프의 bf 칸(phase_keepa.js) — phase.py 가 손으로 적은 고침표(BADGE_FIX)를 겹쳐 쓰지 않게
+    return msg.join(' · ');
+  };
+  const fixText = () => {
+    const D = k => new Date((k + 21564000) * 60000).toISOString().slice(0, 10), c = s => String(s).replace(/[|\r\n~@]+/g, ' ').slice(0, 60);
+    return Object.keys(W.fix || {}).map(d => { const F = W.fix[d];
+      return ['S|' + d + '|' + F.n + '|' + F.big + '|' + F.over].concat(F.L.map(x => ['F', d, x.a, x.p, c(x.br), D(x.t0), D(x.t1), x.v, x.rep, x.b, x.why, x.sb.join(','), c(x.t)].join('|'))).join('\n'); }).join('\n');
+  };
+
   // 세 계산을 한 번에 — mode = KBCH 의 'full'(36개월) | 'recent'(최근 두 완결 월 + 30일)
   W.build = mode => {
     const out = [];
+    out.push('배지 고침 ' + W.clean());   // v11 — 세 계산이 읽기 전에
     // ① KBCH — 나라마다 A∪B 전부
     const ok = d => W.rows[d] && !W.bad[d];   // 불완전한 나라는 뺀다 — 지난 회차 값이 남는다
     if (Object.keys(W.bad).length) out.push('불완전 ' + Object.keys(W.bad).map(d => MK[d]).join(','));
@@ -266,6 +341,7 @@
     if (P.kbch) s.push('@@KBCH@@\n' + P.kbch);
     if (P.us) s.push('@@US@@\n' + P.us);
     if (P.eu) s.push('@@EU@@\n' + P.eu);
+    if (W.fix) s.push('@@FIX@@\n' + fixText());
     s.push('@@USE@@\n' + JSON.stringify({q: W.opt.quota || null, spent: W.spent, sec: Math.round(((W.t1 || Date.now()) - W.t0) / 1000), c: W.use}));
     W.text = s.join('\n') + '\n@@END@@';
     return 'len ' + W.text.length + ' h ' + jh(W.text) + ' · 덩어리(2.2만 자) ' + Math.ceil(W.text.length / 22000);

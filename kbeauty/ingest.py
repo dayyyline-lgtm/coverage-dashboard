@@ -558,8 +558,9 @@ def audit_vs_phase(want_hits=False):
         return []
     d = json.loads(ph[-1].read_text(encoding="utf-8"))
     sys.path.insert(0, str(HERE))
-    from phase import legacy_fix
+    from phase import badgefix, legacy_fix
     legacy_fix(d)   # 옛 원재료면 국면 쪽 세트 곡선부터 뺀 값과 견준다(phase.py 와 같은 값)
+    badgefix(d)     # 잠깐 뜬 남의 배지를 뺀 값과(2026-12-24 · phase.py BADGE_FIX)
     M = d["months"]
     alias = {"d'alba piedmont": "dalba", "beauty of joseon": "boj", "centellian 24": "centellian24", "vt cosmetics": "vt",
              "the face shop": "tfs", "rom&nd": "romand", "ma:nyo": "manyo", "dr.althea": "dralthea", "real barrier": "realbarrier",

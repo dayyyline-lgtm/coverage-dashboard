@@ -3,7 +3,7 @@
 
   python3 kbeauty/week_recv.py <덤프> [--compare] [--date D] [--dry] [--only KBCH]
   python3 kbeauty/week_recv.py --todo   이번 주 못 받은 나라(월·화 이어받기용 doms) · 종료코드 0 = 있음 · 1 = 없음
-    덤프 = __KW.bundle() 의 본문(@@KBCH@@ · @@US@@ · @@EU@@ 구획 · 끝 @@END@@).
+    덤프 = __KW.bundle() 의 본문(@@KBCH@@ · @@US@@ · @@EU@@ · @@FIX@@(배지 고침 · 2026-12-24) · @@USE@@ 구획 · 끝 @@END@@).
     --compare  KBCH 를 저장하기 전에 지금 data/keepa_month.csv(직전 회차)와 같은 달끼리 견준다
                — 통합 수집은 '배지가 한 번도 없고 지금 30만 위 밖' 상품을 안 받는다. 그 몫이 옛 숫자에서 얼마였는지 본다.
     --dry      비교만 하고 아무것도 저장하지 않는다.
@@ -36,7 +36,7 @@ def split(t):
     t = t[: t.rfind("@@END@@")].rstrip("\n")
     out, cur, buf = {}, None, []
     for l in t.split("\n"):
-        if l in ("@@KBCH@@", "@@US@@", "@@EU@@", "@@USE@@"):
+        if l in ("@@KBCH@@", "@@US@@", "@@EU@@", "@@FIX@@", "@@USE@@"):
             if cur:
                 out[cur] = "\n".join(buf)
             cur, buf = l.strip("@"), []
@@ -76,6 +76,42 @@ def save_use(txt, date):
     print(f"[한도] 시작 {u.get('q')}% · 받은 행 {u.get('spent')} (≈ {round((u.get('spent') or 0) / 260)}%) · {u.get('sec')}초 · "
           + " · ".join(f"{m} {c.get('a', '-')}+{c.get('b', '-')}" + (" 불완전" if c.get("bad") else "") + (" 건너뜀" if c.get("skip") else "")
                        for m, c in (u.get("c") or {}).items()))
+
+
+def save_fix(txt, date):
+    """@@FIX@@ (keepa_week.js v11 · 2026-12-24) — 잠깐 뜬 남의 배지를 고친 것 · 아직 안 꺼진 의심 줄 → 찍고 data/badge_fix.csv 에 쌓는다.
+    왜(why): 30 = 4배 넘게 뛰었다 18일 안에 도로 꺼짐(30일 합계로는 있을 수 없다) · fam = 형제·식구 합계 값을 달았다 사라짐 · ? = 아직 안 꺼져서 안 고침(사람이 Keepa 상품 페이지로 볼 것)."""
+    heads, rows = [], []
+    for l in txt.splitlines():
+        f = l.split("|")
+        if f[0] == "S" and len(f) >= 5:
+            heads.append(f"{MK.get(f[1], f[1])} {f[2]}/{f[3]}" + (" ⚠ 너무 많아 안 고침 — 규칙·이력 형식을 볼 것" if f[4] == "1" else ""))
+        elif f[0] == "F" and len(f) >= 13:
+            rows.append(dict(zip(("d", "asin", "parent", "brand", "from", "to", "v", "rep", "before", "why", "sib", "title"), f[1:13]), seen=date))
+    print("[배지 고침] 고친 상품/월 1천 개 이상 상품 · " + (" · ".join(heads) or "없음"))
+    fx = sorted((r for r in rows if r["why"] != "?"), key=lambda r: -(int(r["v"]) - int(r["rep"])))
+    for r in fx[:15]:
+        print(f"   {MK.get(r['d'], r['d'])} {r['brand']} {r['asin']} {r['from']}~{r['to'][5:]} {int(r['v']):,} → {int(r['rep']):,}"
+              f" ({'30일 합 규칙' if r['why'] == '30' else '식구 배지 · 형제 ' + r['sib']}) {r['title'][:44]}")
+    if len(fx) > 15:
+        print(f"   … 외 {len(fx) - 15}건은 data/badge_fix.csv")
+    q = sorted((r for r in rows if r["why"] == "?"), key=lambda r: -int(r["v"]))
+    if len(q) > 10:
+        print(f"[배지 의심] {len(q)}건 중 큰 것 10건만 — 나머지는 data/badge_fix.csv 의 why = ?")
+    for r in q[:10]:
+        print(f"[배지 의심] {MK.get(r['d'], r['d'])} {r['brand']} {r['asin']} {r['from']}~ {int(r['v']):,} (그 전 {int(r['before']):,} · 형제 {r['sib'] or '없음'}) {r['title'][:44]} — 후기·순위로 진짜인지 볼 것")
+    p = HERE / "data" / "badge_fix.csv"
+    cols = ["seen", "d", "asin", "parent", "brand", "from", "to", "v", "rep", "before", "why", "sib", "title"]
+    old = {}
+    if p.exists():
+        old = {(r["d"], r["asin"], r["from"]): r for r in csv.DictReader(open(p, encoding="utf-8"))}
+    for r in rows:   # 같은 계단은 처음 본 날을 남기고 내용만 최신으로(의심 → 고침으로 바뀔 수 있다)
+        k = (r["d"], r["asin"], r["from"])
+        old[k] = dict(r, seen=old.get(k, {}).get("seen") or date)
+    with open(p, "w", encoding="utf-8", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols)
+        w.writeheader()
+        w.writerows(sorted(old.values(), key=lambda r: (int(r["d"]), r["brand"], r["from"], r["asin"])))
 
 
 def ymstr(m):
@@ -177,6 +213,8 @@ def main():
     date = a.date or phase_recv.kst_today()
     if "USE" in P:
         save_use(P["USE"], date)
+    if "FIX" in P:
+        save_fix(P["FIX"], date)
     only = set(a.only.upper().split(","))
     P = {k: v for k, v in P.items() if k in only}
     if "KBCH" in P:

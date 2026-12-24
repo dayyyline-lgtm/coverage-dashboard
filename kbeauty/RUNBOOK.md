@@ -20,6 +20,9 @@
 > 일요일 회차 7번이 아래 **1-c-4**(FastMoss 148곳)다. 1-c-2'(EchoTik)는 옛 기록으로만 둔다. 90일만 주므로 **12주 넘게 건너뛰면 빈 날이 생긴다**(주 1회면 겹친다).
 > 로컬 예약 `kbph-weekly` 가 빠뜨린 회차는 클라우드 예약 작업 **'K뷰티 Keepa·FastMoss 주간 (일·월·화 11:17)'**이 이어받는다 — 아래 1-h.
 
+> **2026-12-24 keepa_week.js v11 · 잠깐 뜬 남의 배지** — `__KW.build()` 가 세 계산 전에 배지 이력을 고친다(`배지 고침 us n/N · …`) · 덤프에 `@@FIX@@` 구획이 붙고 `week_recv.py` 가 `[배지 고침]`·`[배지 의심]` 줄을 찍는다(쌓는 곳 `data/badge_fix.csv`). 붙이는 순서·명령은 그대로 — `kw v11 ready` 가 떠야 한다.
+> 보고에 그 줄들을 그대로 붙인다. `[배지 의심]`(아직 안 꺼져서 안 고친 것)은 Keepa 상품 페이지로 후기 수·순위를 보고 진짜인지 한 줄 적는다 — **값은 손으로 지우지 않는다**(9할은 진짜 신제품이었다). '너무 많아 안 고침' 이 뜨면 규칙이나 Keepa 이력 형식이 바뀐 것이니 멈추고 알린다. 왜 생겼는지는 루트 CLAUDE.md 'Keepa 추정 원칙' 세 번째 구멍.
+
 > **2026-12-20 keepa_week.js v10 · 미용기기 몫** — slim 이 `itemTypeKeyword`·`categoryTree` 끝 두 칸을 남기고 국면 덤프에 브랜드마다 기기 몫(`dv` · 유럽·일본·캐나다 줄 일곱·여덟째 칸)이 붙는다(`phase_keepa.js` `KDEV` · 루트 CLAUDE.md `KBPH.b[k].dv`). 붙이는 순서·명령은 그대로 — `kw v10 ready` 가 떠야 한다.
 
 > **2026-12-17 keepa_week.js v9 — 나라가 회차 도중 미국으로 바뀌던 고장** — Finder 는 머리 줄 나라 버튼이 아니라 **localStorage 'domain'** 으로 질의한다. 12/17 클라우드 회차에서 이탈리아 첫 묶음 중간에 그 값이 1(미국)로 바뀌어(누가 바꿨는지는 못 잡음 — 같은 브라우저의 다른 keepa 탭 의심) 버튼은 .it 인데 미국 결과가 와서 묶음마다 -1 · 40분 헛돌았다.
@@ -35,6 +38,7 @@
 ## Keepa 를 쓰는 곳은 일요일 한 회차뿐이다 (2026-11-03 · 사용자 "필요 없는 예약 작업을 없애고 한 번에 통합해서 사용량 관리")
 
 **회차 끝 검사(2026-11-24 · 루트 CLAUDE.md 'Keepa 추정 원칙')** — `python kbeauty/phase.py` 와 `python kbeauty/ingest.py` 가 찍는 `[KBPH 경고]`·`[KBCH 경고]` 줄을 보고서에 그대로 붙인다.
+`week_recv.py` 의 `[배지 고침]`·`[배지 의심]` 줄도 같이 붙인다(2026-12-24).
 경고가 새로 생긴 브랜드는 브리핑 전에 Keepa 상품 페이지(`keepa.com/#!product/1-<ASIN>/details` — Parent ASIN · Variation ASINs · Listed since)로 새 옵션이 부모 순위를 물려받았는지 본다.
 `phase_keepa.js` 를 고쳤으면 붙여 넣기 전 `node -e "new Function(require('fs').readFileSync('kbeauty/phase_keepa.js','utf8'))"` 로 문법만 확인.
 

@@ -191,7 +191,7 @@ window.KBPH=window.KBPH||{};
     const rwAdd=(o,r)=>{ for(let a=0;a<RWN;a++) RWO.forEach((d,i)=>{ o[a][i]+=atK(r.msh,now-(a*RWS+d)*86400000); }); };
     rows.forEach(r=>{ if(r.xo) return; rwAdd(RW[r.b]=RW[r.b]||Array.from({length:RWN},()=>RWO.map(()=>0)), r); });
     const JW=Array.from({length:RWN},()=>RWO.map(()=>0)); JR.forEach(r=>rwAdd(JW,r));
-    const out={asOf:new Date().toISOString().slice(0,10),months:ML,partial:ML[35],fit:K.fit||null,r30t:new Date(now).toISOString().slice(0,10),rws:RWS,b:{}};
+    const out={asOf:new Date().toISOString().slice(0,10),months:ML,partial:ML[35],fit:K.fit||null,r30t:new Date(now).toISOString().slice(0,10),rws:RWS,...(window.__kwBF?{bf:window.__kwBF}:{}),b:{}};   // bf = 잠깐 뜬 남의 배지를 고친 이력으로 지은 덤프(keepa_week.js v11 W.clean · 2026-12-24) — 없으면 phase.py 가 손으로 적은 고침표(BADGE_FIX)를 쓴다
     for(const k in B){ const o=B[k]; out.b[k]={u:o.u,uf:o.uf,...(o.ub.some(x=>x>0)?{ub:o.ub}:{}),v:o.v.map(x=>Math.round(x/100)),pc:o.u[34]?Math.round(o.up[34]/o.u[34]*1000)/1000:null,n1k:o.n1k,nw:o.nw,pi:o.pw[1]?Math.round(o.pw[0]/o.pw[1]*1000)/1000:null,nsku:o.nsku,top1:o.top?{asin:o.top.asin,t:o.top.t,u:o.top.u}:null,bx:BX[k]?{s:BX[k].s,o:BX[k].o,top:BX[k].top}:null,r30:RB[k]||[0,0,0,0],rw:RW[k]||null,
       ...(o.dn&&o.du.some(x=>x>0)?{dv:{u:o.du,v:o.dvv.map(x=>Math.round(x/100)),n:o.dn,top:o.dtop?{asin:o.dtop.asin,t:o.dtop.t}:null}}:{})}; }
     // 진코스텍(추정) — 브랜드 블록과 같은 칸 + SKU 목록(최근 3개 완결 월 합 순 · 40개까지)
