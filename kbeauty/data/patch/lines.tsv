@@ -1,11 +1,13 @@
 id	브랜드(정규식)	제품	종류(eye·face·빈칸=둘 다)	제목에 있어야(정규식)	제목에 없어야(정규식)
+bd-hol	biodance|バイオダンス	마스크홀릭 선물 묶음(4종 × 4장)	face	maskholic|4x4	
 bd-set	biodance|バイオダンス	마스크 디스커버리 세트	face	discovery|variety|gift set	
+bd-mix	biodance|バイオダンス	리얼 딥 마스크 — 종류를 고르는 상품	face	(caviar|pdrn).*(cera.{0,2}nol|kelp|vita niacin|\bvita\b)|(cera.{0,2}nol).*(caviar|pdrn|kelp|vita niacin|\bvita\b)|(kelp).*(caviar|pdrn|cera.{0,2}nol|vita niacin|\bvita\b)|(vita niacin|\bvita\b).*(caviar|pdrn|cera.{0,2}nol|kelp)	
 bd-bio	biodance|バイオダンス	바이오 콜라겐 리얼 딥 마스크	face	bio.{0,3}[ck]oll?ag|バイオコラーゲン	
 bd-cera	biodance|バイオダンス	하이드로 세라놀 리얼 딥 마스크	face	cera.{0,2}nol|セラノール	
 bd-cavm	biodance|バイオダンス	캐비어 PDRN 리얼 딥 마스크	face	caviar|キャビア|pdrn	
 bd-kelp	biodance|バイオダンス	씨켈프 리얼 딥 마스크	face	kelp|ケルプ	
 bd-vita	biodance|バイオダンス	비타 나이아신아마이드 리얼 딥 마스크	face	vita|ビタ	
-bd-any	biodance|バイオダンス	리얼 딥 마스크(종류 여럿·고르기)	face	.	
+bd-any	biodance|バイオダンス	리얼 딥 마스크(종류 표기 없음)	face	.	
 bd-ecav	biodance|バイオダンス	캐비어 PDRN 아이패치	eye	caviar|キャビア	
 bd-evit	biodance|バイオダンス	비타 나이아신아마이드 아이패치	eye	vita|ビタ	
 bd-ecol	biodance|バイオダンス	콜라겐 펩타이드 아이패치	eye	collagen|コラーゲン	
@@ -31,6 +33,7 @@ dm-eye	drmelaxin	시멘리트 칼슘 볼륨 아이패치	eye	.
 bj-new	beautyofjoseon	리바이브 인삼 레티날 아이패치(리뉴얼판)	eye	renewed|リニューアル	
 bj-eye	beautyofjoseon	리바이브 인삼 레티날 아이패치	eye	.	
 mh-eye	mediheal	콜라겐 앰플·캡슐 아이패치	eye	retinol|レチノール|vita|ビタ|pdrn|rose|ampoule|アンプル|capsule|カプセル	
+mh-spi	mediheal	콜라겐 스피큘 하이드로겔 마스크	face	spicule	
 mh-hyp	mediheal	하이퍼 겔마스크	face	hyper|ハイパー	
 mh-nude	mediheal	누드겔 마스크	face	nude|ヌード|n\.?m\.?f	
 sb-melt	sungboon|ソンブン	딥 콜라겐 멜팅 아이패치	eye	melting	
@@ -74,6 +77,7 @@ ar-sup	arocell	슈퍼 콜라겐 마스크	face	super collagen
 ar-cica	arocell	시카 하이드로겔 마스크	face	cica	
 ar-bot	arocell	보툴케어 하이드로겔 마스크	face	botul	
 ar-pow	arocell	슈퍼 파워 마스크	face	super power	
+ar-mel	arocell	멜라 TXA 하이드로겔 마스크	face	mela|txa	
 sn-eye	^snp|エスエンピ	골드 콜라겐·글루타치온 아이패치	eye	.	
 ps-tea	pyunkang	블랙티 타임리버스 아이패치	eye	.	
 hm-eye	heimish	하이드로겔 아이패치	eye	.	

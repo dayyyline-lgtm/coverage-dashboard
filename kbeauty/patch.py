@@ -58,14 +58,14 @@ X = [
     ("수면안대·온열·냉찜질·기기", I(r"sleep(ing)? (eye )?mask(?!.*(gel|collagen|hydrogel))|blackout|blindfold|heated(?! skin)|\bsteam\b|warm(ing)? eye|\bled\b|red light|(silk|satin).{0,25}(eye|sleep)|(eye|sleep) mask.{0,20}(silk|satin)|weighted|electric|massager|\busb\b|reusable.{0,30}(cooling|gel bead|ice)|gel bead|\bice (pack|mask)|cooling (gel )?(eye|face) mask.{0,40}(reusable|ice|bead)|cold (compress|pack)|hot (&|and)? ?cold|microcurrent|ice roller|contact lens|eye wash|dry eye|compress(?!ed)|3d cooling|"
                               r"schlafmaske|schlafbrille|wärm|dampf|kühlbrille|kühlmaske|heizung|chauffant|masque de sommeil|masque pour dormir|vapeur|bandeau|mascherina|per dormire|riscalda|vapore|antifaz|(?<!gel )para dormir|\bgorra\b|ojos bordados|máscara de sono|fones? de ouvido|tapa.?olhos|térmic|frío|self.?(cooling|heating)|jade (eye|stone|mask)|stone eye|cooling face mask and cooling eye|gewichts|aromatherap|benda per occh|ambliop|\bplush\b|migraine|hand cream|睡眠|安眠|遮光|ホットアイ|蒸気|スチーム|シルク|温熱|あずき|めぐりズム|refrigerant|raffreddant|冷却ジェルマスク|アイスマスク|イラスト|仮装|cooling gel mask for|gel eye mask cold|beevines|beeves|bean bag|goggle|xông hơi|hơi nước|trọng lực|che sáng|dễ ngủ|bịt mắt|mắt ngủ|ngủ tự nhiên|kompres|gel dingin|penutup|anti cahaya|ปิดตา|ประคบ|ไอน้|hot water|gift basket|duvet|therian|eye mesh|furry|นอนหลับ|มาส์กนอน|พักผ่อน|ตุ๊กตา|ไอซ์คูล|ไอซ์อาย")),
     ("재사용 실리콘·벨트", I(r"silicone|silikon|silicona|reusable|wiederverwendbar|réutilisable|riutilizzabil|reutilizable|シリコン|\bdieux\b|forever eye|face (belt|strap|lift(ing)? (tape|strap|belt))|v.?line (belt|strap|mask|band)|v shape|v-shape|chin.?strap|double chin|scar (sheet|tape|patch|gel)|mouth tape|kinesi|\bbra\b|lifting tape|nastro lifting|テープ|小顔ベルト")),
-    ("헤어·바디·속눈썹·의약", I(r"\bhair\b(?!.*removal)|foot (mask|patch|peel)|\bfoot\b|hand (mask|pack|patch)|\bgloves?\b|(eye ?shadow|make.?up|eyeliner) shield|lash (extension|lift|pad)|eyelash|lashes? (extension|pad)|wimpern|\bcils\b|ciglia|pestañas|まつ ?げ|まつエク|golf|sunscreen patch|lash curler|c[íi]lios|r[íi]mel\b|delineador|sobrancelha|motion sickness|nicotine|weight loss|sleep patch|melatonin|vitamin patch|energy patch|detox patch|pain relie|callus|\bcorn\b|\bwarts?\b|bunion|bug bite|mosquito|tattoo|iron.on|embroider|sew.on|nipple|sticker sheet|lidocaine|menopause|hormone|\bglp|castor oil pack|adhesive eye patch|lazy eye|amblyop|occhio pigro|cartoon|pirate|piratas|kacamata|cotton swab|wattestäb|\blobes?\b|glasses|brillen|lutein|blueberry sleep|ต่อขนตา|(cough|flu|snore) patch")),
+    ("헤어·바디·속눈썹·의약", I(r"\bhair\b(?!.*removal)|foot (mask|patch|peel)|\bfoot\b|hand (mask|pack|patch)|\bgloves?\b|(eye ?shadow|make.?up|eyeliner) shield|lash (extension|lift|pad)|eyelash|lashes? (extension|pad)|wimpern|\bcils\b|ciglia|pestañas|まつ ?げ|まつエク|golf|sunscreen patch|lash curler|c[íi]lios|r[íi]mel\b|delineador|sobrancelha|motion sickness|nicotine|weight loss|sleep patch|melatonin(?!some)|vitamin patch|energy patch|detox patch|pain relie|callus|\bcorn\b|\bwarts?\b|bunion|bug bite|mosquito|tattoo|iron.on|embroider|sew.on|nipple|sticker sheet|lidocaine|menopause|hormone|\bglp|castor oil pack|adhesive eye patch|lazy eye|amblyop|occhio pigro|cartoon|pirate|piratas|kacamata|cotton swab|wattestäb|\blobes?\b|glasses|brillen|lutein|blueberry sleep|ต่อขนตา|(cough|flu|snore) patch")),
     ("여드름·점 패치", I(r"pimple|\bacne|\bzit|blemish|breakout|spot (patch|dot|treatment patch|cover)|hydrocolloid|hydrokolloid|hydrocolloïde|idrocolloid|hidrocoloide|starface|mighty patch|hydro.?star|whitehead|master patch|invisible patch|pickel|\bbouton|granos|espinill|brufoli|ニキビ|ニキピ|スポット|アクネ|ハイドロコロイド|ポイントパッチ|トラブルパッチ|cicaパッチ|spotpatch|dark spot.*patch|spot serum patch|cold sore|jerawat|mụn|สิว")),
     ("마이크로니들", I(r"micro.?(needle|dart|point|structure|spear|cone|crystal|channel|nadel|aiguille|aguj|aghi)|microneedling|dissolv(ing|able).{0,20}(needle|patch|dart)|needle patch|spicule|spikul|ニードル|針|ไมโครนีด|puri reju|vi kim|jarum mikro")),
     ("코팩·모공", I(r"pore (strip|cleans|patch)|nose (strip|patch|pore|mask)|blackhead|mitesser|points noirs|puntos negros|punti neri|鼻パック|鼻用|角栓|毛穴パック|毛穴すっきり|komedo|mụn đầu đen")),
     ("주름·목·입술 패치", I(r"forehead|smile line|nasolabial|laugh line|frown|wrinkle (patch|pad|tape|remover patch)|face tape|facial (patch|tape)|11 line|elevens|\bneck\b|\bchin\b|\bchest\b|decollet|décollet|\bjaw|\bcheek|melting patch|anti.?wrinkle patch|anti.?falten.?(patch|pad|pflaster)|stirn|zornesfalte|\bhals\b|\bfront\b|\bcou\b|fronte|\bcollo\b|frente|entrecejo|cuello|escote|antiarrugas (frente|frownies)|parches antiarrugas|parches para arrugas|patch antirughe|cerotti antirughe|しわ|シワ|ほうれい|法令線|眉間|おでこ|首|デコルテ|リップ|唇|口元ほほ|ほほ用|(mascarillas?|parches?) ([\wáéíóúñ]+ ){0,3}(para |de )?(los )?labios(?!.*ojos)|labiais|máscaras? labial|lábios|"
                           r"\blips?\b.{0,20}(mask|patch|gel|sheet)(?!.*eye)|lip (mask|patch)(?!.*eye)")),
 ]
-EYE = I(r"under.?eye|\beyes?\b|eye (gel|patch|mask|pad)|dark circle|puffy|crow.?s? feet|augen|yeux|cernes|oculaire|occhi|occhiaie|\bojos\b|ojeras|contorno de ojo\b|ocular|アイ(パッチ|マスク|シート|ゲル|ジェル|ケア|パック|アンプル|ゾーン)|目元|目もと|目の下|目尻|クマ|masker mata|\bmata\b|mặt nạ mắt|\bmắt\b|ใต้ตา|รอบดวงตา|มาส์กตา|แผ่นตา|olhos|olheiras|mia ?make.{0,60}hydro ?gel pads|hidrogel pads mia ?make")
+EYE = I(r"under.?eye|\beyes?\b|eye (gel|patch|mask|pad)|dark circle|puffy|crow.?s? feet|augen|yeux|cernes|oculaire|occhi|occhiaie|\bojos\b|ojeras|contorno de ojo\b|ocular|アイ(パッチ|マスク|シート|ゲル|ジェル|ケア|パック|アンプル|ゾーン)|目元|目もと|目の下|目尻|クマ|masker mata|\bmata\b|mặt nạ mắt|\bmắt\b|ใต้ตา|รอบดวงตา|มาส์กตา|แผ่นตา|olhos|olheiras|mia ?make.{0,60}hydro ?gel pads|hidrogel pads mia ?make|mediheal.{0,20}collagen capsule patch")
 EYEFORM = I(r"patch|mask|pad\b|pads\b|padz|strip|sheet|\bgels\b|film|jelly|jellies|maske|pflaster|masque|coussinet|maschera|cerott|cuscinett|dischett|parche|mascarilla|máscara|almohadill|パッチ|マスク|シート|パック|フィルム|stickers?\b|collagen eye|eye collagen|\bpairs?\b|pcs\b|pezzi|piezas|pièces|stück|mặt nạ|miếng|มาส์ก|แผ่น")
 FACEFORM = I(r"mask\b|masks\b|maske|masque|maschera|mascarilla|máscara|マスク|パック|masken|gelmask|masker|mặt nạ|มาส์ก|\bmasks?er\b")
 GEL = I(r"deep collagen|gel sheet|ไฮโดรเจล|h[iy]?dro.?gel|idro.?gel|ハイドロゲル|ゲル|ジェル|\bgel\b|gelmask|gelmaske|\bjelly\b|jellied|bio.?[ck]ollag|バイオコラーゲン|melting|transparent|rejuvenating mask|glow boosting mask|régénérant avancé pdrn|rejuvenecedora avanzada pdrn|overnight collagen|collagen overnight|deep (collagen )?mask|real deep|リアルディープ|collagen (over ?night|night|real deep|deep)|ディープ ?コラーゲン|glass skin.{0,12}(mask|hydrogel)")
@@ -73,16 +73,17 @@ SHEET = I(r"sheet mask|tuchmaske|en tissu|in tessuto|de tela|シートマスク|
 HG = I(r"h[iy]?dro.?gel|idro.?gel|ハイドロゲル|gel mask|gelmask|ゲルマスク|ジェルマスク|gel maske|gel sheet|masque gel|deep collagen.{0,40}(overnight|mask)|bio.?[ck]ollag|jelly gel|ゲルシート|ゲルパック|เจลมาส์ก|ไฮโดรเจล")
 PEEL = I(r"disposable capsules|peel.?off|peeling off|wrapping|wrap mask|wickelmaske|abzieh|peelable|ラッピング|ラップ|剥が|塗る|clay|\bmud\b|rubber mask|modeling|modelling|powder|pulver|poudre|polvere|polvo|charcoal|bubble|wash.?off|rinse|cleanser|cleansing|reiniger|nettoyant|detergente|limpiador|洗顔|クレンジング|scrub|\btool\b|vacuum|extractor|applicat|brush|pinsel|pinceau|headband|spatula|toner pad|\btoner\b|トナーパッド|拭き取り|ふき取り|ふきとり|化粧水|tube|チューブ|sleeping mask|スリーピング|cushion|makeup|make.?up|foundation|\bprimer\b|holder|storage|container|tray")
 CREAM = I(r"\b(cream|creme|crème|crema|serum|siero|sérum|lotion|moisturi[sz]er|ampoules?|essence|stick|roller|roll.on|oil|balm|sunscreen|capsules?|gummies|supplement|peptides? drink)\b|クリーム|美容液$")
-NOTG = I(r"gel.?cream|co2lift|carboxy|facials professional|sleep mask with|eye tightener|cucumber.{0,30}(gel|jelly) mask|chlorophyll|gel facial mask|jelly mask powder|water sleeping|\bjar\b.{0,10}mask|tub\b|glad2glow.{0,60}gel mask(?!.*(sheet|pcs|hydro))|moisture gel\+|jelly mask masker muka|face and body gel|face mask gel aloe|serum mask pad|hot (\+|and|&) cold|komfymed")
+NOTG = I(r"ccskin|overnight repair mask|aqua.?gel\)|bed ready overnight|gel.?cream|co2lift|carboxy|facials professional|sleep mask with|eye tightener|cucumber.{0,30}(gel|jelly) mask|chlorophyll|gel facial mask|jelly mask powder|water sleeping|\bjar\b.{0,10}mask|tub\b|glad2glow.{0,60}gel mask(?!.*(sheet|pcs|hydro))|moisture gel\+|jelly mask masker muka|face and body gel|face mask gel aloe|serum mask pad|hot (\+|and|&) cold|komfymed")
 FIBER = I(r"lyocell|tencel|\bcotton\b|non.?woven|bio.?cellulose|biocellulose|コットン|不織布")          # 젤이 아니라 천·셀룰로오스 시트
 VOL = I(r"\d(\.\d+)? ?(ml|fl\.? ?oz|oz)\b|sleeping mask|night mask|sleep(ing)? (jelly|gel)")             # 튜브·단지에 든 바르는 마스크
 VNG = I(r"mặt nạ (thạch|thu[ỷy] ?tinh|th[uủ]y ?tinh)")                # 베트남 '젤리 마스크' — 장수(miếng·hộp N·combo N·35g x 5)가 적힌 것만 겔마스크로(단지 150g 는 바르는 젤리)
 VNC = I(r"miếng|gel mask|\d+ ?g ?x ?\d|hộp ?\d|combo ?\d|\d ?pcs")
-COUNT = I(r"\d ?(ea|pcs?|pieces?|count|ct|cts|pairs?|sheets?|packs?|pads?|patches|masks|sachets|x)\b|\bx ?\d|(set|box|pack) of \d|\bpairs?\b|\d ?枚|\d ?(stück|stk|paare|pièces|paires|pezzi|paia|piezas|pares|unidades|lembar|miếng|แผ่น|คู่)|h[iy]?dro.?gel")
+CNT = I(r"\d ?(ea|pcs?|pieces?|count|ct|cts|pairs?|sheets?|packs?|pads?|patches|masks|sachets|x)\b|\bx ?\d|(set|box|pack) of \d|\bpairs?\b|\d ?枚|\d ?(stück|stk|paare|pièces|paires|pezzi|paia|piezas|pares|unidades|lembar|miếng|แผ่น|คู่)|\blot de \d")
+COUNT = I(CNT.pattern + r"|h[iy]?dro.?gel")
 
 
 # 제목에 '겔'이 없지만 하이드로겔인 제품 — 브랜드 상품 설명으로 하나씩 확인한 것만(2026-12-23 · 아누아 쌀·복숭아·어성초 70 = 1mm 하이드로겔 · 피치앤릴리 40g 투명해지는 마스크 · 토니모리 Mask Melt · 메디힐 하이퍼)
-GELN = I(r"anua.{0,60}((rice|peach|heartleaf|ライス|桃|ドクダミ).{0,40}|vita |ceramide barrier )(collagen|kollagen|コラーゲン)|glass skin ginseng collagen mask|tony ?moly.{0,20}mask melt(?!.*wrapping)|mediheal.{0,30}(hyper|ハイパー).{0,30}(mask|マスク)|plantifique korean collagen mask|mascarilla.{0,40}bio.?col[aá]geno(?!.*(cabello|capilar))|col[aá]geno profundo.{0,60}(bajo peso molecular|transparente)|mascarilla nocturna de col[aá]geno.{0,110}\b4 piezas|medicube pdrn rosa|biodance dual mask combo|arocell.{0,20}super (collagen|power)(?!.*(wrapping|peel))")
+GELN = I(r"anua.{0,60}((rice|peach|heartleaf|ライス|桃|ドクダミ).{0,40}|vita |ceramide barrier )(collagen|kollagen|コラーゲン)|glass skin ginseng collagen mask|tony ?moly.{0,20}mask melt(?!.*wrapping)|mediheal.{0,30}(hyper|ハイパー).{0,30}(mask|マスク)|plantifique korean collagen mask|mascarilla.{0,40}bio.?col[aá]geno(?!.*(cabello|capilar))|col[aá]geno profundo.{0,60}(bajo peso molecular|transparente)|mascarilla nocturna de col[aá]geno.{0,110}\b4 piezas|medicube pdrn rosa|biodance dual mask combo|biodance (collagen )?masks? ?\(?\d+ ?(ea|sheets?)|バイオダンス ?マスクパック|cosrx glow.?boosting face mask limited gift set|arocell.{0,20}super (collagen|power)(?!.*(wrapping|peel))")
 
 
 # 여러 화장품을 묶은 세트 — 아이패치·겔마스크는 그중 하나일 뿐이라 판매액이 부푼다. '세트' 말이 있고 다른 화장품이 두 갈래 이상(루틴·부스터 세트는 하나 이상)이면 뺀다 · 둘짜리(멀티밤 + 아이패치)는 남긴다
@@ -91,7 +92,14 @@ OTH = [I(r"\b(serums?|sérums?|seren|sier[oi]|ampoules?|essence|mist|shake|toner
        I(r"\b(cleanser|cleansing|foam|detergente|limpiador|nettoyant|reiniger|facial wash|face wash)\b|sữa rửa mặt|洗顔"), I(r"\b(mascara|eyeliner|palette|lipstick|cushion|foundation)\b"), I(r"\bneck cream|hand cream|body (wash|lotion|scrub)\b")]
 
 
-MIXR = I(r"(rostro|mascarillas?).{0,60}labios.{0,40}ojos.{0,20}(parches|kit|belleza|$)|labios.{0,60}\by parches.{0,40}ojos|surtidas ?\+|\bkit\b.{0,60}\b(spray|b[áa]lsamo|crema)\b")      # 스페인어 묶음(얼굴·입술·눈 팩 여러 장, 크림·스프레이 + 패치)
+MIXR = I(r"advent calendar(?!.*eye (p|m))|(rostro|mascarillas?).{0,60}labios.{0,40}ojos.{0,20}(parches|kit|belleza|$)|labios.{0,60}\by parches.{0,40}ojos|surtidas ?\+|\bkit\b.{0,60}\b(spray|b[áa]lsamo|crema)\b")      # 스페인어 묶음(얼굴·입술·눈 팩 여러 장, 크림·스프레이 + 패치)
+
+
+# 다른 화장품 하나(밤·아이크림·세럼·미스트)와 한 상자에 든 겔패치·겔마스크 — 판매액을 절반만 센다(낱개 값이 서로 비슷하다). 장수는 그대로.
+# (2026-12-24 · 닥터멜락신 '멀티밤 + 아이패치 60매' 가 틱톡샵 미국에서 1년 806만 달러였다 — 상자 값 $24~42 · 아이패치만 사면 $15~21)
+DUO = I(r"multi ?balm( stick)? ?(\+|&|and) ?[\w& -]{0,40}patch|\beye (cream|serum) ?(\+|&|and|/) ?([\w&-]+ ){0,3}(eye )?patch|patch(es)? ?(\+|&|and) ?([\w&-]+ ){0,2}eye (cream|serum)\b|"
+        r"with 8% caffeine eye cream|fill-it cream (\+|&|and) |cream (\+|&|and) (collagen remodeling|retinal|\w+) eye patch|(\+|&|and) jelly serum mist|cleanser [^+]{0,24}\+ peptide hydrogel eye patch|"
+        r"serum \d+ ?ml ?\+ ?egf nad|eye patch & 3d eye|egf serum \d+ ?ml|pairs ?\+ ?\d+ ?g eye serum|cream mask (\+|&|and) .{0,40}hydrogel")
 
 
 def mixed(t):
@@ -101,18 +109,35 @@ def mixed(t):
     return bool(k and re.search(r"with free .{0,40}mask", t, re.I)) or bool(SETW.search(t)) and (k >= 2 or (k >= 1 and bool(re.search(r"routine|booster set|bestseller trio|\b([5-9]|1\d|2\d) ?-?(piece|pcs|pezzi)\b.{0,30}(skin ?care|care set)|sakura|\b(1\d|[5-9]) ?in ?1\b", t, re.I))))
 
 
+# 하이드로겔 얼굴 마스크가 확실한 말 — '슬리핑 마스크'·'아이스 마스크'·'나이트 랩핑'·'시술 뒤에' 같은 꾸밈말 하나 때문에 빠지지 않게 한다
+# (2026-12-24 · 바이오던스 16매 묶음들이 'K-beauty Sleeping Mask' 때문에 틱톡샵에서 통째로 빠져 있었다)
+HG2 = I(r"h[iy]?dro.?gel|idro.?gel|ハイドロゲル|real deep|bio.?[ck]ollag|deep collagen")
+HGFACE = I(r"^(?!.*(wrapping|wickel)).*real deep|h[iy]?dro.?gel.{0,14}(face|facial|overnight).{0,12}masks?\b|overnight h[iy]?dro.?gel mask")
+SOFT = I(r"sleep(ing)? mask|\bice mask\b|schlafmaske|masque de sommeil|máscara de sono")
+WEAK = ("-일반 시트마스크·그 밖 마스크", "-그 밖", "-바르는 마스크(튜브·단지)", "-필오프·패드·도구")     # 이렇게 빠진 상품은 다른 나라 제목에 하이드로겔이라고 적혀 있으면 그쪽을 믿는다
+
+
 def norm(t):
     return unicodedata.normalize("NFKC", t or "")
 
 
 def classify(t):
-    t = norm(t)
+    t = re.sub(r"with smile line patch(es)?|(post|after)[ -]?(procedure[ ,/-]*)?micro ?-?needling", "", norm(t), flags=re.I)          # 얼굴 겔마스크에 덤으로 든 팔자주름 패치 · '시술(마이크로니들링) 뒤에 쓴다'는 설명
     ey, hg = bool(EYE.search(t)), bool(HG.search(t))
+    hf = not ey and bool(HG2.search(t) or GELN.search(t)) and bool(FACEFORM.search(t))
     for n, p in X:
         m = p.search(t)
         if not m:
             continue
+        if hf and n.startswith("수면안대") and not p.search(SOFT.sub(" ", t)):
+            continue
+        if hf and n == "여드름·점 패치" and not re.search(r"patch|parche|pflaster|hydrocolloid|\bspots?\b(?! ?(care|&|and))|パッチ|シート(?!マスク)", t, re.I):          # '블레미시 케어' 겔마스크
+            continue
+        if hf and n == "마이크로니들" and not re.search(r"patch|parche|dissolv|needle mask", t, re.I):          # 스피큘이 든 하이드로겔 마스크 · 시술 뒤에 쓰는 마스크
+            continue
         if n == "주름·목·입술 패치":       # 아이패치 설명에 '목에도 붙인다' · 겔마스크 설명에 '얼굴·목' 이 붙은 것은 살린다
+            if ey and hg and re.search(r"アイ ?(パッチ|マスク)", t) and not re.search(r"ほうれい線(パッチ|シート|テープ|パック|用)|おでこ|眉間|フレキシブル", t):
+                continue
             if ey and re.search(r"under.?eye|eye (patch|mask|gel|pad)|augen(pad|patch|maske|pflaster)|patchs? (pour )?(les )?(contour des )?yeux|patch (per )?(gli )?occhi|contorno occhi|parches? (de |para |pour )?(los )?ojos|アイパッチ|アイマスク|目元", t, re.I) and not re.search(r"frownies|forehead|stirn|zornes|frente|fronte|entrecejo|おでこ|眉間|ほうれい|neck patch(es)? for neck|nasolabial patch", t, re.I):
                 continue
             if ey and re.fullmatch(r".*lip.*", m[0], re.I) and re.search(r"eye.{0,14}(mask|patch|pad|gel)|collagen (crystal )?eye", t, re.I) and not re.search(r"forehead|\bneck\b|chin", t, re.I):
@@ -137,16 +162,27 @@ def classify(t):
     if GELN.search(t) or (VNG.search(t) and VNC.search(t) and not FIBER.search(t)):
         return "face"
     if FACEFORM.search(t) and GEL.search(t) and not NOTG.search(t):
-        if PEEL.search(t) and not (hg and not re.search(r"peel.?off|wrapping|wrap mask|wickel|abzieh|ラッピング|ラップ|cleans|powder|nettoy|clay|modeling|rubber(?!tm)|brush|cushion|make.?up|toner|sleeping|charcoal|scrub|polish|wash.?off", t, re.I)):
+        if PEEL.search(t) and not (hf and (CNT.search(t) or HGFACE.search(t)) and not re.search(r"peel.?off|abzieh|toner|トナー|powder|clay|modeling|modelling|\bjar\b|tube|brush|cushion|make.?up|charcoal|scrub|cleans|nettoy|polish|\d ?ml\b", t, re.I)) and not (hg and not re.search(r"peel.?off|wrapping|wrap mask|wickel|abzieh|ラッピング|ラップ|cleans|powder|nettoy|clay|modeling|rubber(?!tm)|brush|cushion|make.?up|toner|sleeping|charcoal|scrub|polish|wash.?off", t, re.I)):
             return "-필오프·패드·도구"
         if (SHEET.search(t) or FIBER.search(t)) and not hg:
             return "-천·셀룰로오스 시트"
-        if VOL.search(t) and not COUNT.search(t):
+        if VOL.search(t) and not COUNT.search(t) and not (HG2.search(t) and (SHEET.search(t) or re.search(r"real deep", t, re.I))):
             return "-바르는 마스크(튜브·단지)"
         return "-여러 화장품을 묶은 세트" if mixed(t) else "face"
     if FACEFORM.search(t) or SHEET.search(t):
         return "-필오프·패드·도구" if PEEL.search(t) else "-일반 시트마스크·그 밖 마스크"
     return "-그 밖"
+
+
+# 제목엔 하이드로겔이라고 적혔는데 뺀 상품 — 빌드 끝에 큰 것부터 '[뺀 것 확인]' 으로 보여 준다(잘못 뺀 게 있으면 위 규칙을 고칠 것). 목·토너패드·속눈썹 시술용·화면 보호필름처럼 알고 빼는 말은 거른다
+OUTCHK = []
+KNOWNX = I(r"\bneck|toner|lash|extension|screen|phone|\blens|compress|mouth|forehead|\bchin|v.?line|spot|peel.?off|cleans|routine|serum|cream|balm|\bjar\b|\d ?ml\b|トナー|首|おでこ|ほうれい線パッチ|\bfilm|ฟิล์ม|ngực|cool ?down patch")
+
+
+def outchk(where, won, ty, t):
+    t = norm(t)
+    if won > 0 and re.search(r"h[iy]?dro.?gel|idro.?gel|ハイドロゲル|real deep|bio.?[ck]ollag", t, re.I) and (FACEFORM.search(t) or EYEFORM.search(t)) and not KNOWNX.search(t):
+        OUTCHK.append((won, where, ty[1:], re.sub(r"\s+", " ", t)[:110]))
 
 
 # ── 브랜드 ───────────────────────────────────────────────────────────
@@ -361,13 +397,22 @@ def launch(R):
     return out
 
 
-def amazon(KB, L):
+def kinds(DP):
+    """ASIN 하나는 어느 나라에서나 같은 종류 — 제목이 가장 온전한 미국(없으면 영국 · 캐나다 …) 것으로 정한다. 그 제목이 두루뭉술해서 빠졌으면(WEAK) 하이드로겔이라고 적힌 다른 나라 제목을 믿는다"""
+    TY = {}
+    for c in CC:
+        for r in DP[c[0]][2] if DP[c[0]] else []:
+            t, t0, ty = norm(r["t"]), TY.get(r["a"]), classify(r["t"])
+            if t0 is None or (t0 in WEAK and ty[0] != "-" and HG2.search(t) and (t0 != WEAK[3] or CNT.search(t) or re.search(r"h[iy]?dro.?gel|idro.?gel", t, re.I))):
+                TY[r["a"]] = ty
+    return TY
+
+
+def amazon(KB, L, F):
     """나라별 덤프 → SKU(ASIN) 하나에 나라 칸 여러 개"""
     S, asof, ex, n, M0, cnt = {}, {}, collections.defaultdict(lambda: [0, 0]), 0, None, {}
-    DP, TY = {c[0]: dump(c[0]) for c in CC}, {}
-    for c in CC:                 # ASIN 하나는 어느 나라에서나 같은 종류 — 제목이 가장 온전한 미국(없으면 영국 · 캐나다 …) 것으로 정한다
-        for r in DP[c[0]][2] if DP[c[0]] else []:
-            TY.setdefault(r["a"], classify(r["t"]))
+    DP = {c[0]: dump(c[0]) for c in CC}
+    TY, FXL = kinds(DP), F[max(F)]
     for ci, (c, cn, cur, dom, _, thr) in enumerate(CC):
         x = DP[c]
         if not x:
@@ -383,6 +428,7 @@ def amazon(KB, L):
             if ty[0] == "-":
                 ex[ty[1:]][0] += 1
                 ex[ty[1:]][1] += bs[0]
+                outchk(cn + " " + r["a"], sum(d36(r["m"])[23:35]) * next((int(v) for v in r["px"].split(",") if int(v or 0) > 0), 0) / (1 if cur == "JPY" else 100) * FXL[cur] / 1e8, ty, r["t"])
                 continue
             cnt[c] += 1
             n += 1
@@ -392,7 +438,7 @@ def amazon(KB, L):
                 j = LX[r["a"]]
                 print(f"[첫 달 배지] {c} {r['a']} {M[j]} {mf[j]:,} → {mf[j + 1]:,} · {r['t'][:60]}")
                 u[j], mf[j] = u[j + 1], mf[j + 1]
-            px = [int(v or 0) / (1 if cur == "JPY" else 100) for v in r["px"].split(",")]
+            px = [int(v or 0) / (1 if cur == "JPY" else 100) / (2 if DUO.search(r["t"]) else 1) for v in r["px"].split(",")]
             s = S.setdefault(r["a"], {"a": r["a"], "b": r["b"], "t": {}, "ty": ty, "c": {}, "am": []})
             s["b"] = s["b"] if len(nm(s["b"])) > 1 else r["b"]
             s["t"][c] = re.sub(r"\s+", " ", r["t"]).strip()
@@ -513,6 +559,9 @@ def tt_block(c, KB, L, F, S, AZ=()):
     med = med[len(med) // 2] if med else 0
     for i, x in o["it"].items():
         gl = glitch(x)
+        if DUO.search(x["t"]):
+            for v in x["d"].values():
+                v[1] = round(v[1] / 2)
         if up(x) * fx(end) > 3e5:           # 자리 표시용 값(가르니에 영국 £999 · 733개) — 그 나라 상품 단가의 가운데값으로
             for v in x["d"].values():
                 gl += v[1] - v[0] * med
@@ -520,11 +569,12 @@ def tt_block(c, KB, L, F, S, AZ=()):
         q = lambda w: [sum(v[z] * (fx(d) if z else 1) for d, v in x["d"].items() if w[0] <= d <= w[1]) for z in (0, 1)] if w else [0, 0]
         w3 = [q(w) for w in W]
         ty = classify(x["t"])
-        if ty[0] != "-" and (CATX.search(x["c"]) or re.search(r"balaclava|gaiter|fleece|headphone|winter sports|scarf|goggle|helmet|costume|masquerade|sequin|halloween.{0,40}(lace|kids)|\bn95\b|respirator|anti.?gas|anti uv|upf ?\d|ice silk|\bbayi\b|newborn|jemur|mata ikan|plester|rose quartz|ローズクォーツ|リカバリー", x["t"], re.I)):
+        if ty[0] != "-" and (CATX.search(x["c"]) and not (re.search(r"h[iy]?dro.?gel|ไฮโดรเจล", norm(x["t"]), re.I) and "속눈썹" not in x["c"]) or re.search(r"balaclava|gaiter|mattress|diamond painting|superhero|moving eyes|pillow protector|fleece|headphone|winter sports|scarf|goggle|helmet|costume|masquerade|sequin|halloween.{0,40}(lace|kids)|\bn95\b|respirator|anti.?gas|anti uv|upf ?\d|ice silk|\bbayi\b|newborn|jemur|mata ikan|plester|rose quartz|ローズクォーツ|リカバリー", x["t"], re.I)):
             ty = "-카테고리가 다른 것(수면안대·베개 등)"
         if ty[0] == "-":
             ex[ty[1:]][0] += 1
             ex[ty[1:]][1] += w3[0][0]
+            outchk("틱톡샵 " + TTC[c][0], w3[0][1] * 12 / 1e8, ty, x["t"])
             continue
         low = x["t"].lower()
         cmp_ = int(c != "us" or any(all(w in low for w in k) for k in KW7))
@@ -607,7 +657,7 @@ AZ = []          # build() 가 채운다 — 아마존 SKU 의 제목·값(틱�
 
 def build():
     KB, L, F = kbph(), tables(), fxt()
-    S, asof, ex, n, M, cnt = amazon(KB, L)
+    S, asof, ex, n, M, cnt = amazon(KB, L, F)
     lastfx = F[max(F)]
     fx = {k: [round(F.get(m, lastfx)[k], 6) for m in M] for k in ("USD", "GBP", "EUR", "JPY", "CAD")}
     val = lambda s: sum(x["u"][j] * px_at(x["px"], j) * fx[CC[ci][2]][j] / 1e8 for ci, x in s["c"].items() for j in range(23, 35))
@@ -737,6 +787,9 @@ def main():
     s = json.dumps(o, ensure_ascii=False, separators=(",", ":"))
     open(OUT, "w", encoding="utf-8").write(s)
     print(f"→ patchgel.json {len(s.encode()) / 1e3:,.0f}KB")
+    for won, w, ty, t in sorted(OUTCHK, reverse=True)[:12]:
+        if won >= 0.5:
+            print(f"[뺀 것 확인] {w} · 1년에 {won:.1f}억 · {ty} · {t}")
 
 
 if __name__ == "__main__":
