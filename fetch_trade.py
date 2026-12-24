@@ -342,6 +342,19 @@ EUROPE = [
     ("SE", "스웨덴"), ("BE", "벨기에"),
 ]
 
+# 중남미(2026-12-24 사용자 "왜 중남미 수출입 데이터는 안 따고 있냐") — 응답에는 처음부터 있었는데 나라 목록에 없어 버리고 있었다.
+#   요청은 국가를 지정하지 않고 통째로 받으므로 나라를 더해도 호출 수는 그대로다.
+#   합계 = 멕시코 + 중미·카리브 + 남미 전부. 따로 보이는 나라는 화장품 수출이 큰 7개국 — 파라과이는 브라질로 되파는 물량이 섞이니 둘을 같이 볼 것.
+LATAM = [
+    ("MX", "멕시코"), ("BR", "브라질"), ("CL", "칠레"), ("PE", "페루"),
+    ("CO", "콜롬비아"), ("AR", "아르헨티나"), ("PY", "파라과이"),
+]
+LATAM_ALL = [c for c, _ in LATAM] + (
+    "BO EC GY SR UY VE GF FK "                                     # 남미 나머지
+    "GT BZ SV HN NI CR PA "                                        # 중미
+    "CU DO HT JM PR BS BB TT GD LC VC KN AG DM AW CW SX BQ AN "    # 카리브
+    "KY VG VI TC MS AI GP MQ BL MF").split()
+
 COUNTRIES = ([{"cd": "", "name": "전체"},
               {"cd": "US", "name": "미국"},
               {"cd": "JP", "name": "일본"},
@@ -614,7 +627,7 @@ def main():
     if not raw:
         print("\n수집 실패. index.html 은 그대로 둡니다."); sys.exit(1)
 
-    eu_codes = [c for c, _ in EUROPE]
+    groups = {"EU9": {c for c, _ in EUROPE}, "LATAM": set(LATAM_ALL)}      # 여러 나라를 더한 계열
 
     def series(hs_spec, country, what="exp"):
         """what: exp=수출액(달러) · asp=수출단가(달러/kg)
@@ -632,8 +645,8 @@ def main():
         # 응답 전체를 달마다 다시 훑던 것을 한 번만 훑는다(품목 21 × 나라 28 × 24달 × 5만 행 = 2분 넘게 걸렸다 · 2026-12-16)
         acc = {}
         for (ym, hs, cd), v in raw.items():
-            if country == "EU9":
-                if cd not in eu_codes: continue
+            if country in groups:
+                if cd not in groups[country]: continue
             elif country and cd != country: continue
             if not _match(hs): continue
             a = acc.setdefault(ym, [0.0, 0.0]); a[0] += v[0]; a[1] += v[1]
@@ -668,6 +681,13 @@ def main():
                                    "asp": series(item["hs"], "EU9", "asp"),
                                    "members": [n for _, n in EUROPE]})
         for c, n in EUROPE:
+            entry["byCountry"].append({"code": c, "name": n, "exp": series(item["hs"], c),
+                                       "asp": series(item["hs"], c, "asp")})
+        entry["byCountry"].append({"code": "LATAM", "name": "중남미",
+                                   "exp": series(item["hs"], "LATAM"),
+                                   "asp": series(item["hs"], "LATAM", "asp"),
+                                   "members": [n for _, n in LATAM]})
+        for c, n in LATAM:
             entry["byCountry"].append({"code": c, "name": n, "exp": series(item["hs"], c),
                                        "asp": series(item["hs"], c, "asp")})
         # 품목별로 더 받는 나라(케이크 = 캐나다 · 2026-11-17). 이미 받은 응답에서 고르기만 하므로 요청은 그대로다.

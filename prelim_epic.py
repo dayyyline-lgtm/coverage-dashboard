@@ -29,7 +29,8 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent
 HTML = ROOT / "public" / "index.html"
 EU = ["GB", "FR", "DE", "NL", "PL", "IT", "ES", "SE", "BE"]
-ORDER = ["", "US", "JP", "CN", "EU9"] + EU + ["CA", "KZ", "RU", "UZ", "KG", "TJ", "AM", "MN",   # 뒤 일곱은 궐련만(KT&G 유라시아)
+SUMS = {"EU9", "LATAM"}   # 여러 나라 합계 계열 — 잠정치 입력칸을 만들지 않는다(중남미 합계는 40여 개국이라 7개국만 더하면 작게 나온다)
+ORDER = ["", "US", "JP", "CN", "EU9"] + EU + ["MX", "BR", "CL", "PE", "CO", "AR", "PY"] + ["CA", "KZ", "RU", "UZ", "KG", "TJ", "AM", "MN",   # 뒤 일곱은 궐련만(KT&G 유라시아)
                                        "VN", "HK", "TW", "ID"]   # 세안제(2026-12-24 · 코스리거글로벌)
 HEAD = "const TRADE_PRELIM = {"
 
@@ -148,7 +149,7 @@ def slots(ym, day, every=False):
         if it.get("region"):
             D["r"][lab] = list(v0)
         else:
-            D["g"][lab] = {("T" if x["code"] == "" else x["code"]): list(v0) for x in it["byCountry"] if x["code"] != "EU9"}
+            D["g"][lab] = {("T" if x["code"] == "" else x["code"]): list(v0) for x in it["byCountry"] if x["code"] not in SUMS}
     return lines, filled, D
 
 

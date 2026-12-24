@@ -10522,7 +10522,8 @@ window.addEventListener("resize",()=>{
       `<b>축 -60~+180% 고정</b>(비교 일관성 · 범위 밖은 ▲▼로 표시). `+
       (regionItem
         ? `${TRADE.items[itemIdx].flow==="imp"?"납세의무자 주소지(수입한 회사 본사)":"제조장소 우편번호"} 기준 지역 집계(${TRADE.items[itemIdx].byCountry[0].name}) — 국가 구분 없음.${rgPt} `
-        : `유럽 9개국은 ${eu9.members?.join("·")||"영국·프랑스·독일·네덜란드·폴란드·이탈리아·스페인·스웨덴·벨기에"} 합계. `)+
+        : `유럽 9개국은 ${eu9.members?.join("·")||"영국·프랑스·독일·네덜란드·폴란드·이탈리아·스페인·스웨덴·벨기에"} 합계. `
+          +(TRADE.items[itemIdx].byCountry.some(c=>c.code==="LATAM")?`중남미는 멕시코·중미·카리브·남미 전체 합계(파라과이는 브라질로 되파는 물량이 섞일 수 있다) · 중남미 합계는 확정치만. `:""))+
       `수집 ${TRADE.asOf}`;
   }
   function rebuildCountry(){ chips(document.getElementById("tradeCountryChips"), countryList(), "alt"); markMarkets(); }
