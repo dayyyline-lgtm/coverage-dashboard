@@ -4,7 +4,7 @@
   "msg": "[세부 카테고리] 막힌 뒤 쉬는 중 — 2026-12-24T20:30 까지"
  },
  "문체부 방한관광 보도자료": {
-  "t": "2026-12-24 13:06",
+  "t": "2026-12-24 14:11",
   "msg": "게시판을 못 엶: RuntimeError: pressList.jsp: URLError: <urlopen error timed out>"
  }
 }
