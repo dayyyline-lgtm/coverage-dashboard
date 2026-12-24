@@ -14074,11 +14074,12 @@ function cosQuarterVal(){
   return {Q:full, pq, pmon, A, T:TT, AU, TU, AN, TN, keys, tFirst:full.find(q=>tq(q))||null, tEst, E, last, PD};
 }
 // 절대값 쌓기 막대 — 위 숫자 = 합계 MoM(진행 달은 ≈ 예측 · 옅게). chan 이 있으면 툴팁에 채널 나눔.
+// o.yoy = 막대마다 합계의 전년비(%) → 꺾은선(오른쪽 축 · 점은 고점에만). 값이 셋 미만이면 선 대신 그 막대 위에 글씨. rows[].yoy = 줄마다 전년비(툴팁) — 2026-12-24 사용자 "이 그래프에 YOY 도 같이"
 function cosStackAbs(el, o){
   if(!el) return;
   const F=o.fmt||cosNum, U=o.unit==null?"개":o.unit, PL=o.pctLab||"합계 MoM";   // 금액 환산(2026-10-21)은 fmt·unit·pctLab 로 바꿔 쓴다
   const PW=o.pw||"달", PE=o.pe||"월말";   // 진행 칸 이름 — 분기 차트는 '분기'·'분기말'(2026-11-26)
-  const W=Math.max(320,Math.min(980,el.clientWidth||760)), nar=W<560, H=250, side=o.legend?10:(nar?8:132), p={l:46,r:side,t:22,b:28};
+  const W=Math.max(320,Math.min(980,el.clientWidth||760)), nar=W<560, H=250, Yv=o.yoy||null, yL=!!Yv&&Yv.filter(v=>v!=null).length>=3, side=yL?48:o.legend?10:(nar?8:132), p={l:46,r:side,t:22,b:28};
   const n=o.labs.length, tot=Array.from({length:n},(_,i)=>o.rows.reduce((t,r)=>t+(r.v[i]||0),0)), hi=Math.max(...tot)*1.15||1;
   const gW=(W-p.l-p.r)/n, bw=Math.min(46,gW*0.62), yOf=v=>H-p.b-v/hi*(H-p.t-p.b), cx=i=>p.l+i*gW+gW/2;
   const st=(()=>{ const r=hi/4, mg=Math.pow(10,Math.floor(Math.log10(r))); return [1,2,2.5,5,10].map(x=>x*mg).find(x=>x>=r)||r; })();
@@ -14099,26 +14100,44 @@ function cosStackAbs(el, o){
       g+=`<rect x="${(cx(i)-bw/2).toFixed(1)}" y="${y0.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,y1-y0).toFixed(1)}" fill="${r.col}" fill-opacity="${part?0.4:(r.sel?1:0.85)}"${r.sel?' stroke="var(--text)" stroke-width="1.2"':part?' stroke="var(--muted)" stroke-width="0.6" stroke-dasharray="3 2"':""}/>`; acc+=v; });
     const pv=i>0?tot[i-1]:0, brk=o.brk&&o.brk[i], d=pv>0&&!brk&&!o.noPct?tot[i]/pv-1:null;   // brk = 그 칸부터 범위가 바뀐다(예: 틱톡샵 합류) → % 대신 글
     g+=`<text x="${cx(i)}" y="${(yOf(tot[i])-5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${d==null?"var(--muted)":d>=0?"var(--up)":"var(--down)"}">${brk?attr(brk):d==null?"":`${part?"≈":""}${d>=0?"+":""}${Math.round(d*100)}%`}</text>`;
+    if(Yv&&!yL&&Yv[i]!=null) g+=`<text x="${Math.min(cx(i),W-p.r-16).toFixed(1)}" y="${(yOf(tot[i])-6).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="${Yv[i]>=0?"var(--up)":"var(--down)"}">${cosPcs(Yv[i])}</text>`;
     g+=`<text x="${cx(i)}" y="${H-p.b+14}" text-anchor="middle" font-size="10.5" fill="${part?"var(--muted)":"var(--muted2)"}">${o.labs[i]}${part?"*":""}</text>`; }
   if(!o.legend&&!nar){ const li=o.pi===n-1?n-2:n-1; let acc=0; const pos=[];
     o.rows.forEach(r=>{ const v=r.v[li]||0; pos.push({r, y:yOf(acc+v/2)}); acc+=v; });
     let last=-99; pos.slice().sort((a,b)=>a.y-b.y).forEach(q=>{ const y=Math.max(q.y,last+11); last=y;
       g+=`<text x="${W-p.r+6}" y="${(y+3.5).toFixed(1)}" font-size="10.5" fill="${q.r.sel?"var(--text)":"var(--muted)"}"${q.r.sel?' font-weight="700"':""}><tspan fill="${q.r.col}">■</tspan> ${attr(q.r.name)} ${F(q.r.v[li]||0)}</text>`; }); }
+  // ── 전년비 꺾은선(오른쪽 축) — 최근 13칸 가운데 혼자 튄 값과 옛 기저 효과는 축 끝에서 자르고 ▲ 로 적는다 ──
+  let ry=null;
+  if(yL){ const V=Yv.filter(v=>v!=null), a=V.slice(-13).map(Math.abs).sort((x,y)=>y-x), c=a[Math.min(2,a.length-1)], top=Math.max(...V), cap=Math.max(30,a[0]<=c*2.5?a[0]*1.05:c*1.5);
+    let hi2=Math.max(10,top<=cap*1.3?top:cap), lo2=Math.max(-100,-cap,Math.min(0,...V)); const r=[5,10,20,25,50,100,200,250,500,1000,2000,5000,10000].find(x=>(hi2-lo2)/x<=4.01)||20000; hi2=Math.ceil(hi2/r-1e-9)*r; lo2=Math.floor(lo2/r+1e-9)*r;
+    ry=v=>p.t+(hi2-Math.max(lo2,Math.min(hi2,v)))/(hi2-lo2)*(H-p.t-p.b);
+    for(let t=lo2;t<=hi2+1e-9;t+=r) g+=`<text x="${W-p.r+5}" y="${(ry(t)+3.5).toFixed(1)}" font-size="10" fill="var(--muted2)">${t>0?"+":""}${t.toLocaleString("ko-KR")}%</text>`;
+    if(lo2<0) g+=`<line x1="${p.l}" x2="${W-p.r}" y1="${ry(0).toFixed(1)}" y2="${ry(0).toFixed(1)}" stroke="var(--muted)" stroke-opacity=".7" stroke-dasharray="3 3"/>`;
+    const d=trendPath(Yv,cx,ry), hal='style="paint-order:stroke;stroke:var(--panel);stroke-width:3px"';
+    g+=`<path d="${d}" fill="none" stroke="var(--panel)" stroke-width="4.5" stroke-linejoin="round" stroke-opacity=".8"/><path d="${d}" fill="none" stroke="var(--text)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const li=Yv.map((v,i)=>v==null?-1:i).filter(i=>i>=0).pop(); let pk=-1; Yv.forEach((v,i)=>{ if(v!=null&&v<=hi2&&(pk<0||v>Yv[pk])) pk=i; });
+    { let k=0; while(k<n){ if(Yv[k]==null||Yv[k]<=hi2){ k++; continue; } let j=k, b=k; while(j<n&&Yv[j]!=null&&Yv[j]>hi2){ if(Yv[j]>Yv[b]) b=j; j++; }
+        g+=`<text x="${Math.max(p.l+16,Math.min(W-p.r-16,cx(b))).toFixed(1)}" y="${p.t-6}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)" ${hal}>▲ ${cosPcs(Yv[b])}</text>`; k=j; } }
+    if(pk>=0&&pk!==li&&!Yv.some(v=>v!=null&&v>hi2)){ const y=ry(Yv[pk]); g+=`<circle cx="${cx(pk).toFixed(1)}" cy="${y.toFixed(1)}" r="3.2" fill="var(--text)" stroke="var(--panel)" stroke-width="1.5"/><text x="${cx(pk).toFixed(1)}" y="${(y<p.t+6?y+15:y-7).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--text)" ${hal}>${cosPcs(Yv[pk])}</text>`; }
+    if(li!=null){ const v=Yv[li], y=ry(v), pv=li>0&&Yv[li-1]!=null?ry(Yv[li-1]):y, up=y<=pv; g+=`<text x="${(cx(li)-5).toFixed(1)}" y="${(up?(y<p.t+12?y+15:y-7):y+15).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="700" fill="${v>=0?"var(--up)":"var(--down)"}" ${hal}>${cosPcs(v)}</text>`; } }
   g+=`</svg>`;
-  el.innerHTML=g+((o.legend||nar)?`<div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted);margin-top:2px">${o.rows.slice().reverse().map(r=>`<span${r.sel?' style="color:var(--text);font-weight:700"':""}><span style="color:${r.col}">■</span> ${attr(r.name)}</span>`).join("")}</div>`:"")
+  el.innerHTML=g+((o.legend||nar)?`<div style="display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--muted);margin-top:2px">${yL?`<span style="color:var(--text);font-weight:700"><span style="display:inline-block;width:16px;height:0;border-top:2px solid var(--text);vertical-align:3px"></span> ${o.yoyLab||"합계 YoY(오른쪽 축)"}</span>`:""}${o.rows.slice().reverse().map(r=>`<span${r.sel?' style="color:var(--text);font-weight:700"':""}><span style="color:${r.col}">■</span> ${attr(r.name)}</span>`).join("")}</div>`:"")
     +`<div style="font-size:11.5px;color:var(--muted);margin-top:2px">${o.noPct?"":`% = ${PL}`}${o.pi>=0&&!o.piNote?(split?` · * = 진행 중인 ${PW}(실선 = 지금까지 · 점선 = ${PE}까지 추정 · ≈ = 예측 합계)`:` · * = 진행 중인 ${PW}(옅게 · 예측)`):o.piNote||""}${o.note?`${o.noPct&&!(o.pi>=0)?"":" · "}${o.note}`:""}</div>`;
   const N=o.fmt?(x=>F(x)):(x=>Math.round(x).toLocaleString("ko-KR"));
   const totx=split?o.rows.reduce((t,r)=>t+ax(r,o.pi),0):0;
-  attachChartTip(el,{W,H,pad:p,n,xOf:cx,xLab:i=>o.labs[i],pts:()=>[],
+  const yS=v=>v==null?"":` <span style="color:${v>=0?"var(--up)":"var(--down)"}">${cosPcs(v)}</span>`;
+  attachChartTip(el,{W,H,pad:p,n,xOf:cx,xLab:i=>o.labs[i],pts:i=>yL&&Yv[i]!=null?[{y:ry(Yv[i]),c:"var(--text)"}]:[],
     html:i=>{ const pe=i===o.pi, C=o.chan, at=C?o.rows.reduce((t,r)=>t+(r.a?r.a[i]:0),0):0;
       const yb=o.lag&&i>=o.lag?tot[i-o.lag]:0, ya=o.lag&&i>=o.lag?o.rows.reduce((t,r)=>t+(r.name==="아마존"?(r.v[i-o.lag]||0):0),0):0;
-      return `<div class="tt-h">${o.full[i]}${pe?o.piTip||" (진행 중 · 예측)":""}</div><div class="tt-r"><span class="k"><b>합계</b></span><span class="v"><b>${pe&&!o.piTip?"≈":""}${N(tot[i])}${U}</b>${i>0&&tot[i-1]>0?` <span style="color:${tot[i]>=tot[i-1]?"var(--up)":"var(--down)"}">${tot[i]>=tot[i-1]?"+":""}${Math.round((tot[i]/tot[i-1]-1)*100)}%</span>`:""}</span></div>`
+      return `<div class="tt-h">${o.full[i]}${pe?o.piTip||" (진행 중 · 예측)":""}</div><div class="tt-r"><span class="k"><b>합계</b></span><span class="v"><b>${pe&&!o.piTip?"≈":""}${N(tot[i])}${U}</b>${!Yv&&i>0&&tot[i-1]>0?` <span style="color:${tot[i]>=tot[i-1]?"var(--up)":"var(--down)"}">${tot[i]>=tot[i-1]?"+":""}${Math.round((tot[i]/tot[i-1]-1)*100)}%</span>`:""}</span></div>`
+        +(Yv&&Yv[i]!=null?`<div class="tt-r"><span class="k">YoY${pe&&o.piYoY?` <span class="g">${o.piYoY}</span>`:""}</span><span class="v">${yS(Yv[i])}</span></div>`:"")+(Yv&&!pe&&i>0&&tot[i-1]>0?`<div class="tt-r"><span class="k">MoM</span><span class="v">${yS((tot[i]/tot[i-1]-1)*100)}</span></div>`:"")
         +(yb>0?(()=>{ const an=o.rows.find(r=>r.name==="아마존"), ac=an?(an.v[i]||0):0, tb_=o.rows.find(r=>r.name==="틱톡샵"), had=!tb_||(tb_.v[i-o.lag]||0)>0||!(tb_.v[i]||0);
           const g=had?tot[i]/yb-1:(ya>0?ac/ya-1:null); return g==null?"":`<div class="tt-r"><span class="k">YoY${had?"":" (아마존끼리)"}</span><span class="v" style="color:${g>=0?"var(--up)":"var(--down)"}">${g>=0?"+":""}${Math.round(g*100)}%</span></div>`; })():"")
         +(pe&&split?`<div class="tt-r"><span class="k">└ 지금까지(실선)</span><span class="v">${N(totx)}${U}</span></div><div class="tt-r"><span class="k">└ ${PE}까지 추정(점선)</span><span class="v">${N(tot[i]-totx)}${U}</span></div>`:"")
         +(C?(()=>{ const ta=Object.keys(C.A).reduce((t,k)=>t+C.A[k][i],0), tt=Object.keys(C.T).reduce((t,k)=>t+C.T[k][i],0); return `<div class="tt-r"><span class="k">└ 아마존 · 틱톡샵</span><span class="v">${N(ta)} · ${N(tt)}${U} (틱톡 ${Math.round(tt/(ta+tt||1)*100)}%)</span></div>`; })():"")
-        +o.rows.slice().reverse().map(r=>`<div class="tt-r"><span class="k"><span style="color:${r.col}">■</span> ${attr(r.name)}</span><span class="v">${N(r.v[i]||0)}${U}${r.a&&r.t?` <span class="g">(아 ${F(r.a[i])} · 틱 ${F(r.t[i])})</span>`:""}</span></div>`).join(""); }});
+        +o.rows.slice().reverse().map(r=>`<div class="tt-r"><span class="k"><span style="color:${r.col}">■</span> ${attr(r.name)}</span><span class="v">${N(r.v[i]||0)}${U}${r.a&&r.t?` <span class="g">(아 ${F(r.a[i])} · 틱 ${F(r.t[i])})</span>`:""}${r.yoy?yS(r.yoy[i]):""}</span></div>`).join(""); }});
 }
+const cosPcs=v=>v>=999.5?Math.round(v/100+1).toLocaleString("ko-KR")+"배":(v>=0?"+":"")+Math.round(v)+"%";   // 전년비 글씨 — 10배가 넘으면 배수로
 function cosStack(el, o){
   if(!el) return;
   const W=Math.max(320,Math.min(980,el.clientWidth||760)), nar=W<560, H=250, p={l:36,r:nar?8:118,t:10,b:28};

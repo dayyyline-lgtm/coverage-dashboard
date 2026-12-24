@@ -448,6 +448,8 @@ CATX = re.compile(r"의류|티셔츠|후드|스웨|신발|장난감|완구|주�
 KW7 = [("eye", "patch"), ("hydrogel", "mask"), ("collagen", "mask"), ("eye", "mask"), ("gel", "mask")]
 # ↑ 미국의 지난 구간(2026-12-23 에 한꺼번에 받은 셋)은 이 검색어로만 받았고 첫 구간만 17개였다 → 구간끼리는 제목이 이 조건에 드는 상품끼리만 견준다. 다른 나라는 세 구간을 같은 검색어로 받아서 이 조건을 안 건다
 TMIN = {"us": 150}       # 구간끼리 견줄 때 두 구간 모두 이만큼 팔린 상품만(지난 구간은 꼬리를 덜 받았다) · 다른 나라는 60
+TMON = {"us": 300, "gb": 150}   # 월별 추이를 만드는 나라(2026-12-24 · 사용자 "틱톡도 따로 붙여서 보여줘" — 미국·영국이 틱톡샵 판매액의 8할) · 30일 구간마다 이만큼 팔린 상품만 센다(구간마다 문턱이 같아야 달끼리 견줄 수 있다 · 겔마스크 판매량의 95~98%가 남는다)
+TWK = 84                 # 주별 막대는 최근 12주까지만(지난 1년을 받은 나라도)
 
 
 def tt_key(shop, title, names, amz):
@@ -489,12 +491,22 @@ def tt_block(c, KB, L, F, S, AZ=()):
     a0 = end
     while D1(a0, -1) in cov:
         a0 = D1(a0, -1)
+    mon, d = [], a0                       # 하루도 안 빠지고 덮인 달력 달 — 월별 추이의 칸
+    while c in TMON:
+        m1 = dt.date(int(d[:4]), int(d[5:7]), 1)
+        m2 = (m1 + dt.timedelta(32)).replace(day=1)
+        if str(m2 - dt.timedelta(1)) > end:
+            break
+        if str(m1) >= a0:
+            mon.append(str(m1)[:7])
+        d = str(m2)
+    a0 = max(a0, D1(end, 1 - TWK))
     W = [cur, prev, ly]
     nd = (dt.date.fromisoformat(end) - dt.date.fromisoformat(a0)).days + 1
     step = 7 if nd >= 28 else 1
     nb = nd // step
     st = D1(end, -(nb * step) + 1)
-    items, ex, cut, gv, pk = [], collections.defaultdict(lambda: [0, 0]), 0, 0, []
+    items, ex, cut, gv, pk, mrow = [], collections.defaultdict(lambda: [0, 0]), 0, 0, [], {}
     fx = lambda d: F.get(d[:7], F[max(F)]).get(cur_) or F[max(F)][cur_]
     up = lambda x: (lambda u, g: g / u if u else 0)(sum(v[0] for v in x["d"].values()), sum(v[1] for v in x["d"].values()))
     med = sorted(v for v in map(up, o["it"].values()) if v > 0)
@@ -526,6 +538,16 @@ def tt_block(c, KB, L, F, S, AZ=()):
                     k = (dt.date.fromisoformat(d) - dt.date.fromisoformat(st)).days // step
                     u[k] += v[0]
                     g[k] += v[1] * fx(d)
+        if mon and cmp_:                  # 달마다 — 구간 판매량이 문턱을 넘은 구간의 날만
+            ok = [w for w in o["win"] if q(w)[0] >= TMON[c]]
+            z = [[0, 0] for _ in range(len(mon) + 2)]          # 달들 · 오늘까지 30일 · 작년 같은 30일
+            for d, v in x["d"].items():
+                if any(w[0] <= d <= w[1] for w in ok):
+                    for j in ([mon.index(d[:7])] if d[:7] in mon else []) + ([len(mon)] if cur[0] <= d <= end else []) + ([len(mon) + 1] if ly and ly[0] <= d <= ly[1] else []):
+                        z[j][0] += v[0]
+                        z[j][1] += v[1] * fx(d)
+            if any(a for a, _ in z):
+                mrow[i] = z
         k = tt_key(x["s"], x["t"], names, amz)
         bn, kr, co = bname(k, ab.get(k, ""), KB) if k else (x["s"].strip()[:28], 0, "")
         gv += w3[0][1]
@@ -538,9 +560,19 @@ def tt_block(c, KB, L, F, S, AZ=()):
     R = patch_pack.fill(pk + AZ)              # 아마존 같은 제품 줄의 장수·값을 같이 넣어 제목에 장수가 없는 상품을 메운다
     for r in items:
         r += [int(R[r[0]][0]) if R[r[0]][0] == int(R[r[0]][0]) else R[r[0]][0], R[r[0]][1]]
+    G = {}                                 # 월별은 (종류 · 제품 줄 · 브랜드 · 장수)로 묶어 싣는다
+    for r in items:
+        if r[0] in mrow:
+            q = G.setdefault((r[1], r[15], r[2], r[3], r[16]), [[0, 0] for _ in mrow[r[0]]])
+            for j, (a, b) in enumerate(mrow[r[0]]):
+                q[j][0] += a
+                q[j][1] += b
+    S1 = lambda V, z: ",".join(str(round(v[z] / (1e4 if z else 1))) if round(v[z] / (1e4 if z else 1)) else "" for v in V)
+    mo = {"m": mon, "tm": TMON[c], "it": [[*k, S1(v, 0), S1(v, 1)] for k, v in sorted(G.items(), key=lambda e: -sum(a[1] for a in e[1]))]} if mon else None
+    items = [r for r in items if any(r[10]) or r[12].strip(",")]      # 석 달 안에 안 팔린 상품은 월별에만 남긴다
     items.sort(key=lambda r: -r[10][0])
-    print(f"틱톡샵 {TTC[c][0]:<6} 상품 {len(items):>4} / {len(o['it'])} · 30일 {sum(r[10][0] for r in items):>9,}개 · {gv / 1e8:.1f}억원 · 작년 {sum(r[10][2] for r in items):,} · 단가 튐 {cut * fx(end) / 1e8:.2f}억원 고침 · 뺌 {sum(v[1] for v in ex.values()):,}")
-    return {"n": TTC[c][0], "cur": cur_, "end": end, "win": W, "step": step, "bk": [D1(st, i * step) for i in range(nb)], "tmin": tm, "cnt": len(items), "it": items, "ex": sorted(([k, v[0], v[1]] for k, v in ex.items()), key=lambda r: -r[2]), "cut": round(cut * fx(end) / 1e4)}
+    print(f"틱톡샵 {TTC[c][0]:<6} 상품 {len(items):>4} / {len(o['it'])} · 30일 {sum(r[10][0] for r in items):>9,}개 · {gv / 1e8:.1f}억원 · 작년 {sum(r[10][2] for r in items):,} · 단가 튐 {cut * fx(end) / 1e8:.2f}억원 고침 · 뺌 {sum(v[1] for v in ex.values()):,}" + (f" · 월별 {mon[0]}~{mon[-1]} {len(mo['it'])}줄" if mo else ""))
+    return {"n": TTC[c][0], "cur": cur_, "end": end, "win": W, "step": step, "bk": [D1(st, i * step) for i in range(nb)], "tmin": tm, "cnt": len(items), "it": items, "ex": sorted(([k, v[0], v[1]] for k, v in ex.items()), key=lambda r: -r[2]), "cut": round(cut * fx(end) / 1e4), **({"mo": mo} if mo else {})}
 
 
 # ── 묶기 ─────────────────────────────────────────────────────────────
