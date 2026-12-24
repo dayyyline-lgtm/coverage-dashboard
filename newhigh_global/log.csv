@@ -59,3 +59,16 @@ date,slot,market,ticker,name,cat,industry,close,chg,high,perf1m,mcap_eok,ath
 2026-12-24,asia,china,SZSE:002687,"Zhejiang Giuseppe Garment Co., Ltd. Class A",의류·신발,Apparel/Footwear,7.43,3.63,7.59,25.9,6986,0
 2026-12-24,asia,china,SSE:603307,"Yangzhou Jinquan Travelling Goods Co., Ltd Class A",주택·가구,Home Furnishings,36,4.56,36.88,50,6146,0
 2026-12-24,asia,hongkong,HKEX:2199,Regina Miracle International (Holdings) Limited,의류·신발,Apparel/Footwear,2.99,4.36,2.99,26.7,6130,0
+2026-12-24,west,america,NYSE:DIS,Walt Disney Company (The),미디어·엔터·게임,Movies/Entertainment,136.27,0.99,136.635,13.8,3072480,0
+2026-12-24,west,america,NYSE:LYV,"Live Nation Entertainment, Inc.",미디어·엔터·게임,Movies/Entertainment,197.5,0.82,198.03,9.4,615323,1
+2026-12-24,west,america,NYSE:TKO,"TKO Group Holdings, Inc.",미디어·엔터·게임,Movies/Entertainment,227.05,1.42,227.64,23.3,562844,1
+2026-12-24,west,uk,LSE:IMB,Imperial Brands PLC,음식료·담배,Tobacco,3835,4.87,3875,36.6,464667,0
+2026-12-24,west,america,NASDAQ:LLYVA,"Liberty Live Holdings, Inc. - Series A Liberty Live Group",미디어·엔터·게임,Movies/Entertainment,114.25,1.56,114.25,9.3,140202,1
+2026-12-24,west,america,NYSE:MSGK,MSG Knickerbockers Corp.,미디어·엔터·게임,Movies/Entertainment,338.85,0.68,340.94,8.8,108211,1
+2026-12-24,west,america,NYSE:ANF,Abercrombie & Fitch Company,의류·신발,Apparel/Footwear Retail,186.39,-1.08,194,17.3,104796,0
+2026-12-24,west,america,NYSE:CPA,"Copa Holdings, S.A.",항공,Airlines,160.29,0.48,161.945,10.9,86803,0
+2026-12-24,west,america,NASDAQ:BATRA,"Atlanta Braves Holdings, Inc. - Series A",미디어·엔터·게임,Movies/Entertainment,63.7,0.16,64,11.0,50706,1
+2026-12-24,west,america,NYSE:AMC,"AMC Entertainment Holdings, Inc.",미디어·엔터·게임,Movies/Entertainment,3.91,3.71,3.97,38.7,44859,0
+2026-12-24,west,belgium,EURONEXT:KIN,Kinepolis Group NV,미디어·엔터·게임,Movies/Entertainment,53.1,0.76,53.4,7.1,20143,0
+2026-12-24,west,canada,TSX:RAY,"Stingray Group, Inc.",미디어·엔터·게임,Cable/Satellite TV,19.29,-0.1,19.59,14.5,12029,1
+2026-12-24,west,america,NYSE:BNED,"Barnes & Noble Education, Inc",유통,Specialty Stores,16.68,-1.88,17.2999,35.8,7878,0
