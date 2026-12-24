@@ -66,7 +66,10 @@
             if (r.last < P.MIN || pg * 10 >= tot || pg >= P.MAXP || P.stop) break;
             await pace();
             const cur = $('[class*=ProductTableFooter_pageButton][aria-current="page"]'), nx = cur && $$('[class*=ProductTableFooter_pageButton]').find(e => e.textContent.trim() === String(pg + 1)) ;
-            if (!nx) throw Error('no-next @' + key + ' p' + pg); nx.click(); pg++; c = await resp(kw, a, b, pg); if (!c) throw Error('no-resp @' + key + ' p' + pg); }
+            if (!nx) throw Error('no-next @' + key + ' p' + pg); nx.click(); pg++; c = await resp(kw, a, b, pg);
+            // 서버가 15초 안에 답을 못 주면 화면이 요청을 끊는다. 그 사이 서버엔 답이 만들어져 있어 앞 쪽을 눌렀다가 다시 누르면 바로 온다(2026-12-24)
+            for (let q = 0; !c && q < 3 && !P.stop; q++) { P.nrt = (P.nrt || 0) + 1; await sl(12000); const bt = n => $$('[class*=ProductTableFooter_pageButton]').find(e => e.textContent.trim() === String(n)), pb = bt(pg - 1); if (!pb) break; pb.click(); await resp(kw, a, b, pg - 1); await sl(4000); const nb = bt(pg); if (!nb) break; nb.click(); c = await resp(kw, a, b, pg); }
+            if (!c) throw Error('no-resp @' + key + ' p' + pg); }
           P.done[key] = {pg, tot, last: r.last}; P.log.push(key + ' ' + pg + '쪽/' + tot + '개 끝 ' + r.last); save(); } } }
     })().then(() => { P.nre = 0; P.state = 'done'; }).catch(async e => { P.err = String(e && e.message || e); save();
       // 화면이 응답을 놓친 것(no-resp · no-next)만 1분 쉬고 그 칸부터 다시(8번까지) — 확인 창·한도(code …)면 그대로 멈춘다
