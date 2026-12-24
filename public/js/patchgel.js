@@ -32,7 +32,8 @@ function cpgRule(d,ln,am){
 }
 function cpgLoad(){
   if(cpgD||cpgLoad.p) return cpgLoad.p;
-  cpgLoad.p=fetch("data/patchgel.json?h="+Math.floor(Date.now()/36e5)).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }).then(d=>{
+  const hh="?h="+Math.floor(Date.now()/36e5);
+  cpgLoad.p=Promise.all([fetch("data/patchgel.json"+hh).then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }),fetch("data/gelexport.json"+hh).then(r=>r.ok?r.json():null).catch(()=>null)]).then(([d,x])=>{ d.x=x;
     const M=d.months, n=M.length, Q3=[n-1,n-2,n-13];
     const at=(px,j)=>{ const age=j===n-1?0:(n-1-j)*30.4+8, i=j===n-1||age<=45?0:age<=105?1:age<=195?2:3; if(px[i]>0) return px[i]; for(const k of [0,1,2,3]) if(px[k]>0) return px[k]; return 0; };
     d.S=d.skus.map(s=>{ const b=d.brands[s[1]], R=cpgRule(d,s[3],s[5]);
@@ -77,6 +78,81 @@ function cpgQB(el,o){
     if((n-1-i)%ev===0) g+=`<text x="${cx(i)}" y="${H-p.b+14}" text-anchor="middle" font-size="10.5" fill="var(--muted2)">${lab(o.q[i])}</text>`; });
   el.innerHTML=g+`</svg><div style="font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.55">${o.note||""}</div>`;
   attachChartTip(el,{W,H,pad:p,n,xOf:cx,xLab:i=>lab(o.q[i]),html:i=>`<div class="tt-h">${lab(o.q[i])}</div><div class="tt-r"><span class="k">${o.s?"회사 신고 생산량":"신고 매출"}</span><span class="v">${o.fmt(o.y[i])}${o.unit||""}</span></div>${o.s?`<div class="tt-r"><span class="k">상품으로 센 양(아마존)</span><span class="v">${o.fmt(o.s[i])}${o.unit||""} (${(o.s[i]/o.y[i]*100).toFixed(1)}%)</span></div>`:""}${yo[i]!=null?`<div class="tt-r"><span class="k">신고 YoY</span><span class="v">${yo[i]>=0?"+":""}${Math.round(yo[i]*100)}%</span></div>`:""}`});
+}
+
+/* ── 판매와 수출을 나란히 (2026-12-24 · 사용자 "겔마스크류랑 같이 수출입 데이터도 병렬적으로") ──
+   자료 = data/gelexport.json(kbeauty/gelx.py · K-stat 확정치 월별 2023-01~ · 시군구×6단위×나라, 전국×10단위×나라). 그 뒤 달은 TRADE(확정)·TRADE_PRELIM(완월 잠정 · 빗금)을 이어 붙인다.
+   지역 = 수출 신고서에 적힌 곳 — 브랜드 이름으로 나가면 브랜드 본사 구, 공장이 직접 내보내면 공장 시. 330790 = 마스크팩 + 그 밖의 3307.90(적신 패드 등) · 시군구는 10단위가 없어 더 못 가른다.
+   아이패치·얼굴을 수출에서 가를 수 없어 위 칸(판매)도 늘 둘을 합친다 → 단위는 판매액만. */
+const CPX_A8=["US","GB","CA","DE","FR","IT","ES","JP"], CPX_CC={us:"US",uk:"GB",ca:"CA",de:"DE",fr:"FR",it:"IT",es:"ES",jp:"JP"};
+const CPX=[
+  {k:"mq", nm:"메디큐브", br:"메디큐브", id:"138|330790", rn:"서울 송파구", hs:"330790", tr:"마스크팩 전체(송파)", rel:["코스맥스","코스맥스비티아이"], q:["rev","코스맥스비티아이","코스맥스비티아이 하이드로겔 매출"], who:"메디큐브(에이피알 본사) — 겔마스크는 대부분 코스맥스", mix:"적신 패드 등 마스크팩 아닌 3307.90 · 다른 송파 본사 브랜드"},
+  {k:"bd", nm:"바이오던스", br:"바이오던스", id:"135|330790", rn:"서울 강남구", hs:"330790", tr:"마스크팩 전체(강남)", rel:["제닉","엔코스","아이큐어"], q:["filed","제닉","제닉 하이드로겔마스크 생산량","face"], who:"바이오던스(뷰티셀렉션 본사) — 제닉·엔코스·아이큐어", mix:"강남에 본사를 둔 다른 브랜드의 마스크팩·패드"},
+  {k:"kr", nm:"한국 브랜드 전체", kr:1, id:"0|3307904000", rn:"전국", hs:"3307904000 마스크팩", tr:"마스크팩", rel:[], who:"한국에서 나간 마스크팩 전부", mix:"천 시트마스크가 섞이고, 다른 코드로 신고한 겔마스크는 빠진다"},
+  {k:"jc", nm:"진코스텍", mk:["진코스텍"], id:"429|330790", rn:"경기 시흥시", hs:"330790", tr:"마스크팩 전체(시흥)", rel:["진코스텍"], q:["filed","진코스텍","진코스텍 하이드로겔패치 생산량","eye"], who:"진코스텍 본사 공장의 직수출", mix:"시흥의 다른 화장품 공장 · 국내 브랜드에 넘긴 물량은 안 잡힌다"},
+  {k:"gn", nm:"제닉", mk:["제닉"], id:"320|330499", rn:"충남 논산시", hs:"330499", tr:"기타화장품(논산)", rel:["제닉"], q:["filed","제닉","제닉 하이드로겔마스크 생산량","face"], who:"제닉 공장의 직수출(겔은 3304.99 로도 신고된다)", mix:"바이오던스 몫은 강남으로 잡혀 여기 없다 · 겔 아닌 화장품"},
+  {k:"im", nm:"이미인·엔코스", mk:["이미인","엔코스"], id:"447|330790", rn:"경기 오산시", hs:"330790", tr:"마스크팩 전체(오산)", rel:["이미인","엔코스"], who:"이미인·엔코스 공장의 직수출", mix:"둘을 못 가른다 · 천 시트마스크도 같은 코드"}];
+const cpxCorr=(a,b)=>{ const n=a.length; if(n<5) return null; const ma=a.reduce((x,y)=>x+y,0)/n, mb=b.reduce((x,y)=>x+y,0)/n; let s=0,p=0,q=0; for(let i=0;i<n;i++){ const x=a[i]-ma,y=b[i]-mb; s+=x*y; p+=x*x; q+=y*y; } return p&&q?s/Math.sqrt(p*q):null; };
+/* 줄 하나 → 달마다 {e 달러, w 톤, est 잠정} */
+function cpxGet(X,id,c){
+  const o={}, r=X.s[id+"|"+(c||"T")]; if(r) X.months.forEach((m,i)=>{ if(r[0][i]!=null) o[m]={e:r[0][i]*1e3,w:(r[1][i]||0)/10}; });
+  const P=CPX.find(p=>p.id===id), lab=P?P.tr:id==="0|330790"?"마스크팩 전체":id==="612|330790"?"마스크팩 전체(해운대)":""; if(!lab) return o;
+  if(typeof TRADE!=="undefined"&&TRADE.items){ const it=TRADE.items.find(x=>x.label===lab), b=it&&it.byCountry.find(x=>x.code===(c||"")); if(b) TRADE.months.forEach((m,i)=>{ const k=m.slice(0,4)+"-"+m.slice(4); if(b.exp[i]&&!o[k]) o[k]={e:b.exp[i]}; }); }
+  if(typeof TRADE_PRELIM!=="undefined"&&TRADE_PRELIM[lab]) Object.entries(TRADE_PRELIM[lab]).forEach(([m,v])=>{ const k=m.slice(0,4)+"-"+m.slice(4); if(v&&!v._d&&v[c||""]!=null&&!o[k]) o[k]={e:v[c||""]*1e6,est:1}; });
+  return o;
+}
+/* 위 = 판매 막대 · 아래 = 수출 막대, 달 축 하나 */
+function cpxDraw(host,q,U){
+  if(!host) return; const W=Math.max(280,Math.min(760,host.clientWidth||420)), n=q.M.length, h1=78, h2=78, p={l:6,r:6,t:20,g:24,b:19}, H=p.t+h1+p.g+h2+p.b, gw=(W-p.l-p.r)/n, cx=j=>p.l+j*gw+gw/2, b1=p.t+h1, b2=b1+p.g+h2;
+  const hi1=Math.max(...q.s)||1, E=q.x.map(v=>v?v.e:0), hi2=Math.max(...E)||1, y1=v=>b1-v/hi1*h1, y2=v=>b2-v/hi2*h2, xc="color-mix(in srgb, var(--text) 62%, var(--panel))", xl="color-mix(in srgb, var(--text) 24%, var(--panel))"; let g="";
+  q.M.forEach((m,j)=>{ if(m.slice(5)==="01"){ const x=p.l+j*gw; g+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${p.t-6}" y2="${b2}" stroke="var(--line-soft)"/><text x="${(x+3).toFixed(1)}" y="${H-5}" font-size="10" fill="var(--muted2)">${m.slice(0,4)}</text>`; } });
+  const R=(j,y,b,f,ex)=>`<rect x="${(cx(j)-gw/2+0.8).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1,gw-1.6).toFixed(1)}" height="${Math.max(0,b-y).toFixed(1)}" rx="1.2" fill="${f}"${ex||""}/>`;
+  q.s.forEach((v,j)=>{ if(v>0) g+=R(j,y1(v),b1,"var(--accent)",j===n-1?' fill-opacity="0.45"':""); });
+  q.x.forEach((v,j)=>{ if(!v) return; g+=R(j,y2(v.e),b2,xl,v.est?` stroke="${xc}" stroke-width="1" stroke-dasharray="3 2"`:""); if(q.a[j]!=null) g+=R(j,y2(q.a[j]),b2,xc); });
+  const pk=(A,y,f)=>{ const k=A.indexOf(Math.max(...A)); if(!(A[k]>0)) return; const x=cx(k); g+=`<text x="${x.toFixed(1)}" y="${(y(A[k])-4).toFixed(1)}" font-size="10.5" font-weight="700" fill="var(--muted)" text-anchor="${x>W-44?"end":x<44?"start":"middle"}">${f(A[k])}</text>`; };
+  pk(q.s,y1,U); pk(E,y2,U);
+  g+=[b1,b2].map(b=>`<line x1="${p.l}" x2="${W-p.r}" y1="${b}" y2="${b}" stroke="var(--line)"/>`).join("")+`<text x="${p.l}" y="10" font-size="10.5" fill="var(--muted)">${attr(q.t1)}</text><text x="${p.l}" y="${b1+12}" font-size="10.5" fill="var(--muted)">${attr(q.t2)}</text>`;
+  host.innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block">${g}</svg>`;
+  attachChartTip(host,{W,H,pad:{l:p.l,r:p.r,t:p.t,b:p.b},n,xOf:cx,xLab:j=>`${q.M[j].slice(2,4)}.${q.M[j].slice(5)}`, html:j=>{ const v=q.x[j], b=q.x0(j-12), row=(k,t)=>`<div class="tt-r"><span class="k">${k}</span><span class="v">${t}</span></div>`;
+    return `<div class="tt-h">${attr(q.nm)} · ${q.M[j].slice(0,4)}년 ${+q.M[j].slice(5)}월</div>`+row(j===n-1?"판매액(오늘까지 30일)":"판매액",`${U(q.s[j])}${q.s0(j-12)!=null?" "+cpgPc(q.s[j],q.s0(j-12)):""}`)+(v?row(`수출${v.est?"(잠정)":""}`,`${U(v.e)}${b?" "+cpgPc(v.e,b.e):""}`)+(q.a[j]!=null&&!q.one?row("└ 아마존 8개국행",U(q.a[j])):"")+(v.w?row("수출 중량",`${Math.round(v.w).toLocaleString("ko-KR")}t · kg당 $${(v.u/v.w/1e3).toFixed(1)}`):""):row("수출","확정치 전")); }});
+}
+/* 카드 안 한 칸 전부 — D = patchgel 자료, sel = 고른 만드는 곳 이름(없으면 전부) */
+function cpxHtml(D,sel,nar){
+  const X=D.x; if(!X) return `<p class="note">수출 자료(data/gelexport.json)를 못 받았습니다.</p>`;
+  const P=CPX.filter(p=>!sel||p.rel.includes(sel)); if(!P.length) return "";
+  return `<div class="cpx-gr">${P.map(p=>`<div class="chart-box" style="margin:0"><div class="asd-h">${attr(p.nm)} <span class="sub">${p.rn} 수출 ${p.hs}</span></div><div data-cpxn="${p.k}" style="font-size:12.5px;line-height:1.6;margin:2px 0 4px"></div><div data-cpx="${p.k}"></div><p class="note" data-cpxc="${p.k}" style="margin:4px 0 0;line-height:1.55"></p></div>`).join("")}</div>${sel?"":'<div id="cpxT" style="margin-top:12px"></div>'}`;
+}
+function cpxRender(D,box,sel,uu,rg,nar){
+  const X=D.x; if(!X) return; const M=D.months, n=M.length, L=n-1, usd=D.fx.USD, kw=uu==="krw", U=v=>kw?cosEok(v):cosUsd(v), at=M.slice(nar?n-24:0), of=n-at.length, fxm=m=>{ const i=M.indexOf(m); return i<0?usd[0]:usd[i]; }, cv=(v,m)=>kw?v*fxm(m)/1e8:v;
+  const cs=rg==="all"?CPX_A8:rg==="eu"?["GB","DE","FR","IT","ES"]:[CPX_CC[rg]], one=rg!=="all", ci=new Set(D.c.map((c,i)=>cs.includes(CPX_CC[c[0]])?i:-1)), mkN=D.mk.map(m=>m[0]);
+  const sales=p=>{ const y=new Array(n).fill(0); D.S.forEach(s=>{ if(p.br&&s.bn!==p.br||p.kr&&!s.kr) return; s.c.forEach(x=>{ if(!ci.has(x.ci)) return; for(let j=0;j<n;j++){ if(!x.v[j]) continue; const w=p.mk?x.sh[j].p.reduce((t,[i,z])=>t+(p.mk.includes(mkN[i])?z:0),0):1; y[j]+=x.v[j]*w*1e8/usd[j]; } }); }); return y; };
+  const last=X.months[X.months.length-1], ago=(m,k)=>{ const t=+m.slice(0,4)*12+ +m.slice(5)-1-k; return `${Math.floor(t/12)}-${String(t%12+1).padStart(2,"0")}`; }, sumE=(o,m,a,k,f)=>{ let t=0; for(let i=a;i<a+k;i++){ const v=o[ago(m,i)]; if(!v) return null; t+=v[f||"e"]||0; } return t; }, mt=m=>`${+m.slice(5)}월`;
+  CPX.filter(p=>!sel||p.rel.includes(sel)).forEach(p=>{ const h=box.querySelector(`[data-cpx="${p.k}"]`); if(!h) return; try{
+    const s=sales(p), T=cpxGet(X,p.id,""), C=cs.map(c=>cpxGet(X,p.id,c)), hasC=!!X.s[p.id+"|US"], A={}; if(hasC) Object.keys(C[0]).forEach(m=>{ if(C.every(o=>o[m])) A[m]={e:C.reduce((t,o)=>t+o[m].e,0),w:C.reduce((t,o)=>t+(o[m].w||0),0),est:C[0][m].est}; });
+    const O=one&&hasC?A:T, x=m=>O[m]?{e:cv(O[m].e,m),u:O[m].e,w:O[m].w,est:O[m].est}:null, sv=j=>j>=0?cv(s[j],M[j]):null;
+    const Q={nm:p.nm,M:at,s:at.map((m,j)=>sv(j+of)),s0:j=>sv(j+of),x:at.map(x),x0:j=>x(ago(at[0],-j)),a:at.map(m=>one&&hasC?(O[m]?cv(O[m].e,m):null):A[m]?cv(A[m].e,m):null),one:one||!hasC,t1:`아마존 판매액${one&&!hasC?"(고른 나라)":""}`,t2:`수출${one&&hasC?"(고른 나라)":hasC?" · 진한 칸 = 아마존 8개국행":" · 모든 나라"}`};
+    cpxDraw(h,Q,U);
+    const eM=Object.keys(O).filter(m=>!O[m].est).sort(), e1=eM[eM.length-1], pk=eM.reduce((a,m)=>O[m].e>O[a].e?m:a,eM[0]), j1=M.indexOf(e1), pc=(a,b)=>cpgPc(a||0,b||0);
+    box.querySelector(`[data-cpxn="${p.k}"]`).innerHTML=`${mt(e1)} 수출 <b>${U(cv(O[e1].e,e1))}</b> ${pc(O[e1].e,(O[ago(e1,12)]||{}).e)}${pk!==e1?` <span class="g">고점 ${pk.slice(2).replace("-",".")} 대비 ${Math.round((O[e1].e/O[pk].e-1)*100)}%</span>`:' <span class="g">역대 최고</span>'}<br>${mt(e1)} 판매 <b>${U(sv(j1))}</b> ${pc(s[j1],s[j1-12])}`;
+    // 같이 움직이나 — 달(같은 나라 범위 · 수출이 0~3달 먼저) · 분기(회사 신고 숫자)
+    const Z=hasC?A:T; let bst=null; for(let l=0;l<4;l++){ const a=[],b=[]; for(let j=0;j<L;j++){ const v=Z[ago(M[j],l)]; if(v&&!v.est){ a.push(s[j]); b.push(v.e); } } const r=cpxCorr(a,b); if(r!=null&&(!bst||r>bst.r+0.005)) bst={r,l,n:a.length,d:cpxCorr(a.slice(1).map((v,i)=>v-a[i]),b.slice(1).map((v,i)=>v-b[i]))}; }
+    let t=bst&&!p.mk?(bst.r>=0.7?`판매가 수출을 ${bst.l?`<b>${bst.l}달 뒤</b>에 따라갈 때 가장 잘 맞는다`:"같은 달에 따라간다"}(상관 ${bst.r.toFixed(2)} · ${bst.n}개월)${bst.d<0.3?" — 큰 흐름만 맞고 달마다 오르내리는 것까지 맞지는 않는다":""}.`:`달끼리는 잘 안 맞는다(가장 나은 게 ${bst.l}달 차이 · 상관 ${bst.r.toFixed(2)}).`):"";
+    if(p.q){ const src=p.q[0]==="rev"?D.rev.find(r=>mkN[r[0]]===p.q[1]):D.filed.find(f=>mkN[f[0]]===p.q[1]&&D.types[f[1]][0]===p.q[3]), rw=src?(p.q[0]==="rev"?src[1]:src[3]):[], qe=q=>{ const m=`${q.slice(0,4)}-${String((+q[5])*3).padStart(2,"0")}`; return sumE(T,m,0,3); }, a=[],b=[],ya=[],yb=[], mp=Object.fromEntries(rw.map(r=>[r[0],r[1]])); rw.forEach(r=>{ const e=qe(r[0]); if(e==null) return; a.push(r[1]); b.push(e); const pq=`${+r[0].slice(0,4)-1}${r[0].slice(4)}`, pe=mp[pq]?qe(pq):null; if(pe) { ya.push(r[1]/mp[pq]-1); yb.push(e/pe-1); } }); const r=cpxCorr(a,b), ry=cpxCorr(ya,yb); if(r!=null) t+=` 분기로 ${p.q[2]}${cpgJo(p.q[2],"과","와")} 상관 ${r.toFixed(2)}(${a.length}분기)${ry!=null&&ya.length>=6?` · 전년비끼리 ${ry.toFixed(2)}`:""}${a.length<10?" — 둘 다 늘던 때뿐이라 높게 나온다":""}.`; }
+    box.querySelector(`[data-cpxc="${p.k}"]`).innerHTML=`${t} <span class="g">섞인 것: ${attr(p.mix)}.</span>`;
+  }catch(e){ console.error("겔마스크류 수출 "+p.k,e); } });
+  // ── 표 ──
+  const tb=document.getElementById("cpxT"); if(!tb||sel) return;
+  const bU=v=>v>=1e9?"$"+(v/1e9).toFixed(2)+"B":cosUsd(v), nat=(id,nm,who,mix)=>({id,rn:nm,hs:"",who,mix}), RW=[CPX[0],CPX[1],nat("612|330790","부산 해운대구","누구 물량인지 못 찾았다 — 2025-12 에 갑자기 생겼다(중국·미국행)","—"),CPX[5],CPX[3],CPX[4],nat("0|330790","전국","마스크팩 + 그 밖의 3307.90","—"),CPX[2]];
+  const tr=RW.map(p=>{ const T=cpxGet(X,p.id,""), e1=Object.keys(T).filter(m=>!T[m].est).sort().pop(), S=(a,k,f)=>sumE(T,e1,a,k,f), d=(a,b)=>`<td>${a==null?"—":bU(a)}</td><td>${a==null||b==null?"—":cpgPc(a,b)}</td>`, w=S(0,12,"w"), w0=S(12,12,"w"), up=S(0,3)/(S(0,3,"w")||1)/1e3;
+    return `<tr><td class="l"><b>${attr(p.rn)}</b> <span class="g">${attr(p.id.split("|")[1])}</span></td>${d(S(0,1),S(12,1))}${d(S(0,3),S(12,3))}${d(S(0,12),S(12,12))}<td>${w?Math.round(w).toLocaleString("ko-KR")+"t":"—"}</td><td>${w&&w0?cpgPc(w,w0):"—"}</td><td>${S(0,3,"w")?"$"+up.toFixed(1):"—"}</td><td class="l cpw">${attr(p.who)}</td></tr>`; }).join("");
+  const imp=id=>{ const r=X.s[id+"|T"], k=X.months.length; if(!r||!r[2]) return ""; const q=(a)=>r[2].slice(k-a-12,k-a).reduce((x,y)=>x+y,0)*1e3; return `${bU(q(0))} ${cpgPc(q(0),q(12))}`; };
+  const pr=X.pre, pv=(k,l)=>{ const v=pr&&pr.v[k]; return v&&v[0]?`${l} <b>${bU(v[0]*1e3)}</b> ${cpgPc(v[0],v[1])}`:""; };
+  const cc=CPX_A8.map(c=>{ const i=D.c.findIndex(x=>CPX_CC[x[0]]===c), y=new Array(n).fill(0); D.S.forEach(s=>{ if(s.kr) s.c.forEach(x=>{ if(x.ci===i) for(let j=0;j<n;j++) y[j]+=x.v[j]*1e8/usd[j]; }); }); const T=cpxGet(X,"0|3307904000",c), e1=Object.keys(T).filter(m=>!T[m].est).sort().pop(), j=M.indexOf(e1), a=(k)=>{ let t=0; for(let i2=j-k-11;i2<=j-k;i2++) t+=y[i2]||0; return t; }; return {n:D.c[i][1],a:a(0),b:a(12),e:sumE(T,e1,0,12),f:sumE(T,e1,12,12)}; }).sort((a,b)=>b.a-a.a);
+  const fk=bU;
+  tb.innerHTML=`${pr?`<p style="margin:0 0 8px;font-size:12.5px;line-height:1.6">${mt(pr.ym)} 1~${pr.d}일 잠정(전국 · 작년 같은 기간과 비교): ${[pv("0|330790|T","330790"),pv("0|330790|US","그중 미국"),pv("0|3307904000|T","마스크팩 3307904000"),pv("0|3307904000|US","그중 미국")].filter(Boolean).join(" · ")} <span class="g">— 시군구는 다음 달 1일쯤에야 나온다</span></p>`:""}
+    <div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">수출 신고 지역 · HS</th><th>${mt(last)}</th><th>YoY</th><th>최근 3개월</th><th>YoY</th><th>12개월</th><th>YoY</th><th>12개월 중량</th><th>YoY</th><th title="최근 3개월 금액 ÷ 중량">kg당</th><th class="l">누구 물량으로 보나</th></tr></thead><tbody>${tr}</tbody></table></div>
+    <details class="fold" data-fold="cpxCc"${foldOpen("cpxCc")}><summary>나라별 — 한국 브랜드 판매와 마스크팩 수출 <span class="sub">12개월 · 8개국</span></summary><div class="fold-b" style="padding-top:8px"><div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">나라</th><th>한국 브랜드 아마존 판매액</th><th>YoY</th><th>마스크팩 수출(3307904000)</th><th>YoY</th></tr></thead><tbody>${cc.map(q=>`<tr><td class="l"><b>${attr(q.n)}</b></td><td>${fk(q.a)}</td><td>${cpgPc(q.a,q.b)}</td><td>${fk(q.e)}</td><td>${cpgPc(q.e,q.f)}</td></tr>`).join("")}</tbody></table></div></div></details>
+    <p class="note" style="margin-top:6px;line-height:1.7">수출은 관세청 확정치(K-stat · 신고 금액 FOB)로 ${mt(last)}까지, 판매액은 소비자가 낸 값이라 두 막대의 크기가 아니라 <b>모양</b>을 견준다. 수출에서는 얼굴 마스크와 아이패치를 가를 수 없어 위 칸도 둘을 합쳤다. 330790 은 마스크팩(3307904000)에 적신 패드 등이 더해진 코드다 — 2026년 5~6월 송파의 미국행이 전국 마스크팩 코드의 미국행보다 컸으니 송파에는 마스크팩 아닌 것이 꽤 들어 있다. ODM 이 국내 브랜드에 넘긴 물량은 그 브랜드 본사 지역으로 잡힌다. 수입은 작다 — 330790 12개월 ${imp("0|330790")} · 그중 마스크팩 ${imp("0|3307904000")}.</p>`;
 }
 
 function renderCosPatch(){
@@ -159,7 +235,7 @@ function renderCosPatch(){
   const css=`<style>.cpl{display:inline-block;font-size:10.5px;line-height:16px;padding:0 6px;border-radius:999px;font-weight:600}.cpl.l0{background:color-mix(in srgb, #d8b46a 34%, transparent)}.cpl.l1{background:color-mix(in srgb, #6fa8dc 30%, transparent)}.cpl.l2{background:color-mix(in srgb, #81b29a 30%, transparent)}.cpl.l3,.cpl.l9{background:color-mix(in srgb, var(--muted) 18%, transparent)}
     #cosPatch .mini-tbl td a{color:var(--accent);text-decoration:none}#cosPatch .mini-tbl td a:hover{text-decoration:underline}#cosPatch .cp-bar .seg button{padding:5px 11px;font-size:12.5px}#cosPatch .note{max-width:none}#cosPatch td.cpw{white-space:normal;min-width:${nar?440:260}px;line-height:1.55}.cpg-more{margin-top:6px;background:none;border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer;color:var(--muted)}
     .cpg-rk{display:grid;gap:3px;margin-top:8px}.cpg-rk .rw{display:grid;grid-template-columns:minmax(96px,34%) 1fr auto;gap:8px;align-items:center;font-size:12.5px;padding:3px 4px;border-radius:6px}.cpg-rk .rw[data-cpgm]{cursor:pointer}.cpg-rk .rw[data-cpgm]:hover{background:color-mix(in srgb, var(--accent) 8%, transparent)}.cpg-rk .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpg-rk .nm .g{font-weight:400;font-size:11px}${nar?".cpg-rk .nm{white-space:normal;line-height:1.35}.cpg-rk .rw{align-items:start}":""}.cpg-rk .br{display:grid;gap:2px}.cpg-rk .br i{display:block;height:11px;border-radius:0 3px 3px 0}.cpg-rk .br i.o{height:4px;background:color-mix(in srgb, var(--muted) 38%, var(--panel))}.cpg-rk .vl{white-space:nowrap;text-align:right;min-width:104px}
-    .cpg-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(${nar?150:236}px,1fr));gap:10px;margin-top:8px}.cpg-m{border:1px solid var(--line-soft);border-radius:9px;padding:8px 9px 4px;cursor:pointer}.cpg-m:hover{border-color:var(--accent)}.cpg-m .h{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;flex-wrap:wrap}.cpg-m .h .g{font-size:11px}.cpg-m .r{white-space:nowrap}</style>`;
+    .cpg-gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(${nar?150:236}px,1fr));gap:10px;margin-top:8px}.cpg-m{border:1px solid var(--line-soft);border-radius:9px;padding:8px 9px 4px;cursor:pointer}.cpg-m:hover{border-color:var(--accent)}.cpg-m .h{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;flex-wrap:wrap}.cpg-m .h .g{font-size:11px}.cpg-m .r{white-space:nowrap}.cpx-gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(${nar?260:320}px,1fr));gap:12px}</style>`;
   const factory=`<div class="asd-h" style="margin:20px 0 0">공장 전체로 보면<span class="sub">회사가 신고·발표한 하이드로겔 매출 — 위 숫자는 이 가운데 아마존에서 팔린 것뿐이다</span></div>
     <p class="note" style="margin:4px 0 0;font-size:12.5px;line-height:1.65">${revSay}. 상품으로 센 생산량은 공장 생산량의 일부다 — ${seen()}.</p>
     <div class="asd-duo" style="margin-top:8px"><div class="chart-box"><div class="asd-h">${yr}년 1~${kq*3}월 하이드로겔 매출<span class="sub">가는 막대 = 작년 같은 기간</span></div>${bars(ytd,cosEok,q=>CPG_PAL[CPG_FIX[D.mk[q.i][0]]]||CPG_REST)}<p class="note" style="margin-top:6px">${ytd.map(q=>`<a href="${attr(cpgDart(q.u))}" target="_blank" rel="noopener" title="${attr(q.why)}">${attr(nmk(q.i))}</a>`).join(" · ")} — 이름을 누르면 원문. 코스맥스비티아이 = 코스맥스 그룹의 하이드로겔 공장(25년 2월부터) · 진코스텍은 마스크팩 전체 · 제닉은 얼굴용만. ${D.note.map(r=>`${attr(nmk(r[0]))}: <a href="${attr(r[1][0][2])}" target="_blank" rel="noopener">${attr(r[1][0][0])}</a> ${attr(r[2])}`).join(" / ")}</p></div>
@@ -168,16 +244,17 @@ function renderCosPatch(){
     <div class="cp-bar" style="margin:8px 0 6px">${seg("cpgt",cpgT,[["face","얼굴 겔마스크"],["eye","아이패치"],["all","둘 다"]])}${seg("cpgr",cpgR,CPG_RG)}${seg("cpgu",uu,[["p","생산량",cpgT==="all"?"얼굴(장)과 아이패치(쌍)는 더할 수 없다":""],["krw","판매액(억원)"],["usd","판매액($)"]])}</div>
     ${cpgM?`<div style="margin:8px 0 4px"><button data-cpgx="1" style="background:var(--accent);color:var(--onacc);border:none;border-radius:999px;padding:5px 13px;font-weight:700;cursor:pointer">${attr(mNm)}만 보는 중 ✕</button>${sel!=null&&code(sel)?` <span class="g" style="font-size:12px">${attr(code(sel))}</span>`:""}</div>`:""}
     <p style="margin:8px 0 4px;font-size:13.5px;line-height:1.65">${say}</p>`;
+  const xh=cpxHtml(D,sel!=null?D.mk[sel][0]:cpgM?"-":"",nar), xs=xh?`<div class="asd-h" style="margin:20px 0 6px">판매와 수출을 나란히<span class="sub">위 = 아마존에서 팔린 금액 · 아래 = 관세청 수출 · 달 축은 같고 크기 축은 따로 · 숫자는 가장 높은 달</span></div>${xh}`:"";
   const mine=G[sel], me=mine?Rw.find(g=>g.i===sel):null, sub0=`${tN} · ${CPG_RG.find(r=>r[0]===cpgR)[1]}`;
   const duoAll=`<div class="asd-duo"><div class="chart-box"><div class="asd-h">ODM 순위 · 최근 12개월 ${WD}<span class="sub">${sub0} · ${per} · 가는 막대 = 그 앞 12개월</span></div>${bars(K.slice(0,10).map(g=>({...g,code:code(g.i),bad:badOf(g)})),v=>F(v)+U,q=>col[q.i],q=>` data-cpgm="${q.i}" title="눌러서 이곳만 보기"`)}<p class="note" style="margin-top:6px">공장을 모르는 상품 ${F(y12(uy))}${U}(전체의 ${pc(y12(uy),T12)}%)은 순위에서 뺐다.</p></div>
       <div class="chart-box"><div class="asd-h">월별 ${WD} 쌓기<span class="sub">ODM별 · ${nar?24:36}개월</span></div><div id="cpgB"></div></div></div>
     <div class="asd-h" style="margin:16px 0 0">ODM마다 월별 ${WD}<span class="sub">${mm(0)}~ · 칸마다 자기 축 · 숫자는 가장 높은 달 · 맨 끝 옅은 막대 = 오늘까지 30일${bf} · 누르면 그곳만 본다</span></div><div class="cpg-gr" id="cpgMn"></div>${K.length>(nar?6:8)?`<button class="g cpg-more" data-cpgmore="1">${cpgMore?"줄이기":`ODM 더 보기 (전체 ${K.length}곳)`}</button>`:""}
-    <div style="height:14px"></div>${tMk()}${factory}`;
+    <div style="height:14px"></div>${tMk()}${xs}${factory}`;
   const duoOne=`<div class="kv-row" style="display:flex;flex-wrap:wrap;gap:18px;margin:8px 0 10px;font-size:13px">${kv(`12개월 ${WD}`,F(y12(my))+U,`YoY ${cpgPc(y12(my),y24(my))}`)}${kv(`최근 30일(${d30}~${dT})`,F(my[L])+U,me?`작년 ${cpgPc(me.q[0],me.q[2])}`:"")}${P?kv("12개월 판매액",cosEok(S(A,x=>x.v12)),""):""}${me?kv(`${tN} 안에서 몫`,(me.t/Math.max(1e-9,T12)*100).toFixed(1)+"%",`작년 ${(me.b/Math.max(1e-9,y24(tot))*100).toFixed(1)}%`):""}${kv("상품",A.length.toLocaleString("ko-KR")+"개","")}${me&&flag(me)?kv("덜 확실한 몫",flag(me),""):""}${P&&TK[sel]?kv("틱톡샵 30일",cpgMan(TK[sel])+U,`${TC.length}개국`):""}</div>
     <div class="asd-duo"><div class="chart-box"><div class="asd-h">같은 달 3개년 ${WD}<span class="sub">${attr(mNm)} · ${sub0}</span></div><div id="cpgA"></div></div><div class="chart-box"><div class="asd-h">월별 ${WD} 쌓기<span class="sub">제품별 · ${nar?24:36}개월</span></div><div id="cpgB"></div></div></div>
     ${myF.length||myV.length?`<div class="asd-duo${myF.length+myV.length===1?" one":""}">${myF.map((f,k)=>`<div class="chart-box"><div class="asd-h">신고 생산량과 견주면<span class="sub">${TN[f.t]} · ${f.u} · 옅은 막대 = 공장 전체 · 진한 칸 = 상품으로 센 것(전 지역) · % = 그 비율</span></div><div id="cpgF${k}"></div></div>`).join("")}${myV.map((r,k)=>`<div class="chart-box"><div class="asd-h">분기 하이드로겔 매출<span class="sub">${attr(nmk(r[0]))} · 억원 · % = 전년비</span></div><div id="cpgW${k}"></div></div>`).join("")}</div>`:""}
     ${myT.length?`<p class="note" style="margin-top:8px">${myT.map(r=>`<a href="${attr(r[1][0][2])}" target="_blank" rel="noopener">${attr(r[1][0][0].replace(/^(\d{4})Q(\d)$/,(_,a,b)=>`${a}년 1~${b*3}월`))}</a> ${attr(r[2])}`).join("<br>")}</p>`:""}
-    <div class="asd-h" style="margin:16px 0 6px">무엇을 만드나 · 근거</div>${tLn()}`;
+    ${xs}<div class="asd-h" style="margin:16px 0 6px">무엇을 만드나 · 근거</div>${tLn()}`;
   const ttN=D.tt?Object.keys(D.tt).length:0;
   box.innerHTML=`${css}<div class="chart-box" style="margin-top:14px">${head}${cpgM?duoOne:duoAll}
     ${cpgM?"":`<div class="asd-h" style="margin:20px 0 0">만드는 곳을 어디까지 확인했나<span class="sub">12개월 판매액 ${cosEok(all12)} 기준</span></div>${stB}
@@ -205,6 +282,7 @@ function renderCosPatch(){
     myF.forEach((f,k)=>run(()=>cpgQB(el("cpgF"+k),{q:f.q.map(r=>r[0]),y:f.q.map(r=>r[1]),s:f.s,fmt:cpgMan,unit:" "+f.u,col:col[sel]||CPG_PAL[0],note:`${attr(f.why)} · <a href="${cpgDart(f.last[2])}" target="_blank" rel="noopener">원문(${qn(f.last[0])})</a>${f.u==="개"?" · 상품으로 센 것도 60매 단지는 1개로 셌다":""}`}),"신고 생산량"));
     myV.forEach((r,k)=>run(()=>cpgQB(el("cpgW"+k),{q:r[1].map(x=>x[0]),y:r[1].map(x=>x[1]),fmt:cosEok,col:CPG_PAL[CPG_FIX[D.mk[r[0]][0]]]||CPG_REST,note:`${attr(r[2])} · <a href="${cpgDart(r[1][r[1].length-1][2])}" target="_blank" rel="noopener">원문(${qn(r[1][r[1].length-1][0])})</a>`}),"신고 매출"));
   }
+  run(()=>cpxRender(D,box,sel!=null?D.mk[sel][0]:"",uu,cpgR,nar),"수출");
   if(ttN) run(()=>cpgTikTok(D,el("cpgTT")),"틱톡샵");
   const on=(a,f,up)=>box.querySelectorAll(`[data-${a}]`).forEach(b=>b.addEventListener("click",e=>{ if(e.target.closest("a")||b.disabled) return; e.stopPropagation(); f(b.dataset[a]); renderCosPatch(); if(up) document.getElementById("cosPatch").scrollIntoView({block:"start"}); }));
   on("cpgt",v=>{ cpgT=v; cpgAll=false; cosSv("cpgT2",v); }); on("cpgr",v=>{ cpgR=v; cosSv("cpgR",v); }); on("cpgu",v=>{ cpgU=v; cosSv("cpgU2",v); }); on("cpgg",v=>{ cpgG=v; cpgAll=false; cosSv("cpgG2",v); }); on("cpgs",v=>{ cpgS=v; cosSv("cpgS2",v); }); on("cpgall",()=>{ cpgAll=!cpgAll; }); on("cpgmore",()=>{ cpgMore=!cpgMore; });
