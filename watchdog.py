@@ -149,6 +149,7 @@ MANUAL = [
     ("FREIGHT", ("man", "kcci", "w"), "KCCI 해상운임(손 입력)", 45),
     ("FREIGHT", ("man", "fr", "m"), "프랑스 트럭운임(손 입력)", 100),
     ("FREIGHT", ("man", "timocom", "m"), "TIMOCOM 화물 비중(손 입력)", 100),
+    ("FREIGHT", ("man", "store", "rent", "h"), "유럽 창고 임대료(손 입력 · 분기)", 170),
 ]
 
 

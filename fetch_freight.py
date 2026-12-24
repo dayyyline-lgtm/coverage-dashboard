@@ -11,7 +11,10 @@
      ⚠ openpyxl 없이 표준 라이브러리로 읽는다(러너 events.yml 은 requests·trendspy 만 깐다).
   ② 해상운임 — Drewry World Container Index 주간 평가(drewry.co.uk · 목요일) 본문에서 종합·상하이→로테르담·상하이→제노바 $/40ft.
      처음엔 freight/wci_seed.json(기사로 모은 과거값)으로 시작하고, 그 뒤 매주 그 주 평가를 덧붙인다.
-손으로 넣는 것: freight/manual.json(유럽 도로운임 분기 지수·노선 €/km · 프랑스 월간 €/km · TIMOCOM · KCCI) — 그대로 FREIGHT.man.
+  ③ 창고·육상운송·택배 요금지수 — Eurostat 서비스 생산자물가(sts_sepp_q · 분기 · 2021=100 · 키 없음 · 2026-12-24 사용자 "유럽 화물 운송·창고 저장비용도 화장품 트렌드에").
+     H52 창고·운송지원 · H49 육상운송 · H53 우편·택배. 분기 끝나고 석 달쯤 뒤에 나오고 EU 합계는 나라별보다 늦다.
+     ⚠ 창고만 따로 낸 H521·화물트럭만 H494 는 2023년에 끊겼다(2024~ 은 묶음만 나온다).
+손으로 넣는 것: freight/manual.json(창고 임대료·아마존 유럽 보관료 store · 유럽 도로운임 분기 지수·노선 €/km · 프랑스 월간 €/km · TIMOCOM · KCCI) — 그대로 FREIGHT.man.
 
 python fetch_freight.py                 # 러너(events.yml 05시 · freight.yml)
 python fetch_freight.py --xlsx <파일>    # 받아 둔 Oil Bulletin 파일로(로컬 시험 · 첫 시드)
@@ -200,6 +203,39 @@ def kcci_from_html(html):
     return [m.group(2), v, None, None]
 
 
+EST = ("https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_sepp_q?format=JSON&lang=EN&unit=I21&s_adj=NSA"
+       "&indic_bt=PRC_PRR&sinceTimePeriod=2021-Q1&" + "&".join("nace_r2=" + x for x in ("H52", "H49", "H53"))
+       + "&geo=EU27_2020&" + "&".join("geo=" + c for c in CTRY[1:]))
+
+
+def sppi_from_json(d):
+    """Eurostat JSON-stat → {q:["2021Q1",…], s:{H52:{EU:[…],DE:[…]}}, p:[잠정 '계열|나라|분기']}"""
+    ids, size = d["id"], d["size"]
+    ix = {k: d["dimension"][k]["category"]["index"] for k in ids}
+    T = sorted(ix["time"], key=ix["time"].get)
+    out, prov = {}, []
+    for na in ("H52", "H49", "H53"):
+        out[na] = {}
+        for c in CTRY:
+            row = []
+            for t in T:
+                n = 0
+                for k, z in zip(ids, size):
+                    n = n * z + (ix[k][{"nace_r2": na, "geo": "EU27_2020" if c == "EU" else c, "time": t}[k]] if k in ("nace_r2", "geo", "time") else 0)
+                v = d["value"].get(str(n))
+                row.append(v)
+                if v is not None and "p" in ((d.get("status") or {}).get(str(n)) or ""):
+                    prov.append(f"{na}|{c}|{t.replace('-', '')}")
+            if sum(v is not None for v in row) < 12:
+                raise RuntimeError(f"Eurostat {na} {c} 값이 너무 적다")
+            if any(v is not None and not 50 < v < 300 for v in row):
+                raise RuntimeError(f"Eurostat {na} {c} 범위 밖")
+            out[na][c] = row
+    while T and all(out[na][c][-1] is None for na in out for c in CTRY):
+        T.pop(); [out[na][c].pop() for na in out for c in CTRY]
+    return {"q": [t.replace("-", "") for t in T], "s": out, "p": prov}
+
+
 # ── 블록 ──────────────────────────────────────────────────────────────────
 def main():
     xlsx = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--xlsx=")), None)
@@ -251,9 +287,22 @@ def main():
     out["wci"] = {"h": h, "cols": ["평가일", "종합", "상하이→로테르담", "상하이→제노바"],
                   "src": "Drewry World Container Index · 주간(목) 스팟 · $/40ft · 기본운임+유류할증+기타 할증(도착지 THC 제외)"}
 
+    # ③ 창고·육상운송·택배 요금지수(Eurostat · 분기 · 20KB 한 번)
+    if not xlsx:
+        try:
+            sp = sppi_from_json(json.loads(get(EST, timeout=60)))
+            osp = old.get("sppi")
+            if osp and sp["q"][-1] < osp["q"][-1]:
+                raise RuntimeError(f"마지막 분기가 뒤로 갔다 {osp['q'][-1]} → {sp['q'][-1]}")
+            out["sppi"] = sp
+            print(f"[FREIGHT] 창고·운송 요금지수 {sp['q'][0]}~{sp['q'][-1]} · 독일 창고 {sp['s']['H52']['DE'][-1]}")
+        except Exception as e:
+            bad.append(f"Eurostat {type(e).__name__}: {e}")
+            print(f"[FREIGHT] Eurostat 실패 {e}")
+
     # 손으로 넣는 값
     out["man"] = json.load(open("freight/manual.json", encoding="utf-8"))
-    # ③ KCCI 종합지수(2026-12-23~ 자동) — 손 입력(노선별 포함)이 이기고, 없는 주만 자동 값으로 잇는다
+    # ④ KCCI 종합지수(2026-12-23~ 자동) — 손 입력(노선별 포함)이 이기고, 없는 주만 자동 값으로 잇는다
     weeks = {r[0]: r for r in (((old.get("man") or {}).get("kcci") or {}).get("w") or [])}
     if not xlsx:
         try:

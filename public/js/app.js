@@ -12730,7 +12730,7 @@ function cosBoardRows(){
      tt  = 틱톡샵(FastMoss) 국면 — 가로 3개월 비중 직전比 · 세로 1개월 비중 직전比(계절 미보정)
    점에 커서(손가락) = 지나온 자리를 꼬리선으로(아마존 최근 6개월 · 틱톡샵 최근 8주를 2주 간격 · 교차는 8·9월 + 지금 — 틱톡 이력이 쌓이면 길어진다) · 나머지 점은 흐리게 — 커서가 없으면 아무것도 강조 안 함. 누르면 아래 카드만 그 브랜드(cosSel).
    계산은 kbPhCalc / kbPhCalcTT(국면 지도) 그대로 — 꼬리 한 점 = 그 시점 기준으로 같은 식을 다시 푼 값. */
-const COS_TABS=[["phase","국면"],["top","아마존 Top100"],["brand","브랜드별 상세"],["sub","미국 세부 카테고리"],["raw","원자료"]];
+const COS_TABS=[["phase","국면"],["top","아마존 Top100"],["brand","브랜드별 상세"],["sub","미국 세부 카테고리"],["log","유럽 물류비"],["raw","원자료"]];
 const COS_X=[["두 채널 다 늘었다","var(--good)"],["틱톡샵만 늘었다","#6fa8dc"],["아마존만 늘었다","var(--accent)"],["두 채널 다 줄었다","var(--warn)"]];
 const cosLs=(k,d)=>{ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } };
 const cosSv=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
@@ -12903,6 +12903,7 @@ function cosRenderPane(t){
   if(t==="top"){ run(renderKmj,"한투 Top100"); run(renderAmzTrend,"브랜드별 추이"); }
   if(t==="brand") run(renderAmzBrand,"브랜드별 상세");
   if(t==="sub") run(renderAmzSub,"미국 세부 카테고리");
+  if(t==="log") run(()=>renderFreight("K뷰티",document.getElementById("cosLog")),"유럽 물류비");
   if(t==="raw"){ run(renderKbOverview,"회사 채널 모델"); run(renderKmj,"제품별 순위"); run(renderQoo10,"Qoo10"); run(renderDaiso,"다이소몰"); }
 }
 (function cosTabsInit(){
@@ -15930,22 +15931,60 @@ function frYoY(w, a, i){            // 52주 전과 — 날짜가 빠진 주(부
   for(let k=Math.max(0,i-60);k<i;k++){ const d=Math.abs(frT(w[k])-t)/864e5; if(d<best&&a[k]!=null){ best=d; j=k; } }
   return (j>=0&&a[i]!=null)?(a[i]/a[j]-1)*100:null;
 }
+/* 창고·보관비(2026-12-24 사용자 "유럽 내 화물 운송이나 창고 저장비용을 화장품 트렌드에 같이") — 종목 페이지와 화장품 트렌드 '유럽 물류비' 칸이 같이 쓴다.
+   요금지수 = Eurostat 서비스 생산자물가(FREIGHT.sppi · 분기 · 자동) · 실제 금액 = 아마존 유럽 보관료 + 도시별 창고 임대료(freight/manual.json store · 손으로).
+   ⚠ H52 는 창고 보관만이 아니라 하역·통관·터미널까지 묶은 값이다(창고만 낸 H521 은 2023년에 끊겼다) — 이름을 '창고·운송지원'으로 적을 것. */
+const FR_SP=[["H52","창고·운송지원"],["H49","육상운송"],["H53","우편·택배"]];
+const frQL=q=>`${q.slice(-1)}Q${q.slice(2,4)}`, frQT=q=>Date.UTC(+q.slice(0,4),(+q.slice(-1)-1)*3+1,15);
+const frQof=t=>{ const d=new Date(t); return `${Math.floor(d.getUTCMonth()/3)+1}Q${String(d.getUTCFullYear()).slice(2)}`; };
+function frSpAt(k,c){ const S=FREIGHT.sppi, a=S&&S.s[k]&&S.s[k][c]; if(!a) return null; let i=a.length-1; while(i>=0&&a[i]==null) i--; if(i<0) return null;
+  return {i, q:S.q[i], v:a[i], y:i>=4&&a[i-4]?(a[i]/a[i-4]-1)*100:null, p:i>=1&&a[i-1]?(a[i]/a[i-1]-1)*100:null, yp:i>=5&&a[i-5]&&a[i-1]?(a[i-1]/a[i-5]-1)*100:null}; }
+function frStoreHtml(n, sel){
+  const S=FREIGHT.sppi, st=((FREIGHT.man||{}).store)||{}, A=st.fba, B=st.rent, k=frSt.sp||"H52", ttl=(FR_SP.find(x=>x[0]===k)||FR_SP[0])[1];
+  let h=`<div class="sub-h" style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">${n} 창고·운송 요금지수 — 분기 <span class="th-sub" style="display:inline">유럽통계청 · 업체들이 실제로 받는 요금 · 2021년 = 100 · 나라 버튼은 아래 경유가와 같이 바뀐다</span>
+      <span class="seg" style="margin-left:auto">${FR_SP.map(([q,t])=>`<button data-frsp="${q}" class="${q===k?"active":""}">${t}</button>`).join("")}</span></div>`;
+  if(S){ const cs=Object.keys(FREIGHT_CN).filter(c=>frSpAt(k,c));
+    h+=`<div id="frSp"></div><div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">전년비</th>${FR_SP.map(([q,t])=>`<th${q===k?' class="ye"':""}>${t}</th>`).join("")}</tr></thead><tbody>
+      ${cs.map(c=>`<tr${c==="EU"?' style="font-weight:700"':""}><td class="l">${FREIGHT_CN[c]}</td>${FR_SP.map(([q])=>{ const x=frSpAt(q,c); return x?`<td>${frPc(x.y)} <span class="g" style="font-size:10.5px;font-weight:400;display:inline-block;min-width:104px">${frQL(x.q)} · 직전 ${x.yp==null?"—":(x.yp>0?"+":"")+x.yp.toFixed(1)+"%"}</span></td>`:`<td>—</td>`; }).join("")}</tr>`).join("")}
+      </tbody></table></div><p class="note">직전 = 한 분기 앞의 전년비. 창고·운송지원에는 보관뿐 아니라 하역·통관도 들어 있습니다(창고만 따로 낸 통계는 2023년에 끊김). EU 평균은 나라별 값보다 한두 달 늦게 나옵니다.</p>`; }
+  if(A||B){ const eu=v=>`€${v.toFixed(2)}`;
+    h+=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:10px">`;
+    if(A) h+=`<div><div class="sub-h">아마존 유럽 창고 보관료 <span class="th-sub" style="display:inline">€/㎥ · 한 달 · 독·프·이·스 등</span></div>
+      <div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">상품</th><th>1~9월</th><th class="ye">10~12월</th></tr></thead><tbody>${A.rows.map(r=>`<tr><td class="l">${attr(r[0])}</td><td>${eu(r[1])}</td><td>${eu(r[2])}</td></tr>`).join("")}</tbody></table></div>
+      <div class="tbl-wrap" style="margin-top:6px"><table class="mini-tbl"><thead><tr><th class="l">재고가 오래 쌓이면 더 냄</th>${A.over.slice(1).map(r=>`<th>${attr(r[0])}</th>`).join("")}</tr></thead><tbody><tr><td class="l">추가 €/㎥</td>${A.over.slice(1).map(r=>`<td>${r[1].toFixed(2)}</td>`).join("")}</tr></tbody></table></div>
+      <p class="note">0.5리터 상자(크림 하나쯤)로 계산하면 12월 한 달 보관료는 약 ${(A.rows[0][2]*0.0005*100).toFixed(1)}센트, 독일 배송 수수료는 개당 €${A.ship[0][2].toFixed(2)}(150g 이하)입니다. 잘 팔리는 상품은 보관료보다 배송 수수료가 훨씬 크고, 보관료는 재고가 쌓일 때 문제가 됩니다. ${attr(A.note)} · 출처 <a href="${attr(A.url)}" target="_blank" rel="noopener">${attr(A.src)}</a></p></div>`;
+    if(B) h+=`<div><div class="sub-h">도시별 창고 임대료 <span class="th-sub" style="display:inline">€/㎡ · 1년 · ${frQL(B.q)} · 유럽 평균 전년비 +${B.yoy}%</span></div>
+      <div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">도시</th><th>임대료</th><th class="l">도시</th><th>임대료</th></tr></thead><tbody>${(()=>{ const m=Math.ceil(B.rows.length/2), c=r=>r?`<td class="l">${r[0]} <span class="g" style="font-size:10.5px">${r[1]}</span></td><td>€${r[2]}</td>`:"<td></td><td></td>"; return B.rows.slice(0,m).map((r,i)=>`<tr>${c(r)}${c(B.rows[m+i])}</tr>`).join(""); })()}</tbody></table></div>
+      <p class="note">1년 새 오른 폭: ${B.reg.rows.map(r=>`${r[0]} ${r[1]>0?"+":""}${r[1].toFixed(1)}%`).join(" · ")} (${attr(B.reg.src)}). 새 창고를 빌릴 때의 최고 수준 값이라 물류회사에 맡기는 보관료와는 다릅니다. 출처 <a href="${attr(B.url)}" target="_blank" rel="noopener">${attr(B.src)}</a></p></div>`;
+    h+=`</div>`; }
+  return h;
+}
+function frStoreDraw(host, sel, x0){
+  const S=FREIGHT.sppi, el=host.querySelector("#frSp"); if(!S||!el) return; const k=frSt.sp||"H52";
+  const cs=sel.filter(c=>S.s[k]&&S.s[k][c]);
+  frLine(el, cs.map(c=>({n:FREIGHT_CN[c], c:FR_COL[c], w:c==="EU"?2.6:1.6, pts:S.q.map((q,i)=>[frQT(q),S.s[k][c][i]])})),
+    {h:230, xLab:frQof, yFmt:v=>v.toFixed(0), endFmt:v=>(+v).toFixed(1), aria:"유럽 나라별 창고·운송 요금지수 분기"});
+}
+// 화장품 트렌드 '유럽 물류비' 칸 — 종목 페이지 유럽 운송비와 같은 화면(한 곳만 고치면 둘 다 바뀐다)
+const FR_COS={why:"유럽에서 파는 K뷰티가 내는 비용 — 한국 → (해상·항공) → 유럽 창고 → (트럭) → 아마존·매장", ctry:["DE","FR","IT","ES"]};
 function renderFreight(name, host){
   if(!host||typeof FREIGHT==="undefined") return;
-  const cfg=FREIGHT_MAP[name]; if(!cfg) return;
+  const cos=name==="K뷰티", cfg=cos?FR_COS:FREIGHT_MAP[name]; if(!cfg) return;
   const F=FREIGHT, D=F.diesel||{}, MN=F.man||{}, RD=MN.road||{}, FRm=MN.fr||{}, TM=MN.timocom||{}, KC=MN.kcci||{}, WH=(F.wci||{}).h||[];
   const W=D.w||[], li=W.length-1;
-  const card=(l,v,sub,tip)=>`<div style="border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:150px;flex:1"${tip?` title="${attr(tip)}"`:""}><div class="g" style="font-size:11px">${l}</div><div style="font-size:18px;font-weight:800;margin:2px 0">${v}</div><div class="g" style="font-size:11px">${sub}</div></div>`;
+  const card=(l,v,sub,tip)=>`<div style="border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:0"${tip?` title="${attr(tip)}"`:""}><div class="g" style="font-size:11px">${l}</div><div style="font-size:18px;font-weight:800;margin:2px 0">${v}</div><div class="g" style="font-size:11px">${sub}</div></div>`;
   const dz=k=>D.s&&D.s[k]?D.s[k]:null;
   const eu=dz("EU"), main=cfg.ctry[0];
   const rq=RD.q||[], rl=rq[rq.length-1], ry=rq.find(r=>r[0]===(rl?`${+rl[0].slice(0,4)-1}${rl[0].slice(4)}`:""));
   const fm=(FRm.m||[]).filter(r=>r[2]!=="e"), fl=fm[fm.length-1], fpy=fl?(FRm.m||[]).find(r=>r[0]===`${+fl[0].slice(0,4)-1}${fl[0].slice(4)}`):null;
   const wl=[...WH].reverse().find(r=>r[2]!=null), wy=wl?(()=>{ const t=frT(wl[0])-364*864e5; let b=null,bd=15; WH.forEach(r=>{ if(r[2]==null) return; const d=Math.abs(frT(r[0])-t)/864e5; if(d<bd){ bd=d; b=r; } }); return b; })():null;
   const kl=[...(KC.w||[])].reverse().find(r=>r[2]!=null);
-  let h=`<div class="sub-h" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">유럽 운송비 — 경유가 · 트럭운임 · 해상운임 <span class="th-sub" style="display:inline">${attr(cfg.why)} · 경유 ${W.length?frDs(frT(W[li])):"—"}까지 · 해상 ${wl?frDs(frT(wl[0])):"—"} 평가 · 도로 지수 ${rl?`${rl[0].slice(-1)}Q${rl[0].slice(2,4)}`:"—"}</span></div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+  let h=`<div class="sub-h" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">유럽 물류비 — 창고·보관 · 트럭 · 경유가 · 해상 <span class="th-sub" style="display:inline">${attr(cfg.why)} · 경유 ${W.length?frDs(frT(W[li])):"—"}까지 · 해상 ${wl?frDs(frT(wl[0])):"—"} 평가 · 도로 지수 ${rl?`${rl[0].slice(-1)}Q${rl[0].slice(2,4)}`:"—"}</span></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin-bottom:10px">
+      ${(()=>{ const x=frSpAt("H52",main); return x?card(`${FREIGHT_CN[main]} 창고·운송지원 요금`, `${x.y>0?"+":""}${x.y.toFixed(1)}%`, `${frQL(x.q)} 전년비 · 직전 분기 ${x.yp==null?"—":(x.yp>0?"+":"")+x.yp.toFixed(1)+"%"}`, "유럽통계청 서비스 생산자물가 · 보관·하역·통관 요금"):""; })()}
+      ${(()=>{ const A=((MN.store||{}).fba||{}).rows; if(!A) return ""; const mo=+String(F.asOf||"").slice(5,7), pk=mo>=10; return card("아마존 유럽 보관료", `€${A[0][pk?2:1].toFixed(2)}<span class="g" style="font-size:11px">/㎥·월</span>`, pk?`10~12월 요금 · 1~9월 €${A[0][1].toFixed(2)}`:`1~9월 요금 · 10~12월 €${A[0][2].toFixed(2)}`, MN.store.fba.src); })()}
       ${card("EU 평균 경유가", eu?`€${eu[li].toFixed(3)}<span class="g" style="font-size:11px">/L</span>`:"—", eu?`전년비 ${frPc(frYoY(W,eu,li))} · 22년 고점 €${Math.max(...eu.slice(0,52).filter(v=>v!=null)).toFixed(2)}`:"", "세금 포함 주유소 가격 · 매주 월요일 · 트럭 운행비의 가장 큰 변동 항목")}
-      ${card(`${FREIGHT_CN[main]} 경유가`, dz(main)?`€${dz(main)[li].toFixed(3)}`:"—", dz(main)?`전년비 ${frPc(frYoY(W,dz(main),li))}`:"", "이 종목이 많이 파는 나라")}
+      ${card(`${FREIGHT_CN[main]} 경유가`, dz(main)?`€${dz(main)[li].toFixed(3)}`:"—", dz(main)?`전년비 ${frPc(frYoY(W,dz(main),li))}`:"", cos?"아마존 유럽에서 가장 큰 시장":"이 종목이 많이 파는 나라")}
       ${card("유럽 도로 계약운임 지수", rl?`${fmt(rl[1],1)}`:"—", rl?`${rl[0].slice(-1)}Q${rl[0].slice(2,4)} · 전년 대비 ${ry?sign(rl[1]-ry[1],1)+"p":"—"} · 스팟 ${fmt(rl[2],1)}`:"", RD.src||"")}
       ${card("프랑스 국내 트럭운임", fl?`€${fl[1].toFixed(3)}<span class="g" style="font-size:11px">/km</span>`:"—", fl?`'${fl[0].slice(2).replace("-",".")}${fpy?` · 전년비 ${frPc((fl[1]/fpy[1]-1)*100)}`:""}`:"", FRm.src||"")}
       ${card("상하이 → 로테르담", wl?`$${wl[2].toLocaleString()}`:"—", wl?`40ft 스팟 · 1년 전 $${wy?wy[2].toLocaleString():"—"}${wy?` (${frPc((wl[2]/wy[2]-1)*100)})`:""}`:"", (F.wci||{}).src||"")}
@@ -15954,7 +15993,8 @@ function renderFreight(name, host){
   // ① 경유가 주간
   const sel=frSt.cty||["EU",...cfg.ctry], rng=frSt.rng||"all";
   const btn=(k,v,t,on)=>`<button data-fr${k}="${v}" class="${on?"active":""}">${t}</button>`;
-  h+=`<div class="sub-h" style="margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">① 경유가 — 주간 <span class="th-sub" style="display:inline">€/L · 세금 포함 · EU 집행위 Weekly Oil Bulletin · 점 = 고점 · 트럭 운임의 주간 대용(운임은 약 한 달 늦게 따라간다)</span>
+  h+=frStoreHtml("①", sel);
+  h+=`<div class="sub-h" style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">② 경유가 — 주간 <span class="th-sub" style="display:inline">€/L · 세금 포함 · EU 집행위 Weekly Oil Bulletin · 점 = 고점 · 트럭 운임의 주간 대용(운임은 약 한 달 늦게 따라간다)</span>
       <span class="seg" style="margin-left:auto">${[["1y","1년"],["2y","2년"],["all","2022~"]].map(([k,t])=>btn("rng",k,t,rng===k)).join("")}</span></div>
     <div class="seg" style="margin:0 0 6px">${Object.keys(FREIGHT_CN).filter(k=>dz(k)).map(k=>btn("cty",k,`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${FR_COL[k]};margin-right:4px"></span>${FREIGHT_CN[k]}`,sel.includes(k))).join("")}</div>
     <div id="frDz"></div>`;
@@ -15969,7 +16009,7 @@ function renderFreight(name, host){
   // ② 트럭운임
   const qL=q=>`${q.slice(-1)}Q${q.slice(2,4)}`;
   const qy=q=>rq.find(r=>r[0]===`${+q.slice(0,4)-1}${q.slice(4)}`);
-  h+=`<div class="sub-h" style="margin-top:14px">② 트럭운임 — 유럽 도로운임 지수(분기) <span class="th-sub" style="display:inline">Upply·Ti·IRU · 2017년 초 = 100 · 계약 = 미리 정한 노선 운임(재계약 때 반영) · 스팟 = 그때그때 잡는 단발 운임 · 회색 = 2025 발표 전년 대비로 역산(개정 시리즈)</span></div>
+  h+=`<div class="sub-h" style="margin-top:14px">③ 트럭운임 — 유럽 도로운임 지수(분기) <span class="th-sub" style="display:inline">Upply·Ti·IRU · 2017년 초 = 100 · 계약 = 미리 정한 노선 운임(재계약 때 반영) · 스팟 = 그때그때 잡는 단발 운임 · 회색 = 2025 발표 전년 대비로 역산(개정 시리즈)</span></div>
     <div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">구분</th>${rq.map(r=>`<th class="ye"${r[0].endsWith("Q1")&&r!==rq[0]?' style="border-left:1.5px solid var(--line)"':""}>${qL(r[0])}</th>`).join("")}</tr></thead><tbody>
       ${[["계약",1],["스팟",2]].map(([t,j])=>`<tr style="font-weight:700"><td class="l">${t} 지수</td>${rq.map(r=>`<td class="${r[3]==="e"?"g":""}"${r[0].endsWith("Q1")&&r!==rq[0]?' style="border-left:1.5px solid var(--line)"':""}>${fmt(r[j],1)}</td>`).join("")}</tr>
         <tr class="sub-row"><td class="l">└ 전년 대비(p)</td>${rq.map(r=>{ const y=qy(r[0]); return `<td${r[0].endsWith("Q1")&&r!==rq[0]?' style="border-left:1.5px solid var(--line)"':""}>${y?`<span class="${r[j]-y[j]>0?"up":"down"}">${sign(r[j]-y[j],1)}</span>`:"—"}</td>`; }).join("")}</tr>`).join("")}
@@ -15984,11 +16024,11 @@ function renderFreight(name, host){
       <div class="tbl-wrap"><table class="mini-tbl"><thead><tr><th class="l">구분</th><th>지수</th><th>전년 대비</th></tr></thead><tbody>
       ${(dm.rows||[]).map(r=>`<tr><td class="l">${attr(r[0])}</td><td>${fmt(r[1],1)}</td><td class="up">${sign(r[2],1)}p</td></tr>`).join("")}</tbody></table></div>
       ${RD.vol?`<p class="note" style="margin-top:4px">${attr(RD.vol)}</p>`:""}</div></div>`;
-  h+=`<div class="sub-h" style="margin-top:14px">③ 프랑스 국내 트럭운임 — 월간 <span class="th-sub" style="display:inline">€/km · Upply UFI Road France · 점선 = 역산 추정 · 경유가(3월 급등)를 한 달 늦게(4월) 따라간 모습이 보인다</span></div>
+  h+=`<div class="sub-h" style="margin-top:14px">④ 프랑스 국내 트럭운임 — 월간 <span class="th-sub" style="display:inline">€/km · Upply UFI Road France · 점선 = 역산 추정 · 경유가(3월 급등)를 한 달 늦게(4월) 따라간 모습이 보인다</span></div>
     <div id="frFr"></div>
     ${(TM.m||[]).length?`<div class="tbl-wrap" style="margin-top:6px"><table class="mini-tbl"><thead><tr><th class="l">TIMOCOM 화물 몫 %</th>${TM.m.map(r=>`<th class="ye">'${r[0].slice(2).replace("-",".")}${r[2]==="q"?"<div class='g' style='font-size:10px;font-weight:400'>4Q 평균</div>":""}</th>`).join("")}</tr></thead><tbody><tr><td class="l">화물 등록 ÷ (화물 + 빈 트럭)</td>${TM.m.map(r=>`<td>${r[1]}</td>`).join("")}</tr></tbody></table></div><p class="note">${attr(TM.src||"")} · ${attr(TM.note||"")}</p>`:""}`;
   // ④ 해상
-  h+=`<div class="sub-h" style="margin-top:14px">④ 해상운임 — 아시아 → 유럽 컨테이너(주간) <span class="th-sub" style="display:inline">$/40ft 스팟 · Drewry WCI(목요일) · 점선 = 그 사이 주를 못 모은 구간 · 한국→유럽 물량을 항공에서 바다로 옮길 때의 기준값</span></div>
+  h+=`<div class="sub-h" style="margin-top:14px">⑤ 해상운임 — 아시아 → 유럽 컨테이너(주간) <span class="th-sub" style="display:inline">$/40ft 스팟 · Drewry WCI(목요일) · 점선 = 그 사이 주를 못 모은 구간 · 한국→유럽 물량을 항공에서 바다로 옮길 때의 기준값</span></div>
     <div id="frWci"></div>
     ${(KC.w||[]).length?`<div class="tbl-wrap" style="margin-top:6px"><table class="mini-tbl"><thead><tr><th class="l">KCCI(부산 출발)</th>${KC.w.map(r=>`<th class="ye">${frDs(frT(r[0]))}</th>`).join("")}</tr></thead><tbody>
       <tr><td class="l">종합(포인트)</td>${KC.w.map(r=>`<td>${r[1]==null?"—":r[1].toLocaleString()}</td>`).join("")}</tr>
@@ -15998,6 +16038,8 @@ function renderFreight(name, host){
   h+=frGuide(name);
   host.innerHTML=h;
   // 그리기
+  frStoreDraw(host, sel);
+  host.querySelectorAll("[data-frsp]").forEach(b=>b.onclick=()=>{ frSt.sp=b.dataset.frsp; frSave(); renderFreight(name, host); });
   const dzEl=host.querySelector("#frDz");
   if(dzEl&&W.length){ const now=frT(W[li]), x0=rng==="1y"?now-365*864e5:rng==="2y"?now-730*864e5:null;
     frLine(dzEl, sel.filter(k=>dz(k)).map(k=>({n:FREIGHT_CN[k], c:FR_COL[k], w:k==="EU"?2.6:1.6, pts:W.map((d,i)=>[frT(d),dz(k)[i]])})),
@@ -16017,6 +16059,10 @@ function renderFreight(name, host){
 /* 지표 설명 — 무엇을 재나 · 어디서 보나 · 주기 · 이 종목에 어떻게 닿나 · 한계(2026-11-24 사용자 "각각의 지표가 무엇을 의미하는지 정리") */
 function frGuide(name){
   const R=[
+    ["창고·운송지원 요금지수","유럽통계청 서비스 생산자물가(sts_sepp_q · H52)","분기 · 끝나고 석 달쯤 뒤 · 자동","창고 보관·하역·통관 업체가 고객에게 받는 요금(2021 = 100)","유럽 창고에 재고를 두는 비용의 방향. 인건비·임대료가 오르면 따라 오른다","보관만 따로 떼어 낸 값은 2023년에 끊겼다 · 실제 견적이 아니라 지수"],
+    ["육상운송 · 우편·택배 요금지수","같은 통계(H49 · H53)","분기 · 자동","육상운송 업체 요금 · 고객에게 보내는 소포 요금","유럽 안 트럭 이동과 자사몰·틱톡샵 배송비의 방향","육상운송에는 철도·여객이 일부 섞인다"],
+    ["아마존 유럽 보관료","아마존 요금표(공개 정리 자료)","요금이 바뀔 때 · 손으로","아마존 창고에 둔 재고 부피(㎥)당 한 달 요금","10~12월에 거의 두 배. 재고가 22주치를 넘으면 할증이 붙는다","영국은 요금표가 따로 있다"],
+    ["창고 임대료","BNP파리바 부동산 · 쿠시먼앤드웨이크필드","분기 · 손으로","도시별 새 대형 창고의 최고 수준 임대료","물류회사 보관료의 바탕이 되는 값","최고 수준 임대료라 평균보다 높다"],
     ["경유 소비자가","EU 집행위원회 Weekly Oil Bulletin(energy.ec.europa.eu)","주간(월요일 가격 · 목요일쯤 공개) · 자동","나라별 주유소 경유 가격(세금 포함 €/L)","트럭 운행비에서 가장 크게 흔들리는 항목 → 운임 인상 요구의 출발점. 3Q26 유럽 운임 최고치의 주원인","운송사는 유류세 환급·카드 할인을 받아 실제 연료비는 더 낮다 · 나라별 유류세 지원이 끝나는 날 튄다(10월 말·12월 말)"],
     ["도로운임 지수 — 계약","Upply·Ti·IRU European Road Freight Rate Benchmark(무료 PDF)","분기 · 끝난 분기 약 6주 뒤 · 손으로","화주와 운송사가 미리 정한 노선별 운임의 평균(2017년 초 = 100)","유럽 창고 → 아마존 FBA 창고·리테일러 정기 배송처럼 '정해 둔' 물량의 값. 재계약 때 비용이 한꺼번에 넘어온다","주요 국제 노선 위주 · 2025-05 시리즈 개정(옛 발표값과 섞지 말 것)"],
     ["도로운임 지수 — 스팟","같은 보고서","분기 · 손으로","운송 거래소에서 그때그때 잡는 단발 운임","급히 더 보내야 할 때(재고 부족·행사 물량)의 값. 수급에 바로 반응해 계약보다 먼저 움직인다","표본이 거래소에 올라온 물량뿐"],
@@ -16027,7 +16073,7 @@ function frGuide(name){
     ["해상 — KCCI","한국해양진흥공사 KCCI(매주 월요일 공표 · 국가물류통합정보센터에도)","주간 · 손으로(사이트 봇 차단)","부산항 출발 13개 항로 운임(북유럽·지중해 $/40ft)","국내 공장에서 나가는 물량에 가장 가까운 해상운임","장기 계약 운임이 아니라 공표 운임"],
     ["항공 운임","Baltic Air Freight Index(TAC) · WorldACD","주간 · 대시보드 밖(유료)","홍콩·상하이 → 유럽 $/kg · 한국발 유럽행 상승률","에이피알 2Q26 항공 물류비 약 300억 — 재고가 모자라 항공을 쓰는 동안 가장 큰 운송비","한국 → 유럽 노선 숫자는 유료"],
     ["통행료·인건비","IRU 통행료 지수(116.6 · 전년 +7%) · CNR 장거리 원가지수(프랑스 · 월간)","보고서에 실릴 때","운송사 원가(통행료 · 기사 임금 · 차량)","경유가가 내려도 안 빠지는 부분 — 기사 일자리 약 13%가 비어 있어 구조적","—"]];
-  return `<details class="fold" style="margin-top:14px"><summary>⑤ 지표 설명 — 무엇을 재나 · 어디서 보나 · ${attr(name)}에 어떻게 닿나 <span class="sub">물류 경로: 한국 공장 → (항공·해상) → 유럽 허브 창고 → (트럭) → 아마존 FBA 창고·리테일러 → (아마존 배송 · FBA 수수료에 포함)</span></summary>
+  return `<details class="fold" style="margin-top:14px"><summary>⑥ 지표 설명 — 무엇을 재나 · 어디서 보나 · ${attr(name)}에 어떻게 닿나 <span class="sub">물류 경로: 한국 공장 → (항공·해상) → 유럽 허브 창고 → (트럭) → 아마존 FBA 창고·리테일러 → (아마존 배송 · FBA 수수료에 포함)</span></summary>
     <div class="tbl-wrap" style="padding:6px 10px 10px"><table class="mini-tbl"><thead><tr><th class="l">지표</th><th class="l">출처</th><th class="l">주기·갱신</th><th class="l">무엇을 재나</th><th class="l">어떻게 닿나</th><th class="l">한계</th></tr></thead><tbody>
     ${R.map(r=>`<tr>${r.map((c,i)=>`<td class="l" style="white-space:normal;vertical-align:top;font-size:11.5px;line-height:1.45;${i===0?"font-weight:700;min-width:110px":"min-width:130px"}">${attr(c)}</td>`).join("")}</tr>`).join("")}
     </tbody></table>
