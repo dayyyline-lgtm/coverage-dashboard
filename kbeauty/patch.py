@@ -73,7 +73,7 @@ SHEET = I(r"sheet mask|tuchmaske|en tissu|in tessuto|de tela|シートマスク|
 HG = I(r"h[iy]?dro.?gel|idro.?gel|ハイドロゲル|gel mask|gelmask|ゲルマスク|ジェルマスク|gel maske|gel sheet|masque gel|deep collagen.{0,40}(overnight|mask)|bio.?[ck]ollag|jelly gel|ゲルシート|ゲルパック|เจลมาส์ก|ไฮโดรเจล")
 PEEL = I(r"disposable capsules|peel.?off|peeling off|wrapping|wrap mask|wickelmaske|abzieh|peelable|ラッピング|ラップ|剥が|塗る|clay|\bmud\b|rubber mask|modeling|modelling|powder|pulver|poudre|polvere|polvo|charcoal|bubble|wash.?off|rinse|cleanser|cleansing|reiniger|nettoyant|detergente|limpiador|洗顔|クレンジング|scrub|\btool\b|vacuum|extractor|applicat|brush|pinsel|pinceau|headband|spatula|toner pad|\btoner\b|トナーパッド|拭き取り|ふき取り|ふきとり|化粧水|tube|チューブ|sleeping mask|スリーピング|cushion|makeup|make.?up|foundation|\bprimer\b|holder|storage|container|tray")
 CREAM = I(r"\b(cream|creme|crème|crema|serum|siero|sérum|lotion|moisturi[sz]er|ampoules?|essence|stick|roller|roll.on|oil|balm|sunscreen|capsules?|gummies|supplement|peptides? drink)\b|クリーム|美容液$")
-NOTG = I(r"ccskin|overnight repair mask|aqua.?gel\)|bed ready overnight|gel.?cream|co2lift|carboxy|facials professional|sleep mask with|eye tightener|cucumber.{0,30}(gel|jelly) mask|chlorophyll|gel facial mask|jelly mask powder|water sleeping|\bjar\b.{0,10}mask|tub\b|glad2glow.{0,60}gel mask(?!.*(sheet|pcs|hydro))|moisture gel\+|jelly mask masker muka|face and body gel|face mask gel aloe|serum mask pad|hot (\+|and|&) cold|komfymed")
+NOTG = I(r"ccskin|overnight repair mask|aqua.?gel\)|bed ready overnight|gel.?cream|co2lift|carboxy|facials professional|sleep mask with|eye tightener|cucumber.{0,30}(gel|jelly) mask|chlorophyll|(?<!hydro)(?<!hydro[ -])gel facial mask|jelly mask powder|water sleeping|\bjar\b.{0,10}mask|tub\b|glad2glow.{0,60}gel mask(?!.*(sheet|pcs|hydro))|moisture gel\+|jelly mask masker muka|face and body gel|face mask gel aloe|serum mask pad|hot (\+|and|&) cold|komfymed")
 FIBER = I(r"lyocell|tencel|\bcotton\b|non.?woven|bio.?cellulose|biocellulose|コットン|不織布")          # 젤이 아니라 천·셀룰로오스 시트
 VOL = I(r"\d(\.\d+)? ?(ml|fl\.? ?oz|oz)\b|sleeping mask|night mask|sleep(ing)? (jelly|gel)")             # 튜브·단지에 든 바르는 마스크
 VNG = I(r"mặt nạ (thạch|thu[ỷy] ?tinh|th[uủ]y ?tinh)")                # 베트남 '젤리 마스크' — 장수(miếng·hộp N·combo N·35g x 5)가 적힌 것만 겔마스크로(단지 150g 는 바르는 젤리)
@@ -98,7 +98,7 @@ MIXR = I(r"advent calendar(?!.*eye (p|m))|(rostro|mascarillas?).{0,60}labios.{0,
 # 다른 화장품 하나(밤·아이크림·세럼·미스트)와 한 상자에 든 겔패치·겔마스크 — 판매액을 절반만 센다(낱개 값이 서로 비슷하다). 장수는 그대로.
 # (2026-12-24 · 닥터멜락신 '멀티밤 + 아이패치 60매' 가 틱톡샵 미국에서 1년 806만 달러였다 — 상자 값 $24~42 · 아이패치만 사면 $15~21)
 DUO = I(r"multi ?balm( stick)? ?(\+|&|and) ?[\w& -]{0,40}patch|\beye (cream|serum) ?(\+|&|and|/) ?([\w&-]+ ){0,3}(eye )?patch|patch(es)? ?(\+|&|and) ?([\w&-]+ ){0,2}eye (cream|serum)\b|"
-        r"with 8% caffeine eye cream|fill-it cream (\+|&|and) |cream (\+|&|and) (collagen remodeling|retinal|\w+) eye patch|(\+|&|and) jelly serum mist|cleanser [^+]{0,24}\+ peptide hydrogel eye patch|"
+        r"with 8% caffeine eye cream|fill-it cream (\+|&|and) |cream (\+|&|and) (collagen remodeling|retinal|\w+) eye patch|(\+|&|and|mask,) jelly serum mist|hydrogel glow mask and glass skin|cleanser [^+]{0,24}\+ peptide hydrogel eye patch|"
         r"serum \d+ ?ml ?\+ ?egf nad|eye patch & 3d eye|egf serum \d+ ?ml|pairs ?\+ ?\d+ ?g eye serum|cream mask (\+|&|and) .{0,40}hydrogel")
 
 
