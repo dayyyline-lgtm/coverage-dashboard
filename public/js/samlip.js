@@ -115,12 +115,13 @@ function renderSamlip(host){
   if(lastI<0) return;
 
   // ── 차트: 월별 수출(쌓은 막대) ─────────────────────────────
-  // 확정치 뒤 달은 관세청 잠정치(TRADE_PRELIM '케이크' · 완월만)를 빗금·점선 막대로 잇는다(2026-12-01) — 확정치가 들어오면 저절로 실측으로 바뀐다.
+  // 확정치 뒤 달은 관세청 잠정치(TRADE_PRELIM '케이크')를 빗금·점선 막대로 잇는다(2026-12-01 · 12-24 부터 1~10·20일 누계도 — 막대에 며칠까지인지 적고 전년비는 작년 같은 기간과) — 확정치가 들어오면 저절로 실측으로 바뀐다.
   const TPk=(typeof TRADE_PRELIM!=="undefined"&&TRADE_PRELIM["케이크"])||{};
-  const PMs=Object.keys(TPk).filter(m=>m>M[M.length-1]&&TPk[m]&&!TPk[m]._d).sort();
+  const PMs=Object.keys(TPk).filter(m=>m>M[M.length-1]&&TPk[m]).sort();
+  const pD=i=>isP(i)?(TPk[MP[i]]._d||0):0;
   const MP=M.concat(PMs), isP=i=>i>=M.length;
   const exP=(c,i)=>{ if(!isP(i)) return ex(c,i); const r=TPk[MP[i]]; return c&&r&&r[c.code]!=null?r[c.code]*1e6:null; };
-  const yoyP=(c,i)=>{ const a=exP(c,i), b=i>=12?exP(c,i-12):null; return a!=null&&b?(a/b-1)*100:null; };
+  const yoyP=(c,i)=>{ const a=exP(c,i), ly=(isP(i)&&TPk[MP[i]]._ly)||{}, b=pD(i)?(c&&ly[c.code]!=null?ly[c.code]*1e6:null):i>=12?exP(c,i-12):null; return a!=null&&b?(a/b-1)*100:null; };
   const n=MP.length, box1=host.querySelector("#slExp");
   const W=Math.max(320, box1.clientWidth||860), H=230, P={l:44,r:14,t:16,b:26};
   const tot=i=>(exP(US,i)||0)+(exP(CA,i)||0);
@@ -133,7 +134,7 @@ function renderSamlip(host){
     const pa=isP(i)?` fill-opacity=".38" stroke-dasharray="4 3" stroke-width="1.3"`:"";
     if(u) s+=`<rect x="${x}" y="${sy(u).toFixed(1)}" width="${bw.toFixed(1)}" height="${(sy(0)-sy(u)).toFixed(1)}" fill="${C.acc}"${pa?pa+` stroke="${C.acc}"`:""}/>`;
     if(c) s+=`<rect x="${x}" y="${sy(u+c).toFixed(1)}" width="${bw.toFixed(1)}" height="${(sy(u)-sy(u+c)).toFixed(1)}" fill="${C.sky}"${pa?pa+` stroke="${C.sky}"`:""}/>`;
-    if(isP(i)) s+=`<text x="${sx(i).toFixed(1)}" y="${(sy(u+c)-4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${C.mut}">잠정</text>`;
+    if(isP(i)) s+=`<text x="${sx(i).toFixed(1)}" y="${(sy(u+c)-4).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${C.mut}">${pD(i)?`1~${pD(i)}일`:"잠정"}</text>`;
     if(+m.slice(4)===1||i===0||i===n-1) s+=`<text x="${sx(i).toFixed(1)}" y="${H-P.b+14}" text-anchor="middle" font-size="10" fill="${C.mut}">${ym(m)}</text>`;
     if(+m.slice(4)===1&&i>0) s+=`<line x1="${(sx(i)-(W-P.l-P.r)/n/2).toFixed(1)}" y1="${P.t}" x2="${(sx(i)-(W-P.l-P.r)/n/2).toFixed(1)}" y2="${H-P.b}" stroke="${C.line}" stroke-dasharray="2 3"/>`; });
   const by=sy(baseUsd/1e6).toFixed(1);
@@ -145,7 +146,7 @@ function renderSamlip(host){
   if(typeof attachChartTip==="function") attachChartTip(box1,{W,H,pad:P,n,xOf:sx,
     xLab:i=>ym(MP[i]), yLab:Y=>"$"+(invLin(sy,Y)).toFixed(2)+"M",
     pts:i=>[{y:sy(tot(i)/1e6),c:C.ink}],
-    html:i=>`<b>${MP[i].slice(0,4)}년 ${+MP[i].slice(4)}월${isP(i)?' <span class="g">· 관세청 잠정</span>':""}</b><br>미국 ${usd(exP(US,i))} <span class="g">(전년 ${pc(yoyP(US,i))})</span><br>캐나다 ${usd(exP(CA,i))}<br>합계 ${usd(tot(i))} · 기준선 대비 ${tot(i)-baseUsd>=0?"+":"−"}$${(Math.abs(tot(i)-baseUsd)/1e6).toFixed(2)}M<br><span class="g">시흥 190590 ${usd(ex(SH,i))}</span>`});
+    html:i=>`<b>${MP[i].slice(0,4)}년 ${+MP[i].slice(4)}월${isP(i)?` <span class="g">· 관세청 잠정${pD(i)?` 1~${pD(i)}일 누계 · 전년은 같은 기간`:""}</span>`:""}</b><br>미국 ${usd(exP(US,i))} <span class="g">(전년 ${pc(yoyP(US,i))})</span><br>캐나다 ${usd(exP(CA,i))}<br>합계 ${usd(tot(i))}${pD(i)?"":` · 기준선 대비 ${tot(i)-baseUsd>=0?"+":"−"}$${(Math.abs(tot(i)-baseUsd)/1e6).toFixed(2)}M`}<br><span class="g">시흥 190590 ${usd(ex(SH,i))}</span>`});
 
   // ── 차트: 컨테이너 환산 ─────────────────────────────────
   const box2=host.querySelector("#slCont"), i0=Math.max(0,M.indexOf("202509"));

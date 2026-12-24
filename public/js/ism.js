@@ -34,8 +34,17 @@ const ISM_PX={
   trade(label, code){ if(typeof TRADE==="undefined") return {};
     const it=(TRADE.items||[]).find(x=>x.label===label); if(!it) return {};
     const c=(it.byCountry||[]).find(x=>x.code===(code||""))||(it.byCountry||[])[0]; if(!c) return {};
-    return ismAgg(TRADE.months.map((m,i)=>{ const ym=`${m.slice(0,4)}-${m.slice(4,6)}`; const v=c.exp[i];
-      return [ym, v==null?null:v*(kbFx("USD",ym)||1400)/1e9]; })); },
+    const mk=m=>`${m.slice(0,4)}-${m.slice(4,6)}`, won=(m,v)=>v==null?null:v*(kbFx("USD",mk(m))||1400)/1e9;
+    const pr=TRADE.months.map((m,i)=>[mk(m), won(m,c.exp[i])]), notes={};
+    // 확정치 뒤 달 = 관세청 잠정치(TRADE_PRELIM · 2026-12-24). 완월은 그대로, 1~10·20일 누계는 [작년 같은 달 확정 × 이번 누계 ÷ 작년 같은 기간 누계]로 달을 채운다.
+    //   에픽 순별 누계로 검산(2023~26.3Q · 분기 15개): 분기 오차 '있는 두 달 × 3/2' → 20일 반영 — 화장품 4.5→2.6% · 미국 4.2→3.8 · 유럽9 5.4→3.0 · 라면 3.0→2.6. 1~10일은 검산 안 해서 안 쓴다.
+    const lastM=TRADE.months.filter((m,i)=>c.exp[i]!=null).pop()||"";
+    if(typeof tradePrelimTail==="function") tradePrelimTail(label,lastM).forEach(x=>{ const v=x.row[code||""]; if(v==null) return; const at=pr.findIndex(p=>p[0]===mk(x.ym)); let w=null;
+      if(!x.d) w=won(x.ym,v*1e6);
+      else if(x.d>=20&&x.ly&&x.ly[code||""]>0){ const j=TRADE.months.indexOf(`${+x.ym.slice(0,4)-1}${x.ym.slice(4)}`); if(j>=0&&c.exp[j]!=null) w=won(x.ym, c.exp[j]*v/x.ly[code||""]); }
+      if(w==null) return; if(at>=0) pr[at][1]=w; else pr.push([mk(x.ym),w]);
+      notes[ismQ(mk(x.ym))]=`${+x.ym.slice(4)}월은 관세청 잠정치${x.d?`(1~${x.d}일 작년 같은 기간 대비 ${v/x.ly[code||""]>=1?"+":""}${Math.round((v/x.ly[code||""]-1)*100)}%)`:""}`; });
+    const o=ismAgg(pr); Object.keys(notes).forEach(q=>{ if(o[q]) o[q].pl=notes[q]; }); return o; },
   // 미국 B/L 선적(BL · 페이지 id) → 톤
   bl(id){ if(typeof BL==="undefined") return {}; const s=(BL.s||[]).find(x=>x.id===id); if(!s) return {};
     const upd=s.upd||"", cur=upd.slice(0,7);
@@ -292,7 +301,7 @@ function ismBuild(name, opt){
         let pv=null, pw="";
         const x=p.px&&p.px[q], x4=p.px&&p.px[q4], part=(s.src==="retail"&&x&&x.n<3&&x4&&x4.n===3)?ismPartYoY(x,x4):null;
         const xv=x&&x.n>=1?(part?x4.v*(1+part.g):x.v*3/x.n):null;
-        const xl=x?(x.n===3?`${s.pxLab||"지표"} ${fmt(x.v,1)}${x.e?"(진행 분기 추정)":""}`
+        const xl=x?(x.n===3?`${s.pxLab||"지표"} ${fmt(x.v,1)}${x.e?"(진행 분기 추정)":""}${x.pl?`(${x.pl})`:""}`
           :part?`${s.pxLab||"지표"} ${part.n}개월 작년 같은 달 대비 ${part.g>=0?"+":""}${fmt(part.g*100,1)}% → 분기 ${fmt(xv,1)}`:`${s.pxLab||"지표"} ${x.n}개월 ${fmt(x.v,1)}×3/${x.n}`):"";
         if((s.drv==="px"||(s.drv==="pxy"&&p.yb==null))&&p.k!=null&&xv!=null){ pv=p.k*xv; pw=`${xl} × ${fmt(p.k,3)}(최근 ${p.kN}분기 비율)`; }
         if(s.drv==="pxy"&&p.yb!=null&&base!=null&&x&&(x.n===3||part)&&p.px[q4]&&p.px[q4].n===3&&p.px[q4].v>0){ const xg=x.n===3?x.v/p.px[q4].v-1:part.g, gy=p.ya+p.yb*xg;

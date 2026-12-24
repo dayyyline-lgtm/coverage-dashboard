@@ -1,6 +1,6 @@
 /* 수출 잠정치 수집기 — Epic Finance(bigfinance.co.kr) 크롬 탭에서 실행 (2026-12-01 · 부분월 2026-12-17)
    로그인된 bigfinance.co.kr 탭에서 이 파일 내용을 javascript_tool 로 붙여 넣고:
-     await __EP.run("202611")                // 완월(다음 달 1일 낮부터) — 그룹 20 + 세부 품목 + 지역 22
+     await __EP.run("202611")                // 완월(다음 달 1일 낮부터) — 그룹 26 + 세부 품목 + 지역 22
      await __EP.run("202612", 10, "202611")  // 1~10일 누계(11일부터) · 20 = 1~20일(21일부터) · 셋째 = 검산할 확정 달(TRADE 마지막 달)
      __EP.chunk(0), __EP.chunk(1) …          // 결과 JSON 을 900자씩(도구 출력이 1천 자에서 잘린다)
    받은 조각을 이어 붙여 파일로 → python3 prelim_epic.py --dump <파일>   (무엇을 돌릴지는 python3 prelim_epic.py --plan)

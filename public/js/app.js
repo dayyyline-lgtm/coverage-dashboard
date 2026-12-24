@@ -1980,17 +1980,22 @@ function trendOwnerOf(gname, prod, fb){
     const mm=m=>`${m.slice(2,4)}.${+m.slice(4,6)}`;
     Object.entries(C.series).forEach(([k,S])=>{
       const cty=Object.keys(S.by||{}).filter(c=>c!=="ALL");
-      const rows=cty.map(c=>({c,raw:S.by[c]})).filter(r=>r.raw.some(v=>v));
+      let rows=cty.map(c=>({c,raw:S.by[c]})).filter(r=>r.raw.some(v=>v));
       if(!rows.length) return;
+      // 확정치 뒤 달 = 관세청 잠정치(TRADE_PRELIM '궐련' · 백만달러 · 나라별) — 완월이든 1~20일 누계든 점선으로 잇는다(2026-12-24)
+      const X=k==="cig"?tradePrelimTail("궐련", C.months[C.months.length-1]):[];
+      rows=rows.map(r=>({c:r.c, n0:r.raw.length, raw:r.raw.concat(X.map(x=>x.row[r.c]!=null?x.row[r.c]*1e3:null)), ly:X.length&&X[X.length-1].d?((X[X.length-1].ly||{})[r.c]||0)*1e3:null}));
+      const xd=X.length?X[X.length-1].d:0, mAll=C.months.concat(X.map(x=>x.ym));
       const peak=Math.max(...rows.flatMap(r=>r.raw.filter(v=>v!=null)));
       if(!peak) return;
       const labels=rows.map(r=>C.cty[r.c]||r.c);
       // null(그 달 수출 없음)은 0 — 수출 계열에서 '없음'은 진짜 0 이다(트렌드의 결측과 다르다).
       const ser=rows.map(r=>r.raw.map(v=>v==null?0:Math.round(v/peak*100)));
-      const lastNZ=r=>{for(let i=r.raw.length-1;i>=0;i--) if(r.raw[i]) return `${mm(C.months[i])} ${kUSD(r.raw[i])}`; return "없음";};
+      const lastNZ=r=>{for(let i=r.raw.length-1;i>=0;i--) if(r.raw[i]) return `${mm(mAll[i])}${i>=r.n0?`(잠정${xd&&i===r.raw.length-1?` 1~${xd}일`:""})`:""} ${kUSD(r.raw[i])}`; return "없음";};
       push(`KT&G 한국발 ${S.label} 수출(국가별)`, {
-        products:labels, productsGoogle:labels, months:C.months.map(mm),
+        products:labels, productsGoogle:labels, months:mAll.map(mm),
         naver:ser, google:ser, rawSer:rows.map(r=>r.raw.map(v=>v==null?0:v)), only:"naver", freq:"month",
+        ...(X.length?{estMask:mAll.map((m,i)=>i>=C.months.length?1:0), estLab:tradePrelimLab(xd)}:{}), ...(xd?{partial:{ly:rows.map(r=>r.ly)}}:{}),
         peak:peak, unit:"천달러(월)", unitShort:"천$",
         srcName:`관세청 수출입무역통계 · 한국→각국 ${S.label} 월별 수출액 · 카자흐 현지생산(25.03~) 뒤 카자흐·러시아·우즈벡·타지크는 0 수렴 = 한국 수출이 현지생산으로 대체 · 몽골만 한국발`,
         reviewNote:"최근 수출: "+rows.map(r=>`${C.cty[r.c]||r.c} ${lastNZ(r)}`).join(" · ")
@@ -2495,6 +2500,16 @@ const topicsOf0=n=>{
    수출 탭에만 있던 것을 트렌드 탭에서도 보게 한다. 같은 HS 의 전국 계열(natl)이 있으면 나란히 그려
    '지역이 전국을 앞서는가'를 본다. 두 계열은 크기가 달라 각자 정규화하고 실제 금액은 rawSer(만달러)로 툴팁에.
    종목·전국 짝은 fetch_trade.py 의 REGION_META 한 곳에서 온다(item.stock / item.natl). */
+/* 관세청 잠정치 꼬리 — TRADE_PRELIM[품목] 에서 확정 마지막 달(after) 뒤의 달만 [{ym, row, d, ly}] (row 백만달러 · d = 1~d일 누계면 그 날짜, 완월 0 · ly = 작년 같은 기간).
+   월 값과 부분월을 한 줄에 놓되 부분월은 늘 맨 끝 한 칸이다. 전년비는 작년 같은 기간끼리(그룹의 partial.ly). */
+function tradePrelimTail(label, after){
+  const o=(typeof TRADE_PRELIM!=="undefined"&&TRADE_PRELIM[label])||{};
+  return Object.keys(o).filter(ym=>ym>after&&o[ym]&&typeof o[ym]==="object").sort().map(ym=>({ym, row:o[ym], d:o[ym]._d||0, ly:o[ym]._ly||null}));
+}
+function tradePrelimLab(d){ return d?`관세청 잠정 1~${d}일 누계 · 전년비는 작년 같은 기간과`:"관세청 잠정치(확정 15일경)"; }
+/* 부분월(그룹 partial — 맨 끝 칸이 1~10·20일 누계)을 뗀 사본 — 카드·신호·표의 전월비는 다 찬 달끼리만 낸다 */
+function trendNoPart(G){ if(!G||!G.partial) return G; const c=a=>a?a.map(s=>s?s.slice(0,-1):s):a;
+  return Object.assign({},G,{months:G.months.slice(0,-1), naver:c(G.naver), google:c(G.google), rawSer:c(G.rawSer), estMask:G.estMask?G.estMask.slice(0,-1):null, partial:null}); }
 (function injectTradeRegionTrends(){
   if(typeof TRADE==="undefined"||!TRADE.items||!TRADE.months) return;
   const M=TRADE.months, mm=m=>`${m.slice(2,4)}.${+m.slice(4,6)}`;
@@ -2513,6 +2528,9 @@ const topicsOf0=n=>{
     const pv=lab=>{ const o=TP[lab]||{}, r={}; Object.keys(o).forEach(ym=>{ const row=o[ym]; if(row&&typeof row==="object"&&!row._d&&row[""]!=null) r[ym]=row[""]*1e6; }); return r; };
     const pR=pv(it.label), pN=nat?pv(nat.label):{};
     const extra=[...new Set([...Object.keys(pR),...Object.keys(pN)])].filter(ym=>ym>M[last]).sort();
+    // 지역은 월말치만 잠정이 나온다 — 그 사이엔 같은 품목 전국의 1~10·20일 누계를 맨 끝 한 칸에 점선으로(2026-12-24 사용자 "모든 잠정치 다")
+    const pt=nat?tradePrelimTail(nat.label, extra.length?extra[extra.length-1]:M[last]).filter(x=>x.d&&x.row[""]!=null).pop():null;
+    if(pt){ extra.push(pt.ym); pN[pt.ym]=pt.row[""]*1e6; }
     const MM=M.slice(0,last+1).concat(extra);
     const cut=(a,pp)=>a?a.slice(0,last+1).concat(extra.map(ym=>pp[ym]!=null?pp[ym]:null)):null;
     const rawR=cut(reg.exp,pR), rawN=cut(natExp,pN);
@@ -2527,14 +2545,15 @@ const topicsOf0=n=>{
       const v=rawR[li], y=li>=12?rawR[li-12]:null, sh=(rawN&&rawN[li])?v/rawN[li]*100:null;
       const q3=rawR.slice(Math.max(0,li-2),li+1); const qs=q3.every(x=>x!=null)?q3.reduce((a,b)=>a+b,0):null;
       note=`최근 ${mm(M[li])} ${usd(v)}`+(y?` · 전년동월비 ${(v/y-1)*100>=0?"+":""}${((v/y-1)*100).toFixed(0)}%`:"")
-          +(sh!=null?` · 전국의 ${sh.toFixed(0)}%`:"")+(qs!=null?` · 최근 3개월 ${usd(qs)}`:"");
+          +(sh!=null&&!/^(음반|홈뷰티 기기|창상피복재)$/.test(it.natl)?` · 전국의 ${sh.toFixed(0)}%`:"")+(qs!=null?` · 최근 3개월 ${usd(qs)}`:"");
+      if(pt){ const v=pt.row[""]*1e6, y=(pt.ly||{})[""]; note+=` · 전국 ${mm(pt.ym)} 1~${pt.d}일 잠정 ${usd(v)}`+(y?`(작년 같은 기간 대비 ${(v/1e6/y-1)*100>=0?"+":""}${((v/1e6/y-1)*100).toFixed(0)}%)`:"")+` · 지역 ${mm(pt.ym)}치는 월말치만 나와 다음 달 1일쯤`; }
       extra.forEach((ym,k)=>{ const i=last+1+k, v=rawR[i]; if(v==null) return; const y=i>=12?rawR[i-12]:null;
         note+=` · ${mm(ym)} 잠정 ${usd(v)}`+(y?`(전년동월비 ${(v/y-1)*100>=0?"+":""}${((v/y-1)*100).toFixed(0)}%)`:""); });
     }
     const isImp=it.flow==="imp";                            // 2026-12-17 수입 프록시(대원미디어 용산·중구) — 이름·설명만 다르고 그리는 법은 같다
     const name=(isImp||/수출/.test(it.label))?it.label:`${it.label} 수출`;   // '정관장 수출(부여)'처럼 이름에 이미 있으면 안 붙인다
     TREND.groups[name]={
-      products, productsGoogle:products, months:MM.map(mm), estMask:est, estLab:"관세청 잠정치(확정 15일경)",
+      products, productsGoogle:products, months:MM.map(mm), estMask:est, estLab:tradePrelimLab(pt?pt.d:0), ...(pt&&products.length>1?{partial:{ly:[null,(pt.ly||{})[""]!=null?man(pt.ly[""]*1e6):null]}}:{}),
       naver:ser, google:ser, rawSer:raw, only:"naver", freq:"month", selfNorm:true,
       unit:"만달러(월)", unitShort:"만달러",
       srcName:`관세청 시군구별 ${isImp?"수입(납세의무자 주소지 기준)":"수출"}(HS ${Array.isArray(it.hs)?it.hs.join("+"):it.hs}) · 100 = 각 계열 기간 최고 · `+(it.note||""),
@@ -3919,8 +3938,10 @@ function trendYoYFn(G0, G, series, src){
   const full=G0.rawSer||G0[src]||G0.naver; if(!full||!full[0]) return null;
   const off=full[0].length-n, lag=G0.yoyLag||12; if(off<0) return null;   // 분기 계열(공시 ADR)은 4 — 12 로 두면 3년 전과 견준다(2026-11-30 고침)
   const rv=(pi,j)=>{ const a=full[pi]||[]; const v=a[j]; return v==null?null:(G0.rawSer?v:v*G0.peak/100); };
-  return {lab:G0.yoyLab||"전년동월비", lag, at:(pi,i)=>{ const a=rv(pi,i+off), b=rv(pi,i+off-lag); return (a!=null&&b>0)?(a/b-1)*100:null; },
-          cur:(pi,i)=>rv(pi,i+off), prev:(pi,i)=>rv(pi,i+off-lag)};
+  // 맨 끝 칸이 부분월(1~10·20일 누계)이면 작년 '월 전체'가 아니라 작년 같은 기간(partial.ly)과 견준다
+  const PL=G0.partial&&G0.partial.ly, N1=full[0].length-1, pv=(pi,j)=>PL&&j===N1?PL[pi]:rv(pi,j-lag);
+  return {lab:G0.yoyLab||"전년동월비", lag, at:(pi,i)=>{ const a=rv(pi,i+off), b=pv(pi,i+off); return (a!=null&&b>0)?(a/b-1)*100:null; },
+          cur:(pi,i)=>rv(pi,i+off), prev:(pi,i)=>pv(pi,i+off)};
 }
 /* 주별·일별 전년비(2026-11-26 사용자 "모든 트렌드 데이터에서 실수치는 막대 · yoy 는 선") — 실측 계열(rawSer·peak)만.
    눈금(m/d)을 날짜로 풀어 364일 전(같은 요일 · 주별은 ±3일)을 날짜로 찾는다 — 칸 번호로 빼면 수집이 빈 날에 어긋난다.
@@ -4073,10 +4094,10 @@ function drawTrendCombo(box, G0, G, PRODUCTS, series, M, gc, mut, EST){
   const txt=getComputedStyle(document.documentElement).getPropertyValue('--text')||"#222";
   let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" font-family="inherit">`;
   const what=stk?(TI>=0?PRODUCTS[TI]:"합계")+" — 세부 쌓기":PRODUCTS[pick];
-  const anyRem=segs.some(x=>x.rem>0), anyEst=EST&&M.some((_,i)=>EST(i));
+  const anyRem=segs.some(x=>x.rem>0), anyEst=EST&&M.some((_,i)=>EST(i)&&totAt(i)!=null), noPart=!!(G0.partial&&EST&&EST(n-1)&&totAt(n-1)==null);   // noPart = 맨 끝 부분월이 이 계열(지역)엔 아직 없다
   const yNote=noY?" · 전년비 선은 작년 값이 쌓이면 붙는다":"";
   s+=`<text x="2" y="12" font-size="10.5" font-weight="700" fill="${mut}">${W<640?(noY?`막대 = 실제 값`:`막대 = 실제 값 · 선 = ${Y.lab}(오른쪽)`)
-    :`막대 = ${what} (${shortUnit(G)||"실제 값"}${noY?"":" · 왼쪽 축"})${noY?"":` · 선 = ${Y.lab} (오른쪽 축)`}${anyEst?` · 흐린 막대${noY?"":"·점선"} = ${G0.estLab||"추정"}`:""}${anyRem?" · 회색 = 세부 공표 대기":""}${yNote}`}</text>`;
+    :`막대 = ${what} (${shortUnit(G)||"실제 값"}${noY?"":" · 왼쪽 축"})${noY?"":` · 선 = ${Y.lab} (오른쪽 축)`}${anyEst?` · 흐린 막대${noY?"":"·점선"} = ${G0.estLab||"추정"}`:""}${anyRem?" · 회색 = 세부 공표 대기":""}${noPart?` · 지역 ${M[n-1]}치는 다음 달 1일쯤(잠정 누계는 '전국'을 고르면 보인다)`:""}${yNote}`}</text>`;
   lticks.forEach((v,k)=>{ const y=sy(v);
     s+=`<line x1="${pad.l}" y1="${y}" x2="${W-pad.r}" y2="${y}" stroke="${gc}" stroke-width="1"/>`;
     s+=`<text x="${pad.l-8}" y="${y+4}" text-anchor="end" font-size="11" fill="${mut}">${llab[k]}</text>`; });
@@ -4295,6 +4316,7 @@ function drawTrendStack(box, G, PRODUCTS, series, M, gc, mut){
 }
 
 function fillTrendLegendTable(G, PRODUCTS, series, M, U){
+  if(G.partial){ const g=trendNoPart(G); return fillTrendLegendTable(g, PRODUCTS, g[trendSrc]||g.naver, g.months, U); }   // 부분월은 표·전월비에서 뺀다(차트와 요약에만)
   const FREQ=nativeFreq(G);
   const COL=G.colors||TREND.colors, F=G.fmt||(x=>x);   // 스택은 자체 색/장수 포맷을 쓴다
   document.getElementById(trendEl.legend).innerHTML=
@@ -7440,7 +7462,7 @@ function afterTrendStockChange(){
    차트 하나만 보면 나머지 주제가 어디로 가는지 모른다. 카드 = 주제명 · 최근값 · 주간 변화 ·
    스파크라인(일별은 7일 평균, 최근 60점 / 주별 26점). 클릭하면 그 주제가 큰 차트로 온다. */
 function trendCardStats(gname, stock){
-  const G0=TREND.groups[gname]; if(!G0) return null;
+  const G0=trendNoPart(TREND.groups[gname]); if(!G0) return null;
   const V=freqView(G0,"date")||G0;                      // 일별이 있으면 일별
   const freq=nativeFreq(V);
   const src=(V.only==="google"||!V.naver)?"google":"naver";
@@ -7881,7 +7903,7 @@ function trendCands(){
   const U={date:{u:"전일",n:7,unit:"일"},week:{u:"전주",n:4,unit:"주"},month:{u:"전월",n:3,unit:"개월"}};
   const cands=[];
   Object.keys(TREND.groups).forEach(gname=>{
-    const G=TREND.groups[gname], stock=g2s[gname]; if(!stock) return;
+    const G=trendNoPart(TREND.groups[gname]), stock=g2s[gname]; if(!stock) return;
     const freq=G.freq||"week";
     if(G.stack){                                   // 앨범: 최신 기간 최다판매 아티스트가 신보면
       const prods=G.products||[], ser=G.naver||[], N=(G.months||[]).length; if(!N) return;
@@ -10163,7 +10185,7 @@ window.addEventListener("resize",()=>{
     const last=TRADE.months[TRADE.months.length-1];
     const ym=`${last.slice(0,4)}년 ${+last.slice(4,6)}월`;
     document.getElementById("tradeAsOfBadge").textContent=
-      `확정치 ${ym}까지 · 당월 잠정치는 미포함`;
+      `확정치 ${ym}까지 · `+(()=>{ const x=tradePrelimTail("화장품 전체", last).pop(); return x?`잠정치 ${+x.ym.slice(4)}월${x.d?` 1~${x.d}일`:""}까지(점선)`:"그 뒤 잠정치는 아직 없음"; })();
   })();
 
   let itemIdx=0, cIdx=0, period="m", view="chart";
@@ -10179,7 +10201,9 @@ window.addEventListener("resize",()=>{
     ["색조 상세", ["색조 합계","색조-립","색조-아이","색조-파우더"]],
     ["마스크팩", ["마스크팩 전체","마스크팩","기타 조제화장품"]],
     ["헤어",     ["헤어 총계","샴푸","린스"]],
-    ["음식료",   ["라면","만두","케이크"]],
+    ["음식료",   ["라면","만두","케이크","빙과","가공유","소스","궐련"]],
+    ["미용기기·의료", ["홈뷰티 기기","미용 의료기기","창상피복재"]],
+    ["음반",     ["음반"]],
   ];
   let groupIdx=0;
   const groupOf=lbl=>{const g=ITEM_GROUPS.findIndex(([,ls])=>ls.includes(lbl));return g<0?0:g;};
@@ -10221,7 +10245,7 @@ window.addEventListener("resize",()=>{
   // 앨엔씨바이오(메가덤=조직이식재·HS3001, 중국 미포착)·그래피(치과 3D레진·미미)는 3304가 아니고
   //   주력 수출을 분리해낼 코드가 없어 제외한다.
   const CO_TRADE={
-    "에이피알":   {items:ALL_COS,                     mkt:["US","JP"],       note:"메디큐브 등 브랜드 수출 — 미국·일본 중심"},
+    "에이피알":   {items:[...ALL_COS,"홈뷰티 기기"],                     mkt:["US","JP"],       note:"메디큐브 등 브랜드 수출 — 미국·일본 중심"},
     "아모레퍼시픽":{items:ALL_COS,                     mkt:["US","JP","CN"],  note:"미국·일본 확대, 중국 비중은 축소 흐름"},
     "LG생활건강": {items:ALL_COS,                     mkt:["CN","US","JP"],  note:"해외 중 중국 비중 최대, 북미·일본 성장"},
     "달바글로벌":  {items:["화장품 전체","기초"],        mkt:["JP","US","EU9"], note:"선케어·앰플 — 일본이 최대, 북미·유럽 확장"},
@@ -10232,10 +10256,10 @@ window.addEventListener("resize",()=>{
     "제닉":      {items:["마스크팩 전체(강남)","마스크팩 전체","마스크팩","화장품 전체"],   mkt:["CN","US"],
                  note:"마스크팩 ODM — 강남은 바이오던스(주 고객) 본사 기준 프록시(타 강남 브랜드 혼재) · 국가별은 업계 합계"},
     "파마리서치": {items:["리쥬란(강릉 기타화장품)"],     mkt:[],                note:"리쥬란·필러 = 강릉공장 기타화장품(330499) 제조지 기준 프록시 (국가 구분 없음)"},
-    "티앤엘":    {items:["창상피복재(안성)"],             mkt:[],                note:"미티패치·하이드로콜로이드 창상피복재 = 안성공장 제조지 기준 프록시 (미국 중심 · HERO/처치앤드와이트 ODM)"},
-    "삼양식품":   {items:["라면"],                     mkt:["US","CN","EU9"], note:"불닭 — 미국·중국 양대 시장, 유럽 확대"},
+    "티앤엘":    {items:["창상피복재(안성)","창상피복재"],             mkt:[],                note:"미티패치·하이드로콜로이드 창상피복재 = 안성공장 제조지 기준 프록시 (미국 중심 · HERO/처치앤드와이트 ODM)"},
+    "삼양식품":   {items:["라면","소스"],                     mkt:["US","CN","EU9"], note:"불닭 — 미국·중국 양대 시장, 유럽 확대"},
     "농심":      {items:["라면"],                     mkt:["US","CN","JP"],  note:"신라면 — 북미·중국·일본 (현지 생산 병행)"},
-    "CJ제일제당":  {items:["만두"],                     mkt:["US","EU9","JP"], note:"비비고 만두 — 미국 최대, 독일·영국 등 유럽 확대"},
+    "CJ제일제당":  {items:["만두","소스"],                     mkt:["US","EU9","JP"], note:"비비고 만두 — 미국 최대, 독일·영국 등 유럽 확대"},
     // 빙그레 — 국가별(빙과·가공유)과 제조지 프록시(남양주)를 같이 본다.
     //   국가별은 롯데웰푸드 등이 섞인 업계 합계이고, 남양주 프록시가 빙그레 몫에 가깝다(210500 의 85.9%).
     //   26-04-01 해태아이스크림 흡수합병으로 해태 물량도 빙그레 것이 됐다.
@@ -10248,8 +10272,11 @@ window.addEventListener("resize",()=>{
     // 2026-12-01 지역 프록시 확장 — 전국 품목이 없거나(음반) 회사 몫이 안 갈리는 품목(궐련)이라 지역이 본체다
     "KT&G":      {items:["궐련"], mkt:[], note:"궐련 — 대전 대덕(신탄진)·영주·광주 북구 공장 = 전국 궐련 − 경남 사천(BAT) · 국가별 전국은 BAT 사천 포함"},
     "브이티":     {items:["마스크팩 전체","화장품 전체"], mkt:["JP","US"], note:"리들샷·시카 — 파주(본사·물류) 마스크팩+화장품 시군구 수출 · 국가별은 업계 합계"},
-    "에스엠":     {items:[], mkt:[], note:"음반 — 성동구(본사) 음반 수출 시군구 프록시 (국가 구분 없음)"},
-    "와이지엔터":  {items:[], mkt:[], note:"음반 — 마포구(본사) 음반 수출 시군구 프록시 (국가 구분 없음)"},
+    "에스엠":     {items:["음반"], mkt:[], note:"음반 — 성동구(본사) 음반 수출 시군구 프록시 · 국가별은 엔터사 전체 합계"},
+    "와이지엔터":  {items:["음반"], mkt:[], note:"음반 — 마포구(본사) 음반 수출 시군구 프록시 · 국가별은 엔터사 전체 합계"},
+    "하이브":     {items:["음반"], mkt:["JP","US"], note:"음반 — 엔터사 전체 합계(하이브 몫만 가를 지역이 없다 — 용산 음반 수출은 회사 앨범 매출과 안 맞았다)"},
+    "JYP Ent.":  {items:["음반"], mkt:["JP","US"], note:"음반 — 엔터사 전체 합계(JYP 몫만 가를 지역이 없다)"},
+    "리센스메디컬": {items:["미용 의료기기"], mkt:[], note:"미용 의료기기 — 레이저·RF·HIFU 등 업계 합계(회사 몫은 안 갈린다)"},
   };
   /* 종목의 지역 프록시(제조지·본사 시군구) — fetch_trade.REGION_META 가 item.stock 으로 붙여 준다.
      CO_TRADE 에 손으로 안 적어도 새 지역 품목이 저절로 그 종목에 붙고, 종목을 고르면 지역이 맨 앞에 온다. */
@@ -10465,11 +10492,14 @@ window.addEventListener("resize",()=>{
     ], labels.map((L,i)=>({L:pday[i]?`${L} (1~${pday[i]}일)`:L,v:shown[i]||null,y:yoy[i]})), {key:"L",dir:-1});
     const eu9=(TRADE.items[itemIdx].byCountry.find(c=>c.code==="EU9")||{});
     const regionItem=TRADE.items[itemIdx].region;
+    const rgPt=(()=>{ const it=TRADE.items[itemIdx]; if(!it.region) return ""; if(it.flow==="imp") return " 수입은 잠정치가 따로 나오지 않아 확정치(15일경)만 쓴다. ";
+      const x=it.natl?tradePrelimTail(it.natl, TRADE.months[TRADE.months.length-1]).filter(q=>q.d&&q.row[""]!=null).pop():null, y=x&&x.ly&&x.ly[""];
+      return ` 지역 잠정치는 월말치만 나와 다음 달 1일쯤 점선으로 들어온다`+(x?` — 그 전엔 전국 ${it.natl} ${+x.ym.slice(4)}월 1~${x.d}일 $${fmt(x.row[""],1)}M${y?`(작년 같은 기간 대비 ${sign((x.row[""]/y-1)*100,0)}%)`:""}으로 본다. `:". "); })();
     document.getElementById("tradeNote").innerHTML=
       `단위 백만달러(${TRADE.items[itemIdx].flow==="imp"?"수입 과세가격 · CIF":"FOB 신고금액"}). YoY는 ${period==="m"?"전년 동월":"전년 동분기"} 대비, `+
       `<b>축 -60~+180% 고정</b>(비교 일관성 · 범위 밖은 ▲▼로 표시). `+
       (regionItem
-        ? `${TRADE.items[itemIdx].flow==="imp"?"납세의무자 주소지(수입한 회사 본사)":"제조장소 우편번호"} 기준 지역 집계(${TRADE.items[itemIdx].byCountry[0].name}) — 국가 구분 없음. `
+        ? `${TRADE.items[itemIdx].flow==="imp"?"납세의무자 주소지(수입한 회사 본사)":"제조장소 우편번호"} 기준 지역 집계(${TRADE.items[itemIdx].byCountry[0].name}) — 국가 구분 없음.${rgPt} `
         : `유럽 9개국은 ${eu9.members?.join("·")||"영국·프랑스·독일·네덜란드·폴란드·이탈리아·스페인·스웨덴·벨기에"} 합계. `)+
       `수집 ${TRADE.asOf}`;
   }
