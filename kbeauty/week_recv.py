@@ -85,7 +85,8 @@ def save_fix(txt, date):
     for l in txt.splitlines():
         f = l.split("|")
         if f[0] == "S" and len(f) >= 5:
-            heads.append(f"{MK.get(f[1], f[1])} {f[2]}/{f[3]}" + (" ⚠ 너무 많아 안 고침 — 규칙·이력 형식을 볼 것" if f[4] == "1" else ""))
+            heads.append(f"{MK.get(f[1], f[1])} " + (f"⚠ 고침 실패({f[5]}) — 원래 이력 그대로 들어왔다" if len(f) > 5 else
+                         f"{f[2]}/{f[3]}" + (" ⚠ 너무 많아 안 고침 — 규칙·이력 형식을 볼 것" if f[4] == "1" else "")))
         elif f[0] == "F" and len(f) >= 13:
             rows.append(dict(zip(("d", "asin", "parent", "brand", "from", "to", "v", "rep", "before", "why", "sib", "title"), f[1:13]), seen=date))
     print("[배지 고침] 고친 상품/월 1천 개 이상 상품 · " + (" · ".join(heads) or "없음"))
@@ -214,7 +215,10 @@ def main():
     if "USE" in P:
         save_use(P["USE"], date)
     if "FIX" in P:
-        save_fix(P["FIX"], date)
+        try:
+            save_fix(P["FIX"], date)
+        except Exception as e:   # 기록이 안 돼도 회차는 살린다(값은 이미 고쳐진 채로 왔다)
+            print(f"[배지 고침] ⚠ 목록을 못 적음 — {type(e).__name__}: {e}")
     only = set(a.only.upper().split(","))
     P = {k: v for k, v in P.items() if k in only}
     if "KBCH" in P:

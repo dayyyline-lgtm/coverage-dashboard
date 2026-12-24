@@ -280,25 +280,30 @@
     W.fix = W.fix || {}; const now = KNOW(), msg = [];
     for (const d in W.rows) {
       if (W.fix[d]) continue;   // build 를 두 번 불러도 한 번만
-      const es = Object.values(W.rows[d]), P = {}, orig = {}, L = []; let big = 0;
-      es.forEach(e => { const o = e.o; orig[o.asin] = (o.monthlySoldHistory || []).slice(); (P[o.parentAsin || o.asin] = P[o.parentAsin || o.asin] || []).push(o.asin); });
-      const done = [];
-      es.forEach(e => { const o = e.o, h0 = orig[o.asin]; if (!h0.some((x, i) => i % 2 && x >= 1000)) return; big++;
-        const h = h0.slice(), r = W.fixHist(h, P[o.parentAsin || o.asin].filter(a => a !== o.asin).map(a => orig[a]), now);
-        if (r.some(x => x.why !== '?')) done.push([o, h]);
-        r.forEach(x => L.push(Object.assign({a: o.asin, p: o.parentAsin || '', br: String(o.brand || ''), t: String(o.title || '')}, x))); });
-      const over = done.length > Math.max(10, 0.15 * big);
-      if (!over) done.forEach(([o, h]) => { o.monthlySoldHistory = h; });
-      W.fix[d] = {n: done.length, big, over: over ? 1 : 0, L};
-      msg.push(MK[d] + ' ' + done.length + '/' + big + (over ? ' 너무 많아 안 고침' : ''));
+      try {   // 여기서 틀어져도 회차는 살린다 — 그 나라는 원래 이력 그대로 간다
+        const es = Object.values(W.rows[d]), P = {}, orig = {}, L = []; let big = 0;
+        es.forEach(e => { const o = e.o; orig[o.asin] = (o.monthlySoldHistory || []).slice(); (P[o.parentAsin || o.asin] = P[o.parentAsin || o.asin] || []).push(o.asin); });
+        const done = [];
+        es.forEach(e => { const o = e.o, h0 = orig[o.asin]; if (!h0.some((x, i) => i % 2 && x >= 1000)) return; big++;
+          const h = h0.slice(), r = W.fixHist(h, P[o.parentAsin || o.asin].filter(a => a !== o.asin).map(a => orig[a]), now);
+          if (r.some(x => x.why !== '?')) done.push([o, h]);
+          r.forEach(x => L.push(Object.assign({a: o.asin, p: o.parentAsin || '', br: String(o.brand || ''), t: String(o.title || '')}, x))); });
+        const over = done.length > Math.max(10, 0.15 * big);
+        if (!over) done.forEach(([o, h]) => { o.monthlySoldHistory = h; });
+        W.fix[d] = {n: done.length, big, over: over ? 1 : 0, L};
+        msg.push(MK[d] + ' ' + done.length + '/' + big + (over ? ' 너무 많아 안 고침' : ''));
+      } catch (e) {
+        W.fix[d] = {n: 0, big: 0, over: 1, err: String(e && e.message || e).slice(0, 80), L: []};
+        msg.push(MK[d] + ' 고침 실패(' + W.fix[d].err + ') — 원래 이력 그대로');
+      }
     }
     window.__kwBF = W.fix[1] && !W.fix[1].over ? W.v : 0;   // 국면 미국 덤프의 bf 칸(phase_keepa.js) — phase.py 가 손으로 적은 고침표(BADGE_FIX)를 겹쳐 쓰지 않게
     return msg.join(' · ');
   };
   const fixText = () => {
-    const D = k => new Date((k + 21564000) * 60000).toISOString().slice(0, 10), c = s => String(s).replace(/[|\r\n~@]+/g, ' ').slice(0, 60);
+    const D = k => Number.isFinite(k) ? new Date((k + 21564000) * 60000).toISOString().slice(0, 10) : '', c = s => String(s).replace(/[|\r\n~@]+/g, ' ').slice(0, 60);
     return Object.keys(W.fix || {}).map(d => { const F = W.fix[d];
-      return ['S|' + d + '|' + F.n + '|' + F.big + '|' + F.over].concat(F.L.map(x => ['F', d, x.a, x.p, c(x.br), D(x.t0), D(x.t1), x.v, x.rep, x.b, x.why, x.sb.join(','), c(x.t)].join('|'))).join('\n'); }).join('\n');
+      return ['S|' + d + '|' + F.n + '|' + F.big + '|' + F.over + (F.err ? '|' + c(F.err) : '')].concat(F.L.map(x => ['F', d, x.a, x.p, c(x.br), D(x.t0), D(x.t1), x.v, x.rep, x.b, x.why, x.sb.join(','), c(x.t)].join('|'))).join('\n'); }).join('\n');
   };
 
   // 세 계산을 한 번에 — mode = KBCH 의 'full'(36개월) | 'recent'(최근 두 완결 월 + 30일)
