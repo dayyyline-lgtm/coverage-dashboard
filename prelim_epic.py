@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent
 HTML = ROOT / "public" / "index.html"
 EU = ["GB", "FR", "DE", "NL", "PL", "IT", "ES", "SE", "BE"]
-ORDER = ["", "US", "JP", "CN", "EU9"] + EU + ["CA"]
+ORDER = ["", "US", "JP", "CN", "EU9"] + EU + ["CA", "KZ", "RU", "UZ", "KG", "TJ", "AM", "MN"]   # 뒤 일곱은 궐련만(KT&G 유라시아)
 HEAD = "const TRADE_PRELIM = {"
 
 
@@ -230,7 +230,7 @@ def main():
             c = conf(lab, code, prev)
             if c and c >= 5e5 and ck is not None:
                 n += 1
-                if abs(ck / c - 1) > 0.02:
+                if abs(ck / c - 1) > (0.08 if lab == "기타 화장품류" else 0.02):   # 기타 화장품류는 달에 따라 +5% 정의 차가 난다(26.10)
                     bad.append(f"{lab}/{k or '전체'} {prev} 에픽 {ck/1e6:.2f} vs 확정 {c/1e6:.2f}")
             if cur:
                 row[code] = rnd(cur)
@@ -253,7 +253,7 @@ def main():
     for lab, v in list(D.get("r", {}).items()) + list(D.get("ind", {}).items()):
         cur, ck = v[0], v[1]
         lyv = v[2] if len(v) > 2 else None
-        if lab not in items or cur is None:
+        if lab not in items or cur is None or lab in out:      # 그룹으로 나라별까지 받은 품목은 그쪽이 먼저
             continue
         c = conf(lab, "", prev)
         if c and c >= 5e5 and ck is not None:

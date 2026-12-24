@@ -12,6 +12,9 @@ on:
   schedule:
     - cron: "23 21 9-26 * *"      # UTC 9~26일 21:23 = KST 10~27일 06:23
   workflow_dispatch: {}
+  push:                             # 품목을 더하거나 고친 날은 바로 받는다
+    branches: [main]
+    paths: ["fetch_trade.py"]
 
 permissions:
   contents: write
