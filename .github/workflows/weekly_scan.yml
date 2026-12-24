@@ -5,7 +5,7 @@ name: 주간 전체 점검
 #
 # 트리거: 데일리 레터가 끝나면(= 05시 수집이 화면에 실린 뒤) 바로. 스크립트가 월·화가 아니거나 이미 보낸 주면 조용히 끝난다.
 #   schedule 은 백업(월 09·12시 KST) — GitHub cron 은 몇 시간씩 밀린다.
-#   weekly_scan.py 를 고쳐 push 하면 보내지 않고 계산만 해 본다(러너에서 도는지 확인).
+#   weekly_scan.py 를 고쳐 push 하면 보내지 않고 계산만 해 본다(러너에서 도는지 확인). 커밋 메시지에 [보내기] 를 적으면 그때는 바로 한 통 보낸다.
 on:
   workflow_run:
     workflows: ["데일리 레터 발송"]
@@ -72,7 +72,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           PYTHONIOENCODING: utf-8
         run: |
-          python weekly_scan.py ${{ github.event_name != 'push' && '--send' || '' }} ${{ inputs.force && '--force' || '' }}
+          python weekly_scan.py ${{ (github.event_name != 'push' || contains(github.event.head_commit.message, '[보내기]')) && '--send' || '' }} ${{ (inputs.force || contains(github.event.head_commit.message, '[보내기]')) && '--force' || '' }}
           if git status --porcelain weekly_scan_state.json | grep -q .; then echo "sent=1" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/upload-artifact@v4
         if: steps.s.outputs.sent == '1'
