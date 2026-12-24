@@ -3370,6 +3370,10 @@ steam SteamCharts 월평균 · kpoptour 투어 그로스(미보고 회차 = 그 
 
 ## 수출 잠정치 = Epic Finance 커스텀 그룹 (2026-12-01 · `epic_prelim.js` → `prelim_epic.py` → `TRADE_PRELIM`)
 
+> **2026-12-24: 값 채우기는 다른 AI 가 맡는다. Claude 는 틀만 고친다**(사용자 "수출 잠정치 채워넣는 거는 다른 AI 가 맡아서 할 거야, 너는 틀 짜두는 데 집중"). 잠정치 값을 직접 채우지 말 것.
+> 채우는 쪽 문서 = `수출잠정치_입력틀.md` · 빈 칸 = `prelim_epic.py --slots`(TRADE 품목에서 저절로 — 새 품목을 더하면 칸도 생긴다) · 넣기 = `--dump`(이름·검산값·단위가 틀리면 아무것도 안 쓴다).
+> 새 나라 부호를 품목 `extra` 에 더하면 `prelim_epic.ORDER` 에도 더할 것 — 없으면 저장할 때 말없이 빠진다.
+
 사용자: "커스텀 그룹 만들어서 · 대시보드 데이터는 잠정치로 다 넣고 점선으로 · 완전한 업데이트를 예약작업으로".
 - 출처 = Epic(bigfinance.co.kr · 사용자 크롬 로그인 · **미래에셋자산운용 공용 계정**) TRASS 잠정치. 커스텀 그룹 = 우리 HS 정의 그대로(1372 화장품 · 1622 기초 · 2353 라면 · 3156 가공유 · 6957 마스크팩 · 3146 색조 + 12/1 새로 만든 8679~8693 — 번호·품목은 `epic_prelim.js` 의 G 목록과 TRADE_PRELIM 머리 주석).
   지역 품목 = `/hscodes/estimate/export?hsCode=6자리&addressCodes=` · 기타 화장품류 = industries 값(그룹 8693 은 정의 차 +5% 라 안 씀).
