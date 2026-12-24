@@ -154,6 +154,38 @@ def p_genic(t, q):
     return {k: [v[0], None] for k, v in d.items()}, "cum"
 
 
+@seg("진코스텍")
+def p_jincostech(t, q):
+    """매출실적(별도) — 마스크팩(하이드로겔 마스크·아이패치·시트) 내수·수출 + 기초화장품 등"""
+    # 칸 = [수량(천개), 금액(천원)] × 3개 연도 — 품목 이름은 첫 줄에만 있어 이어 간다. 합계가 품목 합과 안 맞으면 버린다.
+    i = find_occ(t, "1) 매출 실적")
+    i = i if i >= 0 else find_occ(t, "매출 실적")
+    if i < 0:
+        return {}, "cum"
+    u = unit_at(t, i)
+    for rows in tables_after(t, t[i:i + 6], n=4, start=i):
+        cur, d = None, {}
+        for r in rows:
+            c = [L._k(x) for x in r]
+            cur = next((x for x in c if x in ("마스크팩", "기초화장품", "미용기기", "기타", "합계")), cur)
+            kd = next((x for x in c if x in ("내수", "수출", "소계")), None)
+            if not cur or not kd:
+                continue
+            v = [x for x in r[c.index(kd) + 1:] if x.strip()]
+            if len(v) >= 2:
+                k = (cur, kd)
+                d[k] = (d.get(k) or 0) + (num(v[1], u) or 0)
+        tot = d.get(("합계", "소계"))
+        if ("마스크팩", "내수") not in d or not tot:
+            continue
+        a, b = d[("마스크팩", "내수")], d.get(("마스크팩", "수출"), 0.0)
+        parts = sum(v for (it, kd), v in d.items() if it != "합계" and kd == "소계")
+        if abs(parts / tot - 1) > 0.01:
+            return {}, "cum"
+        return {"겔내수": [round(a, 4), None], "겔수출": [round(b, 4), None], "기초": [round(tot - a - b, 4), None]}, "cum"
+    return {}, "cum"
+
+
 @seg("엔에프씨")
 def p_nfc(t, q):
     """매출실적(별도) — 완제품(인디 브랜드 ODM)·소재(화장품 원료)·상품·기타"""

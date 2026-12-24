@@ -128,6 +128,8 @@ def main():
     ap.add_argument("--sku", type=int, default=0)
     a = ap.parse_args()
     t = pathlib.Path(a.file).read_text(encoding="utf-8")
+    if a.kind == "hash":
+        t = t.rstrip("\n")               # 글자로 옮겨 쓴 파일은 끝에 줄바꿈이 하나 붙는다(2026-12-24 잠정치 점검)
     print(f"받은 파일 {pathlib.Path(a.file).name} · len {len(t)} h {jhash(t)}")
     date = a.date or kst_today()
     if a.kind == "us":
