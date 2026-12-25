@@ -72,3 +72,15 @@ date,slot,market,ticker,name,cat,industry,close,chg,high,perf1m,mcap_eok,ath
 2026-12-24,west,belgium,EURONEXT:KIN,Kinepolis Group NV,미디어·엔터·게임,Movies/Entertainment,53.1,0.76,53.4,7.1,20143,0
 2026-12-24,west,canada,TSX:RAY,"Stingray Group, Inc.",미디어·엔터·게임,Cable/Satellite TV,19.29,-0.1,19.59,14.5,12029,1
 2026-12-24,west,america,NYSE:BNED,"Barnes & Noble Education, Inc",유통,Specialty Stores,16.68,-1.88,17.2999,35.8,7878,0
+2026-12-25,asia,china,SSE:603129,Zhejiang CFMoto Power Co. Ltd. Class A,자동차,Motor Vehicles,344.01,2.2,345.69,7.5,101583,1
+2026-12-25,asia,china,SSE:603766,"Loncin Motor Co., Ltd. Class A",자동차,Motor Vehicles,18.35,2.92,18.42,14.5,73580,1
+2026-12-25,asia,japan,TSE:3635,"Koei Tecmo Holdings Co., Ltd.",미디어·엔터·게임,Packaged Software,2126,1.43,2132.5,7.5,57896,0
+2026-12-25,asia,china,SSE:601098,"China South Publishing & Media Group Co., Ltd Class A",미디어·엔터·게임,Publishing: Books/Magazines,11.88,-0.17,12.08,6.6,42683,0
+2026-12-25,asia,china,SZSE:002086,"Shandong Oriental Ocean Sci-Tech Co., Ltd Class A",음식료·담배,Food: Meat/Fish/Dairy,7.06,-7.23,7.67,55.5,27141,0
+2026-12-25,asia,china,SZSE:000026,"FIYTA Precision Technology Co., Ltd. Class A",유통,Specialty Stores,32.89,6.1,33.64,49.5,21204,1
+2026-12-25,asia,china,SZSE:000888,"Emei Shan Tourism Co., Ltd. Class A",기타 소비재,Other Consumer Services,19.83,7.42,20.31,87.4,19211,1
+2026-12-25,asia,japan,TSE:8237,"Matsuya Co., Ltd.",유통,Department Stores,3450,-1.43,3575,35.0,15336,0
+2026-12-25,asia,japan,TSE:4958,"T. Hasegawa Co., Ltd.",음식료·담배,Food: Specialty/Candy,3670,0.14,3695,6.8,12388,1
+2026-12-25,asia,japan,TSE:3765,"Gungho Online Entertainment, Inc.",미디어·엔터·게임,Packaged Software,2823,-0.95,2878,10.4,12163,0
+2026-12-25,asia,china,SZSE:002687,"Zhejiang Giuseppe Garment Co., Ltd. Class A",의류·신발,Apparel/Footwear,7.58,2.02,7.65,33.9,6967,0
+2026-12-25,asia,japan,TSE:4718,"Waseda Academy Co., Ltd.",기타 소비재,Other Consumer Services,3135,3.98,3175,23.3,4748,1
