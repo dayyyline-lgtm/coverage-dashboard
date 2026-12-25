@@ -638,8 +638,20 @@ def due():
         W.append([str(b - dt.timedelta(29)), str(b)])
         b -= dt.timedelta(30)
     W.append([str(e - dt.timedelta(394)), str(e - dt.timedelta(365))])       # 작년 같은 30일(YoY)
+    day = lambda w: {str(dt.date.fromisoformat(w[0]) + dt.timedelta(i)) for i in range((dt.date.fromisoformat(w[1]) - dt.date.fromisoformat(w[0])).days + 1)}
+    cov = {c: set().union(*map(day, json.load(gzip.open(TF(c), "rt", encoding="utf-8"))["win"] + (W if t else []))) for c in TMON}
+    a, gap = max(min(min(v) for v in cov.values()), str(now - dt.timedelta(395))), ""
+    for c, v in cov.items():              # 월별 그래프는 하루라도 비면 그 앞이 통째로 빠진다 → 지난 1년의 빈 날을 30일씩 덮는 구간도 적어 준다(2026-12-25 · 영국 지난 1년이 비어 있었다)
+        G, b = [], la
+        while str(b) >= a:
+            if str(b) in v:
+                b -= dt.timedelta(1)
+            else:
+                G.append([str(b - dt.timedelta(29)), str(b)])
+                b -= dt.timedelta(30)
+        gap += f" · 월별 빈 구간 {TTC[c][0]} {len(G)}개 __PT.MIN={TMON[c]}; __PT.MAXP=40; __PT.go(['{c.upper()}'], {json.dumps(G)})" if G else ""
     print(int(k or t), f"· 아마존 8개국 마지막 {ko}({'받기 __PK.many([1,2,3,6,4,8,9,5])' if k else '안 받음'}) · 틱톡샵 마지막 {la}("
-          + (f"받기 __PT.go([{','.join(repr(c.upper()) for c in last)}], {json.dumps(W)})" if t else "안 받음") + ")")
+          + (f"받기 __PT.go([{','.join(repr(c.upper()) for c in last)}], {json.dumps(W)})" if t else "안 받음") + ")" + gap)
 
 
 def status(s, L):

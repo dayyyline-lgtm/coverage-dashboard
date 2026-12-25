@@ -399,7 +399,8 @@ function cpgTtBox(D,host,o){
   // 열쇠(만드는 곳 · 하나를 고르면 브랜드)마다 아마존 30일 + 틱톡샵 30일
   const ks=[...new Set([...Object.keys(g),...Object.keys(az)])].map(k=>sel==null&&k!=="none"?+k:k), R=ks.map(k=>({k,a:az[k]||0,t:un(g[k]||[]),A:g[k]||[]})).filter(q=>q.a+q.t>0).sort((x,y)=>y.a+y.t-x.a-x.t), RM=R.filter(q=>q.k!=="none"), un0=R.find(q=>q.k==="none"), top=RM.filter(q=>q.a+q.t>=(RM[0].a+RM[0].t)*0.003).slice(0,nar?7:10);
   // ── 달별(미국·영국) · 없으면 주별 ──
-  const CM=CS.filter(c=>D.tt[c].mo&&D.tt[c].mo.m.length>=3), mon=CM.length>0, S={}, push=(k,j,v)=>{ (S[k]=S[k]||[])[j]=(S[k][j]||0)+v; }; let MM=[], n=0, LY={}, shM=1;
+  const ml=c=>D.tt[c].mo?D.tt[c].mo.m.length:0, CM=CS.filter(c=>ml(c)>=3&&ml(c)>=Math.max(...CS.map(ml))-1), mon=CM.length>0,     // 지난달들을 덜 받은 나라는 뺀다(끼우면 그래프가 그 나라 길이로 짧아진다)
+        S={}, push=(k,j,v)=>{ (S[k]=S[k]||[])[j]=(S[k][j]||0)+v; }; let MM=[], n=0, LY={}, shM=1;
   if(mon){ const m0=CM.map(c=>D.tt[c].mo.m[0]).sort().pop(), ms=D.tt[CM[0]].mo.m.filter(m=>m>=m0), e=D.tt[CM[0]].end.slice(0,7); MM=ms.concat(e>ms[ms.length-1]?e:e+"+"); n=MM.length;
     CM.forEach(c=>{ const mo=D.tt[c].mo, of=mo.m.indexOf(m0), k0=mo.m.length; mo.it.forEach(r=>{ if(!kinds.includes(D.types[r[0]][0])) return; const u=r[5].split(",").map(v=>+v||0), v=r[6].split(",").map(x=>+x||0), y=P?u.map(x=>x*r[4]):v.map(cv);
       MM.forEach((m,j)=>{ const x=j===n-1?y[k0]:y[of+j]; if(x) own(r[1],c,j===n-1?D.tt[c].end.slice(0,7):m).forEach(([i,w])=>push(key(i,r[2]),j,x*w)); }); if(y[k0+1]) own(r[1],c,D.tt[c].end.slice(0,7)).forEach(([i,w])=>{ const k=key(i,r[2]); LY[k]=(LY[k]||0)+y[k0+1]*w; }); }); });
